@@ -1,0 +1,114 @@
+# ROADMAP.md — Plano de Execução e Critérios de Done
+
+Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incremental e pragmática (**Top-Down: Baseline → Tier 1 → Runtime Universal → Tier 2 → Tier 3**). Nenhum marco futuro deve ser iniciado antes que todos os critérios de *Definition of Done (DoD)* do marco atual estejam verdes.
+
+---
+
+## Visão Geral dos Marcos (Timeline Lógica)
+
+* **[ATUAL] Fase 0 — Fundação, Governança e Ambiente Reproduzível**
+* **[PRÓXIMO] Fase 1 — Baseline Científico e Suíte de Benchmark (`lite-lab`)**
+* **Fase 2 — Compressão Tier 1 (MRL + Quantização INT8/INT4 + Binário 1-bit)**
+* **Fase 3 — Runtime Universal em Rust (`core-rs`) & CLI Instantâneo**
+* **Fase 4 — Compressão Extrema Tier 2 (Poda de Vocabulário + Destilação Professor-Aluno)**
+* **Fase 5 — Hardware Extremo Tier 3 (Micro-Modelo + Runtime C Estático para ESP32)**
+* **Fase 6 — Ecossistema, Empacotamento Multiplataforma e Release Aberto**
+
+---
+
+## Detalhamento das Fases e Critérios de Done (DoD)
+
+### Fase 0: Fundação, Governança e Ambiente Reproduzível
+**Objetivo:** Preparar a estrutura do repositório do zero, configurar o ambiente Python (`uv`), workspace Rust (`cargo`) e containers Docker com restrição de hardware (`cgroups`) para simular dispositivos fracos localmente.
+
+* **Tarefas:**
+  * [ ] Inicializar estrutura de pastas conforme `ARCHITECTURE.md`.
+  * [ ] Configurar `lab/pyproject.toml` com linters (`ruff`), tipagem (`mypy`/`pyright`) e `pytest`.
+  * [ ] Configurar `runtime/core-rs/Cargo.toml` com `clippy` estrito e testes base.
+  * [ ] Criar `scripts/run_constrained_bench.sh` usando Docker (`--cpus="1.0" --memory="512m"` e `--memory="128m"`).
+* **Definition of Done (DoD):**
+  * `pytest` e `cargo test` executam sem erros em ambiente limpo.
+  * Container restrito falha intencionalmente se um processo tentar alocar mais RAM que o teto estipulado.
+
+---
+
+### Fase 1: Baseline Científico e Suíte de Benchmark
+**Objetivo:** Construir a régua de medição imutável antes de alterar um único peso do EmbeddingGemma.
+
+* **Tarefas:**
+  * [ ] Curar e estruturar `data/benchmarks/` com 4 subconjuntos enxutos e rápidos de rodar em CPU (~500–1.000 amostras totais):
+    1. `iot_intents_pt_en` (Roteamento de comandos Smart Home / IoT).
+    2. `cli_scripting_pt_en` (Busca de logs, comandos shell e ferramentas de sistema).
+    3. `personal_rag_pt_en` (Perguntas e trechos curtos de notas/documentação pessoal).
+    4. `sts_sanity_pt_en` (Similaridade semântica geral para controle de regressão).
+  * [ ] Implementar carregador limpo do EmbeddingGemma original em `lab/src/lite_lab/baseline/`.
+  * [ ] Implementar coletor automatizado de métricas (`Recall@1`, `Recall@5`, `NDCG@10`, `Spearman`, `Latência p50/p95`, `Tamanho em Disco`, `Peak RSS`).
+* **Definition of Done (DoD):**
+  * Comando único gera relatório JSON em `artifacts/` e preenche a tabela de **Baseline Oficial** no `BENCHMARK.md`.
+  * Semente aleatória (`seed`) e hashes dos datasets travados para 100% de reprodutibilidade.
+
+---
+
+### Fase 2: Compressão Tier 1 (`lite-core` no Lab)
+**Objetivo:** Espremer o máximo de eficiência do EmbeddingGemma original sem precisar treinar uma arquitetura nova do zero.
+
+* **Tarefas:**
+  * [ ] Implementar e avaliar **Truncamento Matryoshka (MRL)** em `512d`, `256d`, `128d` e `64d` com re-normalização L2.
+  * [ ] Exportar para **ONNX** validando paridade numérica contra PyTorch (`Cosine Parity >= 0.9995`).
+  * [ ] Aplicar **Quantização INT8** (dinâmica e estática calibrada) e **INT4** sobre o grafo exportado.
+  * [ ] Implementar **Binary Quantization (1-bit)** + re-ranking opcional híbrido (`Hamming Top-50 -> INT8 Rescore Top-5`).
+* **Definition of Done (DoD):**
+  * Tabela comparativa completa no `BENCHMARK.md` isolando o impacto de cada técnica.
+  * Ao menos uma variante Tier 1 retém **$\ge 95\%$ do `Recall@5`** do baseline consumindo **$\le 30\%$ da RAM** e reduzindo o tamanho do índice vetorial em pelo menos **12x**.
+
+---
+
+### Fase 3: Runtime Universal em Rust (`core-rs`) & CLI Local
+**Objetivo:** Eliminar o Python da inferência, entregando um binário nativo rápido para PCs antigos, scripting de terminal e Raspberry Pi.
+
+* **Tarefas:**
+  * [ ] Implementar carregamento do `model_manifest.json`, tokenizador nativo e motor de inferência em `runtime/core-rs/`.
+  * [ ] Implementar operações SIMD/nativas para `L2 Norm`, `Dot Product (FP32/INT8)` e `Hamming Distance (XOR + POPCNT)`.
+  * [ ] Criar o utilitário de linha de comando `lite-embed` com subcomandos: `encode`, `index`, `query` e `route` (lendo de `stdin`/pipes Unix).
+  * [ ] Validar execução dentro do container restrito (`1 vCPU`, `256 MB RAM`).
+* **Definition of Done (DoD):**
+  * Paridade de saída entre `lite-lab` (Python) e `core-rs` (Rust) verificada por teste automatizado.
+  * Cold-start da CLI `< 80 ms` em SSD local e uso de RAM residente `< 200 MB` no Tier 1.
+  * Cross-compilação funcional para `x86_64` e `aarch64` (Raspberry Pi).
+
+---
+
+### Fase 4: Destilação e Poda de Vocabulário — Tier 2 (`lite-edge`)
+**Objetivo:** Reduzir drasticamente a contagem de parâmetros (`10M – 30M`) para rodar com folga em `15 MB – 50 MB` de RAM em dispositivos Edge Linux e daemons permanentes.
+
+* **Tarefas:**
+  * [ ] Implementar `Vocabulary Pruner` reduzindo o vocabulário original para `~16.384` ou `~32.768` tokens focados em PT-BR, EN e sintaxe técnica.
+  * [ ] Construir pipeline de **Knowledge Distillation** em `lab/src/lite_lab/distillation/` (EmbeddingGemma como Professor congelado -> Modelo Estudante compacto), combinando *Cosine Embedding Loss* + *Relational Similarity Loss (In-batch MSE das matrizes de similaridade)*.
+  * [ ] Exportar o estudante para ONNX INT8 e plugá-lo diretamente no `core-rs` (sem alterar a arquitetura do runtime).
+* **Definition of Done (DoD):**
+  * Artefato final do modelo `< 25 MB` em disco.
+  * Execução estável em container de `64 MB – 128 MB` de RAM com `Recall@5 >= 90%` nos benchmarks de IoT e CLI.
+
+---
+
+### Fase 5: Hardware Extremo — Tier 3 (`lite-mcu` / ESP32)
+**Objetivo:** Levar roteamento semântico e embeddings ultra-compactos para microcontroladores em C puro/estático.
+
+* **Tarefas:**
+  * [ ] Projetar tokenizador sem dicionário baseado em *Character N-gram Hashing* (`FNV-1a`) idêntico em Python (treino) e C (inferência).
+  * [ ] Treinar micro-estudante (`1D-CNN` ou `TinyMLP` / `Projection BoW` quantizado `INT8`, saída `64d` INT8 / `128-bit` binário) destilado do Professor nos domínios de intenções IoT/comandos curtos.
+  * [ ] Implementar `runtime/mcu-esp32/` com `arena_buf` estático (zero `malloc`), testes em host x86 (`gcc -Wall -Wextra -Werror`) e projeto exemplo `ESP-IDF`.
+* **Definition of Done (DoD):**
+  * Zero alocação dinâmica de heap na rota de inferência.
+  * Consumo de SRAM `< 350 KB` e Flash/PSRAM dentro do orçamento de um ESP32/ESP32-S3.
+  * Paridade bit-a-bit entre o simulador inteiro no Python/Host e o código C embarcado.
+
+---
+
+### Fase 6: Empacotamento, Documentação Pública e Release
+**Objetivo:** Tornar o projeto fácil de consumir por qualquer desenvolvedor em 2 minutos.
+
+* **Tarefas:**
+  * [ ] Publicar binários pré-compilados da CLI (`x86_64-linux`, `aarch64-linux`, `macos`, `windows`).
+  * [ ] Publicar pesos otimizados dos Tiers 1, 2 e 3 com seus respectivos `model_manifest.json` e licenças claras.
+  * [ ] Gerar gráficos finais da **Fronteira de Pareto** (*RAM × Latência × Qualidade*) no `README.md` e `BENCHMARK.md`.

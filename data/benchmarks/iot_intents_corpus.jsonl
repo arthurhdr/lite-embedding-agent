@@ -1,0 +1,40 @@
+{"id": "iot_light_office_on", "lang": "en", "category": "lighting", "text": "Turn on the office ceiling lights at full brightness"}
+{"id": "iot_light_office_off", "lang": "en", "category": "lighting", "text": "Turn off the office lights completely"}
+{"id": "iot_light_office_dim", "lang": "en", "category": "lighting", "text": "Dim the office desk light to 30 percent warm glow"}
+{"id": "iot_light_living_on", "lang": "en", "category": "lighting", "text": "Turn on the living room main lights"}
+{"id": "iot_light_living_off", "lang": "en", "category": "lighting", "text": "Turn off all lights in the living room"}
+{"id": "iot_light_kitchen_on", "lang": "en", "category": "lighting", "text": "Turn on the kitchen counter and ceiling lights"}
+{"id": "iot_light_kitchen_off", "lang": "en", "category": "lighting", "text": "Turn off the kitchen lights"}
+{"id": "iot_light_bedroom_night", "lang": "en", "category": "lighting", "text": "Activate bedroom soft warm nightlight mode"}
+{"id": "iot_ac_bedroom_cool", "lang": "en", "category": "climate", "text": "Turn on the bedroom air conditioner and set cooling to 22 degrees Celsius"}
+{"id": "iot_ac_bedroom_off", "lang": "en", "category": "climate", "text": "Turn off the bedroom air conditioner"}
+{"id": "iot_ac_living_temp_up", "lang": "en", "category": "climate", "text": "Increase living room thermostat temperature by 2 degrees"}
+{"id": "iot_fan_office_on", "lang": "en", "category": "climate", "text": "Turn on the office ceiling fan at medium speed"}
+{"id": "iot_fan_office_off", "lang": "en", "category": "climate", "text": "Stop the office ceiling fan"}
+{"id": "iot_sensor_temp_status", "lang": "en", "category": "climate", "text": "Read current indoor temperature and humidity from room sensors"}
+{"id": "iot_air_purifier_turbo", "lang": "en", "category": "climate", "text": "Set the living room air purifier to turbo filtration mode"}
+{"id": "iot_lock_front_door", "lang": "en", "category": "security", "text": "Lock the front entrance smart door deadbolt"}
+{"id": "iot_unlock_front_door", "lang": "en", "category": "security", "text": "Unlock the front entrance smart door for an arriving guest"}
+{"id": "iot_alarm_arm_away", "lang": "en", "category": "security", "text": "Arm the home security alarm system in away mode"}
+{"id": "iot_alarm_disarm", "lang": "en", "category": "security", "text": "Disarm the home security alarm system"}
+{"id": "iot_camera_garage_check", "lang": "en", "category": "security", "text": "Check live feed and recent motion alerts on the garage security camera"}
+{"id": "iot_door_window_audit", "lang": "en", "category": "security", "text": "Check whether any exterior doors or windows are currently open"}
+{"id": "iot_energy_kitchen_anomaly", "lang": "en", "category": "energy", "text": "Inspect kitchen power meter for abnormal electricity consumption spikes"}
+{"id": "iot_energy_daily_report", "lang": "en", "category": "energy", "text": "Report total household electricity consumption in kilowatt hours today"}
+{"id": "iot_plug_coffee_on", "lang": "en", "category": "appliances", "text": "Turn on the smart outlet for the espresso coffee maker"}
+{"id": "iot_plug_tv_standby_cut", "lang": "en", "category": "energy", "text": "Cut power to the living room entertainment center to eliminate standby drain"}
+{"id": "iot_vacuum_start_living", "lang": "en", "category": "appliances", "text": "Start the robot vacuum cleaner in the living room and hallway"}
+{"id": "iot_vacuum_return_dock", "lang": "en", "category": "appliances", "text": "Send the robot vacuum cleaner back to its charging dock"}
+{"id": "iot_washer_cycle_status", "lang": "en", "category": "appliances", "text": "Check remaining time on the washing machine laundry cycle"}
+{"id": "iot_scene_sleep_mode", "lang": "en", "category": "scenes", "text": "Activate bedtime sleep mode: turn off house lights, lock doors, and set night climate"}
+{"id": "iot_scene_morning_wakeup", "lang": "en", "category": "scenes", "text": "Run morning wake-up scene: open bedroom blinds, start coffee maker, and gentle lights"}
+{"id": "iot_scene_movie_night", "lang": "en", "category": "scenes", "text": "Enable cinema movie scene: dim living room, close blinds, and turn on TV backlight"}
+{"id": "iot_scene_focus_work", "lang": "en", "category": "scenes", "text": "Activate deep work focus scene in the office with bright cool light and do-not-disturb"}
+{"id": "iot_scene_leave_home", "lang": "en", "category": "scenes", "text": "Run leaving home routine: turn off all appliances, lights, HVAC, and arm security"}
+{"id": "iot_blinds_office_open", "lang": "en", "category": "blinds", "text": "Open the motorized window blinds in the office"}
+{"id": "iot_blinds_office_close", "lang": "en", "category": "blinds", "text": "Close the motorized window blinds in the office to block glare"}
+{"id": "iot_garden_irrigation_start", "lang": "en", "category": "garden", "text": "Start automatic garden sprinkler irrigation for 15 minutes"}
+{"id": "iot_water_leak_check", "lang": "en", "category": "safety", "text": "Check kitchen sink and laundry floor water leak detectors"}
+{"id": "iot_media_volume_down", "lang": "en", "category": "media", "text": "Lower the living room smart speaker volume"}
+{"id": "iot_media_pause", "lang": "en", "category": "media", "text": "Pause audio and music playback on all smart speakers"}
+{"id": "iot_router_guest_wifi_toggle", "lang": "en", "category": "network", "text": "Enable the isolated guest Wi-Fi network on the home router"}

@@ -1,0 +1,180 @@
+{"id": "q_rag_001", "lang": "pt-BR", "query": "por que preciso re-normalizar em L2 depois de truncar dimensões Matryoshka?", "relevant_ids": ["rag_01_mrl_l2_rule"], "cross_lingual": true}
+{"id": "q_rag_002", "lang": "en", "query": "why is L2 renormalization mandatory after slicing MRL embedding dimensions?", "relevant_ids": ["rag_01_mrl_l2_rule"], "cross_lingual": false}
+{"id": "q_rag_003", "lang": "pt-BR", "query": "como evitar viés no produto escalar após cortar um vetor de 768 para 128 dimensões", "relevant_ids": ["rag_01_mrl_l2_rule"], "cross_lingual": true}
+{"id": "q_rag_004", "lang": "en", "query": "what happens to cosine dot products if you skip L2 normalization after Matryoshka truncation?", "relevant_ids": ["rag_01_mrl_l2_rule"], "cross_lingual": false}
+{"id": "q_rag_005", "lang": "pt-BR", "query": "quantos bytes ocupa um embedding de 256 dimensões após quantização binária de 1 bit?", "relevant_ids": ["rag_02_binary_hamming"], "cross_lingual": false}
+{"id": "q_rag_006", "lang": "en", "query": "how does 1-bit binary quantization pack 256d embeddings and accelerate similarity search?", "relevant_ids": ["rag_02_binary_hamming"], "cross_lingual": true}
+{"id": "q_rag_007", "lang": "pt-BR", "query": "qual operação de CPU substitui o produto escalar em vetores binarizados?", "relevant_ids": ["rag_02_binary_hamming"], "cross_lingual": false}
+{"id": "q_rag_008", "lang": "en", "query": "explain the memory reduction and XOR POPCNT search speed of bitpacked embeddings", "relevant_ids": ["rag_02_binary_hamming"], "cross_lingual": true}
+{"id": "q_rag_009", "lang": "pt-BR", "query": "por que a tabela de vocabulário domina o tamanho de modelos Transformer pequenos?", "relevant_ids": ["rag_03_vocab_pruning"], "cross_lingual": true}
+{"id": "q_rag_010", "lang": "en", "query": "what share of parameters does the input embedding matrix occupy in small encoders?", "relevant_ids": ["rag_03_vocab_pruning"], "cross_lingual": false}
+{"id": "q_rag_011", "lang": "pt-BR", "query": "como reduzir memória RAM e Flash mantendo suporte a português, inglês e código", "relevant_ids": ["rag_03_vocab_pruning"], "cross_lingual": true}
+{"id": "q_rag_012", "lang": "en", "query": "how does vocabulary pruning save memory without changing Transformer layers?", "relevant_ids": ["rag_03_vocab_pruning"], "cross_lingual": false}
+{"id": "q_rag_013", "lang": "pt-BR", "query": "por que não devemos usar malloc no loop de inferência do ESP32?", "relevant_ids": ["rag_04_esp32_sram_arena"], "cross_lingual": false}
+{"id": "q_rag_014", "lang": "en", "query": "how do we prevent heap fragmentation when running 24/7 ML inference on ESP32 SRAM?", "relevant_ids": ["rag_04_esp32_sram_arena"], "cross_lingual": true}
+{"id": "q_rag_015", "lang": "pt-BR", "query": "o que é um arena buffer estático em sistemas embarcados?", "relevant_ids": ["rag_04_esp32_sram_arena"], "cross_lingual": false}
+{"id": "q_rag_016", "lang": "en", "query": "explain SRAM constraints on classic ESP32 and static arena allocation", "relevant_ids": ["rag_04_esp32_sram_arena"], "cross_lingual": true}
+{"id": "q_rag_017", "lang": "pt-BR", "query": "qual bug silencioso acontece ao fazer mean pooling sem máscara de atenção?", "relevant_ids": ["rag_05_mean_pooling_mask"], "cross_lingual": true}
+{"id": "q_rag_018", "lang": "en", "query": "why do padding tokens corrupt embeddings if attention_mask is omitted during pooling?", "relevant_ids": ["rag_05_mean_pooling_mask"], "cross_lingual": false}
+{"id": "q_rag_019", "lang": "pt-BR", "query": "por que um erro de pooling em lote não gera exceção mas piora a busca semântica?", "relevant_ids": ["rag_05_mean_pooling_mask"], "cross_lingual": true}
+{"id": "q_rag_020", "lang": "en", "query": "explain the silent failure mode of unmasked mean pooling across variable-length batches", "relevant_ids": ["rag_05_mean_pooling_mask"], "cross_lingual": false}
+{"id": "q_rag_021", "lang": "pt-BR", "query": "por que Python com PyTorch é inadequado para comandos CLI de terminal em pipes?", "relevant_ids": ["rag_06_cold_start_cli"], "cross_lingual": false}
+{"id": "q_rag_022", "lang": "en", "query": "why does a Unix CLI semantic filter require a native Rust binary instead of Python?", "relevant_ids": ["rag_06_cold_start_cli"], "cross_lingual": true}
+{"id": "q_rag_023", "lang": "pt-BR", "query": "qual é o orçamento de latência de cold-start para ferramentas de linha de comando?", "relevant_ids": ["rag_06_cold_start_cli"], "cross_lingual": false}
+{"id": "q_rag_024", "lang": "en", "query": "compare startup latency and RAM overhead of Python/PyTorch versus native mmap binaries", "relevant_ids": ["rag_06_cold_start_cli"], "cross_lingual": true}
+{"id": "q_rag_025", "lang": "pt-BR", "query": "quando devo trocar quantização pós-treinamento (PTQ) por QAT?", "relevant_ids": ["rag_07_ptq_vs_qat"], "cross_lingual": true}
+{"id": "q_rag_026", "lang": "en", "query": "how does Quantization-Aware Training recover accuracy lost under aggressive INT4 PTQ?", "relevant_ids": ["rag_07_ptq_vs_qat"], "cross_lingual": false}
+{"id": "q_rag_027", "lang": "pt-BR", "query": "qual a diferença prática entre PTQ calibrado e QAT?", "relevant_ids": ["rag_07_ptq_vs_qat"], "cross_lingual": true}
+{"id": "q_rag_028", "lang": "en", "query": "compare post-training quantization against simulating rounding noise during fine-tuning", "relevant_ids": ["rag_07_ptq_vs_qat"], "cross_lingual": false}
+{"id": "q_rag_029", "lang": "pt-BR", "query": "como funciona a tokenização por character n-gram hashing sem dicionário?", "relevant_ids": ["rag_08_char_ngram_hash"], "cross_lingual": false}
+{"id": "q_rag_030", "lang": "en", "query": "how does FNV-1a character trigram hashing eliminate tokenizer lookup tables on MCUs?", "relevant_ids": ["rag_08_char_ngram_hash"], "cross_lingual": true}
+{"id": "q_rag_031", "lang": "pt-BR", "query": "por que trigramas de caracteres toleram erros leves de digitação em comandos IoT?", "relevant_ids": ["rag_08_char_ngram_hash"], "cross_lingual": false}
+{"id": "q_rag_032", "lang": "en", "query": "explain vocabulary-free subword hashing for microcontroller Flash savings", "relevant_ids": ["rag_08_char_ngram_hash"], "cross_lingual": true}
+{"id": "q_rag_033", "lang": "pt-BR", "query": "por que é necessário passar --memory-swap igual a --memory no Docker?", "relevant_ids": ["rag_09_docker_cgroups_swap"], "cross_lingual": true}
+{"id": "q_rag_034", "lang": "en", "query": "how do you enforce a zero-swap hard RAM cap in Docker benchmarks?", "relevant_ids": ["rag_09_docker_cgroups_swap"], "cross_lingual": false}
+{"id": "q_rag_035", "lang": "pt-BR", "query": "qual código de saída indica que o container foi morto pelo OOM killer?", "relevant_ids": ["rag_09_docker_cgroups_swap"], "cross_lingual": true}
+{"id": "q_rag_036", "lang": "en", "query": "preventing silent swap usage during cgroups constrained RAM testing", "relevant_ids": ["rag_09_docker_cgroups_swap"], "cross_lingual": false}
+{"id": "q_rag_037", "lang": "pt-BR", "query": "por que somar o tamanho dos pesos do modelo subestima o consumo real de RAM?", "relevant_ids": ["rag_10_rss_vs_tensor_mem"], "cross_lingual": false}
+{"id": "q_rag_038", "lang": "en", "query": "why must Peak RSS be measured externally at the OS level rather than summing tensor sizes?", "relevant_ids": ["rag_10_rss_vs_tensor_mem"], "cross_lingual": true}
+{"id": "q_rag_039", "lang": "pt-BR", "query": "o que o Peak RSS captura que contadores internos de tensores ignoram?", "relevant_ids": ["rag_10_rss_vs_tensor_mem"], "cross_lingual": false}
+{"id": "q_rag_040", "lang": "en", "query": "difference between tensor memory accounting and OS-level VmHWM resident memory", "relevant_ids": ["rag_10_rss_vs_tensor_mem"], "cross_lingual": true}
+{"id": "q_rag_041", "lang": "pt-BR", "query": "como um roteador semântico economiza bateria evitando chamar um LLM pesado?", "relevant_ids": ["rag_11_semantic_tool_router"], "cross_lingual": true}
+{"id": "q_rag_042", "lang": "en", "query": "how does semantic tool routing decide whether to bypass a local LLM?", "relevant_ids": ["rag_11_semantic_tool_router"], "cross_lingual": false}
+{"id": "q_rag_043", "lang": "pt-BR", "query": "para que serve a margem de confiança entre Top-1 e Top-2 no roteamento de comandos?", "relevant_ids": ["rag_11_semantic_tool_router"], "cross_lingual": true}
+{"id": "q_rag_044", "lang": "en", "query": "using fast embeddings and confidence margin to dispatch deterministic actions", "relevant_ids": ["rag_11_semantic_tool_router"], "cross_lingual": false}
+{"id": "q_rag_045", "lang": "pt-BR", "query": "como funciona a busca híbrida em dois estágios com binário 1-bit e INT8?", "relevant_ids": ["rag_12_hybrid_rerank"], "cross_lingual": false}
+{"id": "q_rag_046", "lang": "en", "query": "explain two-stage hybrid retrieval combining 1-bit Hamming recall and INT8 rescoring", "relevant_ids": ["rag_12_hybrid_rerank"], "cross_lingual": true}
+{"id": "q_rag_047", "lang": "pt-BR", "query": "como recuperar a precisão perdida na quantização binária sem deixar a busca lenta?", "relevant_ids": ["rag_12_hybrid_rerank"], "cross_lingual": false}
+{"id": "q_rag_048", "lang": "en", "query": "why rescore Top-50 Hamming candidates with INT8 embeddings for Top-5 output?", "relevant_ids": ["rag_12_hybrid_rerank"], "cross_lingual": true}
+{"id": "q_rag_049", "lang": "pt-BR", "query": "como está configurada a minha regra 3-2-1 de backup pessoal?", "relevant_ids": ["rag_13_home_backup_321"], "cross_lingual": false}
+{"id": "q_rag_050", "lang": "en", "query": "describe my personal 3-2-1 backup strategy for tax files, photos, and Obsidian notes", "relevant_ids": ["rag_13_home_backup_321"], "cross_lingual": true}
+{"id": "q_rag_051", "lang": "pt-BR", "query": "qual ferramenta faz o backup criptografado semanal para a nuvem?", "relevant_ids": ["rag_13_home_backup_321"], "cross_lingual": false}
+{"id": "q_rag_052", "lang": "en", "query": "which encrypted storage media and weekly schedule do I use for personal backups?", "relevant_ids": ["rag_13_home_backup_321"], "cross_lingual": true}
+{"id": "q_rag_053", "lang": "pt-BR", "query": "qual é a proporção de café e água da minha receita diária de V60?", "relevant_ids": ["rag_14_coffee_v60_recipe"], "cross_lingual": true}
+{"id": "q_rag_054", "lang": "en", "query": "what water temperature and bloom time do I use for V60 pour-over coffee?", "relevant_ids": ["rag_14_coffee_v60_recipe"], "cross_lingual": false}
+{"id": "q_rag_055", "lang": "pt-BR", "query": "quanto tempo deve durar a extração total do meu café coado V60?", "relevant_ids": ["rag_14_coffee_v60_recipe"], "cross_lingual": true}
+{"id": "q_rag_056", "lang": "en", "query": "give me the grams of coffee and pouring steps for my morning V60", "relevant_ids": ["rag_14_coffee_v60_recipe"], "cross_lingual": false}
+{"id": "q_rag_057", "lang": "pt-BR", "query": "qual a porcentagem de hidratação e tempo de geladeira da minha receita de pão sourdough?", "relevant_ids": ["rag_15_sourdough_hydration"], "cross_lingual": false}
+{"id": "q_rag_058", "lang": "en", "query": "what are the flour, water, levain, and cold proofing details for my weekend sourdough bread?", "relevant_ids": ["rag_15_sourdough_hydration"], "cross_lingual": true}
+{"id": "q_rag_059", "lang": "pt-BR", "query": "em que temperatura devo assar o pão de fermentação natural na panela de ferro?", "relevant_ids": ["rag_15_sourdough_hydration"], "cross_lingual": false}
+{"id": "q_rag_060", "lang": "en", "query": "how many folds and hours of cold fermentation does my sourdough recipe call for?", "relevant_ids": ["rag_15_sourdough_hydration"], "cross_lingual": true}
+{"id": "q_rag_061", "lang": "pt-BR", "query": "por que usar zram com zstd e swappiness alto em notebooks Linux com pouca RAM?", "relevant_ids": ["rag_16_linux_swap_zram"], "cross_lingual": true}
+{"id": "q_rag_062", "lang": "en", "query": "why is vm.swappiness=100 recommended when using zram compressed swap on Linux?", "relevant_ids": ["rag_16_linux_swap_zram"], "cross_lingual": false}
+{"id": "q_rag_063", "lang": "pt-BR", "query": "como evitar desgaste do SSD NVMe durante compilações pesadas no Linux?", "relevant_ids": ["rag_16_linux_swap_zram"], "cross_lingual": true}
+{"id": "q_rag_064", "lang": "en", "query": "benefits of zstd zram over traditional disk swap partitions", "relevant_ids": ["rag_16_linux_swap_zram"], "cross_lingual": false}
+{"id": "q_rag_065", "lang": "pt-BR", "query": "por que .unwrap() é proibido em bibliotecas Rust de produção neste projeto?", "relevant_ids": ["rag_17_rust_zero_unwrap"], "cross_lingual": false}
+{"id": "q_rag_066", "lang": "en", "query": "why should library code in Rust forbid unwrap and expect in favor of typed errors?", "relevant_ids": ["rag_17_rust_zero_unwrap"], "cross_lingual": true}
+{"id": "q_rag_067", "lang": "pt-BR", "query": "como propagar erros com segurança em Rust sem causar panic no daemon?", "relevant_ids": ["rag_17_rust_zero_unwrap"], "cross_lingual": false}
+{"id": "q_rag_068", "lang": "en", "query": "error handling policy using thiserror and question mark propagation in Rust", "relevant_ids": ["rag_17_rust_zero_unwrap"], "cross_lingual": true}
+{"id": "q_rag_069", "lang": "pt-BR", "query": "como combinar busca exata por palavras-chave com embeddings em um único arquivo SQLite?", "relevant_ids": ["rag_18_sqlite_fts5_hybrid"], "cross_lingual": true}
+{"id": "q_rag_070", "lang": "en", "query": "why fuse SQLite FTS5 BM25 scores with vector search using Reciprocal Rank Fusion?", "relevant_ids": ["rag_18_sqlite_fts5_hybrid"], "cross_lingual": false}
+{"id": "q_rag_071", "lang": "pt-BR", "query": "qual vantagem do FTS5 junto com busca vetorial para encontrar códigos de erro exatos?", "relevant_ids": ["rag_18_sqlite_fts5_hybrid"], "cross_lingual": true}
+{"id": "q_rag_072", "lang": "en", "query": "hybrid lexical and semantic local note search architecture in SQLite", "relevant_ids": ["rag_18_sqlite_fts5_hybrid"], "cross_lingual": false}
+{"id": "q_rag_073", "lang": "pt-BR", "query": "como configurar um daemon de usuário no systemd com limite de 64MB de RAM sem root?", "relevant_ids": ["rag_19_systemd_user_daemon"], "cross_lingual": false}
+{"id": "q_rag_074", "lang": "en", "query": "how do you run a rootless systemd user service with MemoryMax and CPUQuota limits?", "relevant_ids": ["rag_19_systemd_user_daemon"], "cross_lingual": true}
+{"id": "q_rag_075", "lang": "pt-BR", "query": "para que serve o comando loginctl enable-linger em serviços de usuário?", "relevant_ids": ["rag_19_systemd_user_daemon"], "cross_lingual": false}
+{"id": "q_rag_076", "lang": "en", "query": "configuring ~/.config/systemd/user units with resource caps", "relevant_ids": ["rag_19_systemd_user_daemon"], "cross_lingual": true}
+{"id": "q_rag_077", "lang": "pt-BR", "query": "quais prefixos de commit usamos no repositório e por que isolar experimentos?", "relevant_ids": ["rag_20_git_conventional_commits"], "cross_lingual": true}
+{"id": "q_rag_078", "lang": "en", "query": "explain the Conventional Commits types used in this project", "relevant_ids": ["rag_20_git_conventional_commits"], "cross_lingual": false}
+{"id": "q_rag_079", "lang": "pt-BR", "query": "qual tipo de commit usar ao aplicar uma otimização comprovada por benchmark?", "relevant_ids": ["rag_20_git_conventional_commits"], "cross_lingual": true}
+{"id": "q_rag_080", "lang": "en", "query": "why keep compression changes atomic per commit for git bisect?", "relevant_ids": ["rag_20_git_conventional_commits"], "cross_lingual": false}
+{"id": "q_rag_081", "lang": "pt-BR", "query": "em qual VLAN ficam isolados os dispositivos IoT da casa e quem pode falar com eles?", "relevant_ids": ["rag_21_home_network_vlans"], "cross_lingual": false}
+{"id": "q_rag_082", "lang": "en", "query": "how are IoT smart devices segmented on my home network VLANs?", "relevant_ids": ["rag_21_home_network_vlans"], "cross_lingual": true}
+{"id": "q_rag_083", "lang": "pt-BR", "query": "como o Home Assistant se comunica com a rede isolada de sensores?", "relevant_ids": ["rag_21_home_network_vlans"], "cross_lingual": false}
+{"id": "q_rag_084", "lang": "en", "query": "firewall isolation rules between personal laptops VLAN 10 and IoT VLAN 30", "relevant_ids": ["rag_21_home_network_vlans"], "cross_lingual": true}
+{"id": "q_rag_085", "lang": "pt-BR", "query": "qual nível de QoS do MQTT devo escolher para telemetria de temperatura versus tranca de porta?", "relevant_ids": ["rag_22_mqtt_qos_levels"], "cross_lingual": true}
+{"id": "q_rag_086", "lang": "en", "query": "compare MQTT QoS 0, QoS 1, and QoS 2 for IoT sensors and actuators", "relevant_ids": ["rag_22_mqtt_qos_levels"], "cross_lingual": false}
+{"id": "q_rag_087", "lang": "pt-BR", "query": "qual a diferença de garantia de entrega entre QoS 1 e QoS 2 no MQTT?", "relevant_ids": ["rag_22_mqtt_qos_levels"], "cross_lingual": true}
+{"id": "q_rag_088", "lang": "en", "query": "choosing MQTT delivery guarantees for smart home messages", "relevant_ids": ["rag_22_mqtt_qos_levels"], "cross_lingual": false}
+{"id": "q_rag_089", "lang": "pt-BR", "query": "por que sensores Zigbee duram anos na pilha enquanto sensores Wi-Fi descarregam rápido?", "relevant_ids": ["rag_23_zigbee_vs_wifi_battery"], "cross_lingual": false}
+{"id": "q_rag_090", "lang": "en", "query": "why do Zigbee and Thread battery sensors outlast Wi-Fi IoT sensors?", "relevant_ids": ["rag_23_zigbee_vs_wifi_battery"], "cross_lingual": true}
+{"id": "q_rag_091", "lang": "pt-BR", "query": "qual protocolo escolher para sensor de porta alimentado por bateria CR2032?", "relevant_ids": ["rag_23_zigbee_vs_wifi_battery"], "cross_lingual": false}
+{"id": "q_rag_092", "lang": "en", "query": "power consumption tradeoffs between Wi-Fi and Zigbee for battery-powered smart home sensors", "relevant_ids": ["rag_23_zigbee_vs_wifi_battery"], "cross_lingual": true}
+{"id": "q_rag_093", "lang": "pt-BR", "query": "como acesso meu Home Assistant e servidor RAG de fora de casa com segurança?", "relevant_ids": ["rag_24_wireguard_remote_home"], "cross_lingual": true}
+{"id": "q_rag_094", "lang": "en", "query": "how is remote VPN access to my Raspberry Pi gateway configured while traveling?", "relevant_ids": ["rag_24_wireguard_remote_home"], "cross_lingual": false}
+{"id": "q_rag_095", "lang": "pt-BR", "query": "em qual porta UDP o WireGuard escuta no gateway doméstico?", "relevant_ids": ["rag_24_wireguard_remote_home"], "cross_lingual": true}
+{"id": "q_rag_096", "lang": "en", "query": "why use WireGuard instead of exposing home services directly over public HTTP?", "relevant_ids": ["rag_24_wireguard_remote_home"], "cross_lingual": false}
+{"id": "q_rag_097", "lang": "pt-BR", "query": "por que usamos uv e índice pytorch-cpu no laboratório Python?", "relevant_ids": ["rag_25_python_uv_determinism"], "cross_lingual": false}
+{"id": "q_rag_098", "lang": "en", "query": "how does uv ensure reproducible Python environments without bloated CUDA wheels?", "relevant_ids": ["rag_25_python_uv_determinism"], "cross_lingual": true}
+{"id": "q_rag_099", "lang": "pt-BR", "query": "como evitar instalar dependências pesadas de GPU ao rodar testes em notebook sem NVIDIA?", "relevant_ids": ["rag_25_python_uv_determinism"], "cross_lingual": false}
+{"id": "q_rag_100", "lang": "en", "query": "benefits of uv lockfiles and explicit PyTorch CPU index configuration", "relevant_ids": ["rag_25_python_uv_determinism"], "cross_lingual": true}
+{"id": "q_rag_101", "lang": "pt-BR", "query": "por que medir Spearman em pares STS além de Recall na suíte de benchmark?", "relevant_ids": ["rag_26_spearman_anisotropy"], "cross_lingual": true}
+{"id": "q_rag_102", "lang": "en", "query": "how does Spearman correlation on STS pairs detect embedding space anisotropy?", "relevant_ids": ["rag_26_spearman_anisotropy"], "cross_lingual": false}
+{"id": "q_rag_103", "lang": "pt-BR", "query": "o que é colapso geométrico (anisotropia) após quantização agressiva?", "relevant_ids": ["rag_26_spearman_anisotropy"], "cross_lingual": true}
+{"id": "q_rag_104", "lang": "en", "query": "why Recall alone might hide narrow-cone embedding degradation", "relevant_ids": ["rag_26_spearman_anisotropy"], "cross_lingual": false}
+{"id": "q_rag_105", "lang": "pt-BR", "query": "qual a diferença de velocidade em CPU entre poda estruturada e não estruturada?", "relevant_ids": ["rag_27_structured_vs_unstructured_pruning"], "cross_lingual": false}
+{"id": "q_rag_106", "lang": "en", "query": "why does structured pruning speed up standard CPUs while unstructured sparsity usually does not?", "relevant_ids": ["rag_27_structured_vs_unstructured_pruning"], "cross_lingual": true}
+{"id": "q_rag_107", "lang": "pt-BR", "query": "o que é removido fisicamente na poda estruturada de um Transformer?", "relevant_ids": ["rag_27_structured_vs_unstructured_pruning"], "cross_lingual": false}
+{"id": "q_rag_108", "lang": "en", "query": "comparing dense matrix shrinking against zeroing individual weights on ARM and x86", "relevant_ids": ["rag_27_structured_vs_unstructured_pruning"], "cross_lingual": true}
+{"id": "q_rag_109", "lang": "pt-BR", "query": "como destilar um modelo professor para um estudante com dimensão diferente?", "relevant_ids": ["rag_28_distillation_losses"], "cross_lingual": true}
+{"id": "q_rag_110", "lang": "en", "query": "why combine Cosine loss with in-batch Relational Similarity loss during embedding distillation?", "relevant_ids": ["rag_28_distillation_losses"], "cross_lingual": false}
+{"id": "q_rag_111", "lang": "pt-BR", "query": "como preservar a geometria relativa do espaço vetorial na destilação professor-aluno?", "relevant_ids": ["rag_28_distillation_losses"], "cross_lingual": true}
+{"id": "q_rag_112", "lang": "en", "query": "matching pairwise similarity matrices between teacher and compact student encoders", "relevant_ids": ["rag_28_distillation_losses"], "cross_lingual": false}
+{"id": "q_rag_113", "lang": "pt-BR", "query": "como o alinhamento contíguo de memória ajuda na auto-vetorização AVX2 e ARM NEON?", "relevant_ids": ["rag_29_simd_neon_avx2"], "cross_lingual": false}
+{"id": "q_rag_114", "lang": "en", "query": "how do AVX2 on x86 and NEON on Raspberry Pi accelerate dot products in Rust?", "relevant_ids": ["rag_29_simd_neon_avx2"], "cross_lingual": true}
+{"id": "q_rag_115", "lang": "pt-BR", "query": "qual ganho de throughput a vetorização SIMD traz na busca vetorial em CPU?", "relevant_ids": ["rag_29_simd_neon_avx2"], "cross_lingual": false}
+{"id": "q_rag_116", "lang": "en", "query": "SIMD register widths on x86 versus ARM64 and compiler auto-vectorization", "relevant_ids": ["rag_29_simd_neon_avx2"], "cross_lingual": true}
+{"id": "q_rag_117", "lang": "pt-BR", "query": "por que logs de diagnóstico da CLI nunca devem ir para stdout?", "relevant_ids": ["rag_30_cli_stdout_stderr_contract"], "cross_lingual": true}
+{"id": "q_rag_118", "lang": "en", "query": "what is the stdout versus stderr separation rule for Unix pipe-friendly CLIs?", "relevant_ids": ["rag_30_cli_stdout_stderr_contract"], "cross_lingual": false}
+{"id": "q_rag_119", "lang": "pt-BR", "query": "como evitar quebrar pipes com jq ao imprimir tempo de carga do modelo?", "relevant_ids": ["rag_30_cli_stdout_stderr_contract"], "cross_lingual": true}
+{"id": "q_rag_120", "lang": "en", "query": "keeping standard output strictly structured for shell pipelines", "relevant_ids": ["rag_30_cli_stdout_stderr_contract"], "cross_lingual": false}
+{"id": "q_rag_121", "lang": "pt-BR", "query": "onde fica a clínica da minha limpeza dentária e o que preciso levar?", "relevant_ids": ["rag_31_dental_checkup_note"], "cross_lingual": false}
+{"id": "q_rag_122", "lang": "en", "query": "where is my dental checkup appointment and what document should I bring?", "relevant_ids": ["rag_31_dental_checkup_note"], "cross_lingual": true}
+{"id": "q_rag_123", "lang": "pt-BR", "query": "qual o prazo para pedir reembolso do plano após a consulta com a Dra. Camila?", "relevant_ids": ["rag_31_dental_checkup_note"], "cross_lingual": false}
+{"id": "q_rag_124", "lang": "en", "query": "details of my semiannual dentist visit and panoramic x-ray file", "relevant_ids": ["rag_31_dental_checkup_note"], "cross_lingual": true}
+{"id": "q_rag_125", "lang": "pt-BR", "query": "com quantos quilômetros troquei o óleo do carro e qual viscosidade foi usada?", "relevant_ids": ["rag_32_car_maintenance_log"], "cross_lingual": true}
+{"id": "q_rag_126", "lang": "en", "query": "when is the next tire rotation due and what oil viscosity was used last service?", "relevant_ids": ["rag_32_car_maintenance_log"], "cross_lingual": false}
+{"id": "q_rag_127", "lang": "pt-BR", "query": "o que precisa ser revisado no carro antes da viagem de verão?", "relevant_ids": ["rag_32_car_maintenance_log"], "cross_lingual": true}
+{"id": "q_rag_128", "lang": "en", "query": "check car maintenance history for oil change mileage and upcoming brake fluid flush", "relevant_ids": ["rag_32_car_maintenance_log"], "cross_lingual": false}
+{"id": "q_rag_129", "lang": "pt-BR", "query": "com que frequência devo regar a zamioculca comparada à costela-de-adão?", "relevant_ids": ["rag_33_plant_watering_care"], "cross_lingual": false}
+{"id": "q_rag_130", "lang": "en", "query": "what is the watering schedule for my balcony pothos, monstera, and ZZ plant?", "relevant_ids": ["rag_33_plant_watering_care"], "cross_lingual": true}
+{"id": "q_rag_131", "lang": "pt-BR", "query": "como evitar apodrecimento de raiz nas plantas da varanda?", "relevant_ids": ["rag_33_plant_watering_care"], "cross_lingual": false}
+{"id": "q_rag_132", "lang": "en", "query": "sunlight and soil moisture care notes for my houseplants", "relevant_ids": ["rag_33_plant_watering_care"], "cross_lingual": true}
+{"id": "q_rag_133", "lang": "pt-BR", "query": "o que está na minha lista de bagagem de mão para viagens internacionais de trabalho?", "relevant_ids": ["rag_34_travel_packing_checklist"], "cross_lingual": true}
+{"id": "q_rag_134", "lang": "en", "query": "what tech gear and security items are on my international carry-on packing list?", "relevant_ids": ["rag_34_travel_packing_checklist"], "cross_lingual": false}
+{"id": "q_rag_135", "lang": "pt-BR", "query": "qual carregador e item de backup de autenticação devo levar na mochila de viagem?", "relevant_ids": ["rag_34_travel_packing_checklist"], "cross_lingual": true}
+{"id": "q_rag_136", "lang": "en", "query": "check my travel checklist for passport rules, eSIM fallback, and YubiKey", "relevant_ids": ["rag_34_travel_packing_checklist"], "cross_lingual": false}
+{"id": "q_rag_137", "lang": "pt-BR", "query": "qual o trade-off entre árvores LSM e B-Trees segundo minhas notas do livro DDIA?", "relevant_ids": ["rag_35_book_notes_ddia"], "cross_lingual": false}
+{"id": "q_rag_138", "lang": "en", "query": "compare LSM-trees and B-trees write throughput versus read predictability from my DDIA notes", "relevant_ids": ["rag_35_book_notes_ddia"], "cross_lingual": true}
+{"id": "q_rag_139", "lang": "pt-BR", "query": "por que o RocksDB consegue alta taxa de escrita usando SSTables?", "relevant_ids": ["rag_35_book_notes_ddia"], "cross_lingual": false}
+{"id": "q_rag_140", "lang": "en", "query": "summary of Chapter 3 storage engine tradeoffs in Designing Data-Intensive Applications", "relevant_ids": ["rag_35_book_notes_ddia"], "cross_lingual": true}
+{"id": "q_rag_141", "lang": "pt-BR", "query": "quando vale a pena criar um índice parcial no PostgreSQL?", "relevant_ids": ["rag_36_postgres_index_tips"], "cross_lingual": true}
+{"id": "q_rag_142", "lang": "en", "query": "how do partial B-tree indexes save RAM on tables with mostly completed jobs?", "relevant_ids": ["rag_36_postgres_index_tips"], "cross_lingual": false}
+{"id": "q_rag_143", "lang": "pt-BR", "query": "qual comando usar no Postgres para confirmar uso real de buffers e index-only scan?", "relevant_ids": ["rag_36_postgres_index_tips"], "cross_lingual": true}
+{"id": "q_rag_144", "lang": "en", "query": "verifying PostgreSQL partial index effectiveness with EXPLAIN ANALYZE BUFFERS", "relevant_ids": ["rag_36_postgres_index_tips"], "cross_lingual": false}
+{"id": "q_rag_145", "lang": "pt-BR", "query": "quais limites de carga de bateria configurei no TLP do meu notebook?", "relevant_ids": ["rag_37_battery_charging_80"], "cross_lingual": false}
+{"id": "q_rag_146", "lang": "en", "query": "what battery charge start and stop thresholds did I set via TLP on my ThinkPad?", "relevant_ids": ["rag_37_battery_charging_80"], "cross_lingual": true}
+{"id": "q_rag_147", "lang": "pt-BR", "query": "por que limitar o carregamento em 80% aumenta a durabilidade da bateria de lítio?", "relevant_ids": ["rag_37_battery_charging_80"], "cross_lingual": false}
+{"id": "q_rag_148", "lang": "en", "query": "preventing lithium-ion voltage stress when keeping a laptop plugged in all day", "relevant_ids": ["rag_37_battery_charging_80"], "cross_lingual": true}
+{"id": "q_rag_149", "lang": "pt-BR", "query": "quais diretivas devo configurar no sshd_config para endurecer o acesso SSH de um servidor?", "relevant_ids": ["rag_38_ssh_hardening_notes"], "cross_lingual": true}
+{"id": "q_rag_150", "lang": "en", "query": "how do I harden sshd_config and validate syntax before reloading to avoid lockout?", "relevant_ids": ["rag_38_ssh_hardening_notes"], "cross_lingual": false}
+{"id": "q_rag_151", "lang": "pt-BR", "query": "qual comando testa a sintaxe do servidor SSH antes de reiniciar o serviço?", "relevant_ids": ["rag_38_ssh_hardening_notes"], "cross_lingual": true}
+{"id": "q_rag_152", "lang": "en", "query": "disabling root login and password authentication safely in OpenSSH", "relevant_ids": ["rag_38_ssh_hardening_notes"], "cross_lingual": false}
+{"id": "q_rag_153", "lang": "pt-BR", "query": "como leio os dados do meu inversor solar localmente sem usar nuvem?", "relevant_ids": ["rag_39_solar_inverter_modbus"], "cross_lingual": false}
+{"id": "q_rag_154", "lang": "en", "query": "what serial parameters and protocol do I use to poll my solar inverter locally?", "relevant_ids": ["rag_39_solar_inverter_modbus"], "cross_lingual": true}
+{"id": "q_rag_155", "lang": "pt-BR", "query": "qual taxa de baud e intervalo de coleta uso na interface RS485 Modbus?", "relevant_ids": ["rag_39_solar_inverter_modbus"], "cross_lingual": false}
+{"id": "q_rag_156", "lang": "en", "query": "local Modbus RTU solar generation telemetry stored into InfluxDB", "relevant_ids": ["rag_39_solar_inverter_modbus"], "cross_lingual": true}
+{"id": "q_rag_157", "lang": "pt-BR", "query": "quais critérios mínimos de cosine similarity uma exportação ONNX FP32 precisa atingir?", "relevant_ids": ["rag_40_onnx_parity_protocol"], "cross_lingual": true}
+{"id": "q_rag_158", "lang": "en", "query": "what numerical parity thresholds are required when verifying PyTorch to ONNX FP32 exports?", "relevant_ids": ["rag_40_onnx_parity_protocol"], "cross_lingual": false}
+{"id": "q_rag_159", "lang": "pt-BR", "query": "quais entradas adversariais devem constar no teste de paridade entre Lab e Runtime?", "relevant_ids": ["rag_40_onnx_parity_protocol"], "cross_lingual": true}
+{"id": "q_rag_160", "lang": "en", "query": "protocol for verify_parity.py across accents, empty strings, and long inputs", "relevant_ids": ["rag_40_onnx_parity_protocol"], "cross_lingual": false}
+{"id": "q_rag_161", "lang": "pt-BR", "query": "quantos meses de despesas devo manter na reserva de emergência e onde aplicar?", "relevant_ids": ["rag_41_emergency_fund_plan"], "cross_lingual": false}
+{"id": "q_rag_162", "lang": "en", "query": "what is my personal emergency fund target duration and liquidity rule?", "relevant_ids": ["rag_41_emergency_fund_plan"], "cross_lingual": true}
+{"id": "q_rag_163", "lang": "pt-BR", "query": "posso misturar a reserva de emergência com investimentos de longo prazo?", "relevant_ids": ["rag_41_emergency_fund_plan"], "cross_lingual": false}
+{"id": "q_rag_164", "lang": "en", "query": "asset allocation notes for my daily-liquidity emergency savings", "relevant_ids": ["rag_41_emergency_fund_plan"], "cross_lingual": true}
+{"id": "q_rag_165", "lang": "pt-BR", "query": "qual faixa de batimentos cardíacos devo manter nos meus treinos de corrida em Zona 2?", "relevant_ids": ["rag_42_running_zone2_training"], "cross_lingual": true}
+{"id": "q_rag_166", "lang": "en", "query": "what is my weekly Zone 2 aerobic running duration and heart rate range?", "relevant_ids": ["rag_42_running_zone2_training"], "cross_lingual": false}
+{"id": "q_rag_167", "lang": "pt-BR", "query": "quantas sessões de tiro ou subida devo fazer por semana para evitar canelite?", "relevant_ids": ["rag_42_running_zone2_training"], "cross_lingual": true}
+{"id": "q_rag_168", "lang": "en", "query": "running training notes for conversational pace and injury prevention", "relevant_ids": ["rag_42_running_zone2_training"], "cross_lingual": false}
+{"id": "q_rag_169", "lang": "pt-BR", "query": "como gerar uma imagem Docker de binário Rust menor que 20 MB?", "relevant_ids": ["rag_43_docker_multistage_rust"], "cross_lingual": false}
+{"id": "q_rag_170", "lang": "en", "query": "how do multi-stage Dockerfiles shrink Rust runtime images below 20MB?", "relevant_ids": ["rag_43_docker_multistage_rust"], "cross_lingual": true}
+{"id": "q_rag_171", "lang": "pt-BR", "query": "o que vai no estágio final de um build Docker multi-stage em Rust?", "relevant_ids": ["rag_43_docker_multistage_rust"], "cross_lingual": false}
+{"id": "q_rag_172", "lang": "en", "query": "copying release binaries into distroless containers to avoid shipping rustc", "relevant_ids": ["rag_43_docker_multistage_rust"], "cross_lingual": true}
+{"id": "q_rag_173", "lang": "pt-BR", "query": "como acentos em português podem quebrar a paridade de tokenização entre Python e Rust/C?", "relevant_ids": ["rag_44_utf8_tokenization_trap"], "cross_lingual": true}
+{"id": "q_rag_174", "lang": "en", "query": "why can multi-byte UTF-8 characters and NFC normalization cause silent tokenizer drift?", "relevant_ids": ["rag_44_utf8_tokenization_trap"], "cross_lingual": false}
+{"id": "q_rag_175", "lang": "pt-BR", "query": "o que acontece se o código em C fatiar bytes brutos em palavras como coração e ação?", "relevant_ids": ["rag_44_utf8_tokenization_trap"], "cross_lingual": true}
+{"id": "q_rag_176", "lang": "en", "query": "preventing Unicode normalization mismatches across Python lab and native runtime", "relevant_ids": ["rag_44_utf8_tokenization_trap"], "cross_lingual": false}
+{"id": "q_rag_177", "lang": "pt-BR", "query": "por que o EmbeddingGemma usa prompts diferentes para query e documento?", "relevant_ids": ["rag_45_gemma_embedding_prompts"], "cross_lingual": false}
+{"id": "q_rag_178", "lang": "en", "query": "why must query and document task prompts be preserved when evaluating EmbeddingGemma?", "relevant_ids": ["rag_45_gemma_embedding_prompts"], "cross_lingual": true}
+{"id": "q_rag_179", "lang": "pt-BR", "query": "o que existe após o mean pooling na arquitetura do EmbeddingGemma?", "relevant_ids": ["rag_45_gemma_embedding_prompts"], "cross_lingual": false}
+{"id": "q_rag_180", "lang": "en", "query": "impact of omitting official task prefixes during EmbeddingGemma retrieval benchmarks", "relevant_ids": ["rag_45_gemma_embedding_prompts"], "cross_lingual": true}

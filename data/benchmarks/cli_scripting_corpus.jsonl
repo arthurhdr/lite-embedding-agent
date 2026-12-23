@@ -1,0 +1,40 @@
+{"id": "cli_journalctl_disk_perm", "lang": "en", "category": "logs", "text": "journalctl -p err -n 200 --no-pager | grep -iE 'permission denied|read-only file system|I/O error'"}
+{"id": "cli_journalctl_service_tail", "lang": "en", "category": "logs", "text": "journalctl -u nginx.service --since '1 hour ago' -f"}
+{"id": "cli_df_human_inodes", "lang": "en", "category": "disk", "text": "df -hT && df -ih"}
+{"id": "cli_du_largest_dirs", "lang": "en", "category": "disk", "text": "du -xh --max-depth=2 /var | sort -hr | head -n 20"}
+{"id": "cli_find_large_files", "lang": "en", "category": "disk", "text": "find / -xdev -type f -size +500M -exec ls -lh {} + 2>/dev/null"}
+{"id": "cli_find_delete_old_logs", "lang": "en", "category": "disk", "text": "find /var/log/app -type f -name '*.log' -mtime +30 -delete"}
+{"id": "cli_chmod_ssh_keys", "lang": "en", "category": "permissions", "text": "chmod 700 ~/.ssh && chmod 600 ~/.ssh/id_ed25519 && chmod 644 ~/.ssh/id_ed25519.pub"}
+{"id": "cli_chown_recursive", "lang": "en", "category": "permissions", "text": "sudo chown -R www-data:www-data /srv/webapp/uploads"}
+{"id": "cli_ss_listening_ports", "lang": "en", "category": "network", "text": "ss -tulpn | grep LISTEN"}
+{"id": "cli_lsof_port_8080", "lang": "en", "category": "network", "text": "lsof -i :8080 -sTCP:LISTEN"}
+{"id": "cli_curl_timing_headers", "lang": "en", "category": "network", "text": "curl -sS -o /dev/null -w 'dns:%{time_namelookup}s connect:%{time_connect}s ttfb:%{time_starttransfer}s total:%{time_total}s code:%{http_code}\\n' https://api.example.com/health"}
+{"id": "cli_dig_dns_trace", "lang": "en", "category": "network", "text": "dig +short AAAA example.org @1.1.1.1"}
+{"id": "cli_ssh_port_forward", "lang": "en", "category": "network", "text": "ssh -N -L 5433:127.0.0.1:5432 user@bastion.internal"}
+{"id": "cli_rsync_backup_progress", "lang": "en", "category": "files", "text": "rsync -avh --delete --progress --exclude='.venv/' ./project/ backup@nas:/backups/project/"}
+{"id": "cli_tar_zstd_archive", "lang": "en", "category": "files", "text": "tar --zstd -cf backup_2026.tar.zst /etc/nginx /etc/systemd/system"}
+{"id": "cli_ps_top_memory", "lang": "en", "category": "processes", "text": "ps -eo pid,ppid,comm,%mem,rss --sort=-rss | head -n 15"}
+{"id": "cli_ps_top_cpu", "lang": "en", "category": "processes", "text": "ps -eo pid,comm,%cpu,etime --sort=-%cpu | head -n 15"}
+{"id": "cli_dmesg_oom_killer", "lang": "en", "category": "logs", "text": "dmesg -T | grep -iE 'killed process|out of memory|oom-killer'"}
+{"id": "cli_strace_file_open", "lang": "en", "category": "debug", "text": "strace -f -e trace=openat,stat ./my_binary 2>&1 | grep -i 'ENOENT'"}
+{"id": "cli_rg_todo_python", "lang": "en", "category": "search", "text": "rg --type py -n 'TODO|FIXME' src/"}
+{"id": "cli_jq_filter_errors", "lang": "en", "category": "text", "text": "jq -r 'select(.level == \"error\") | [.timestamp, .service, .message] | @tsv' app.jsonl"}
+{"id": "cli_awk_csv_sum", "lang": "en", "category": "text", "text": "awk -F',' 'NR>1 {sum+=$3} END {printf \"Total: %.2f\\n\", sum}' metrics.csv"}
+{"id": "cli_sed_inplace_replace", "lang": "en", "category": "text", "text": "sed -i 's/http:\\/\\/old.internal/https:\\/\\/new.internal/g' config/*.yaml"}
+{"id": "cli_sort_uniq_ip_counts", "lang": "en", "category": "text", "text": "awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -n 10"}
+{"id": "cli_git_search_pickaxe", "lang": "en", "category": "git", "text": "git log -S 'normalize_embeddings' -p --oneline"}
+{"id": "cli_git_undo_soft_commit", "lang": "en", "category": "git", "text": "git reset --soft HEAD~1"}
+{"id": "cli_git_clean_merged_branches", "lang": "en", "category": "git", "text": "git branch --merged main | grep -vE '^\\*|main|master' | xargs -r git branch -d"}
+{"id": "cli_git_bisect_regression", "lang": "en", "category": "git", "text": "git bisect start && git bisect bad HEAD && git bisect good v1.2.0 && git bisect run pytest"}
+{"id": "cli_docker_constrained_run", "lang": "en", "category": "docker", "text": "docker run --rm --cpus='1.0' --memory='256m' --memory-swap='256m' --network=none app:latest"}
+{"id": "cli_docker_stats_snapshot", "lang": "en", "category": "docker", "text": "docker stats --no-stream --format 'table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}'"}
+{"id": "cli_docker_prune_unused", "lang": "en", "category": "docker", "text": "docker system df && docker image prune -af --filter 'until=168h'"}
+{"id": "cli_systemd_failed_units", "lang": "en", "category": "systemd", "text": "systemctl --failed && systemctl status myapp.service --no-pager"}
+{"id": "cli_sha256_verify_artifact", "lang": "en", "category": "security", "text": "sha256sum -c SHA256SUMS --ignore-missing"}
+{"id": "cli_openssl_cert_expiry", "lang": "en", "category": "security", "text": "echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -noout -dates"}
+{"id": "cli_time_peak_rss", "lang": "en", "category": "perf", "text": "/usr/bin/time -v ./lite-embed encode 'hello world'"}
+{"id": "cli_perf_stat_counters", "lang": "en", "category": "perf", "text": "perf stat -e cycles,instructions,cache-misses,branch-misses ./benchmark_bin"}
+{"id": "cli_sqlite_wal_vacuum", "lang": "en", "category": "database", "text": "sqlite3 local_index.db 'PRAGMA integrity_check; VACUUM;'"}
+{"id": "cli_watch_thermal_cpu", "lang": "en", "category": "hardware", "text": "watch -n 2 'sensors | grep -E \"Tctl|Package|temp1\" && grep MHz /proc/cpuinfo | head -n 4'"}
+{"id": "cli_rust_cross_aarch64", "lang": "en", "category": "build", "text": "cargo build --release --target aarch64-unknown-linux-gnu"}
+{"id": "cli_cron_schedule_check", "lang": "en", "category": "automation", "text": "crontab -l && systemctl list-timers --all --no-pager"}

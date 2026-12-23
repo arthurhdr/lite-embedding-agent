@@ -1,0 +1,160 @@
+{"id": "q_cli_001", "lang": "pt-BR", "query": "filtrar logs recentes do systemd com falha crítica de permissão de disco", "relevant_ids": ["cli_journalctl_disk_perm"], "cross_lingual": true}
+{"id": "q_cli_002", "lang": "en", "query": "search recent systemd journal error logs for disk permission or I/O failures", "relevant_ids": ["cli_journalctl_disk_perm"], "cross_lingual": false}
+{"id": "q_cli_003", "lang": "pt-BR", "query": "ver erros de escrita ou sistema de arquivos somente leitura no journalctl", "relevant_ids": ["cli_journalctl_disk_perm"], "cross_lingual": true}
+{"id": "q_cli_004", "lang": "en", "query": "check system logs for storage permission denied messages", "relevant_ids": ["cli_journalctl_disk_perm"], "cross_lingual": false}
+{"id": "q_cli_005", "lang": "pt-BR", "query": "acompanhar em tempo real os logs do serviço nginx da última hora", "relevant_ids": ["cli_journalctl_service_tail"], "cross_lingual": true}
+{"id": "q_cli_006", "lang": "en", "query": "tail live logs for the nginx systemd unit from the past hour", "relevant_ids": ["cli_journalctl_service_tail"], "cross_lingual": false}
+{"id": "q_cli_007", "lang": "pt-BR", "query": "monitorar saída do daemon nginx continuamente via journal", "relevant_ids": ["cli_journalctl_service_tail"], "cross_lingual": true}
+{"id": "q_cli_008", "lang": "en", "query": "follow nginx service journal entries starting 60 minutes ago", "relevant_ids": ["cli_journalctl_service_tail"], "cross_lingual": false}
+{"id": "q_cli_009", "lang": "pt-BR", "query": "verificar espaço livre em disco por partição e uso de inodes", "relevant_ids": ["cli_df_human_inodes"], "cross_lingual": true}
+{"id": "q_cli_010", "lang": "en", "query": "display mounted filesystem free space and inode utilization in human readable format", "relevant_ids": ["cli_df_human_inodes"], "cross_lingual": false}
+{"id": "q_cli_011", "lang": "pt-BR", "query": "checar se o disco ou os inodes das partições estão cheios", "relevant_ids": ["cli_df_human_inodes"], "cross_lingual": true}
+{"id": "q_cli_012", "lang": "en", "query": "check disk capacity and available inodes across mount points", "relevant_ids": ["cli_df_human_inodes"], "cross_lingual": false}
+{"id": "q_cli_013", "lang": "pt-BR", "query": "descobrir quais diretórios dentro de /var estão consumindo mais espaço em disco", "relevant_ids": ["cli_du_largest_dirs"], "cross_lingual": true}
+{"id": "q_cli_014", "lang": "en", "query": "list the twenty largest subdirectories inside /var sorted by size", "relevant_ids": ["cli_du_largest_dirs"], "cross_lingual": false}
+{"id": "q_cli_015", "lang": "pt-BR", "query": "ordenar pastas mais pesadas em /var sem cruzar sistemas de arquivos", "relevant_ids": ["cli_du_largest_dirs"], "cross_lingual": true}
+{"id": "q_cli_016", "lang": "en", "query": "find out which folders are eating disk space under /var", "relevant_ids": ["cli_du_largest_dirs"], "cross_lingual": false}
+{"id": "q_cli_017", "lang": "pt-BR", "query": "encontrar arquivos individuais maiores que 500 megabytes na partição raiz", "relevant_ids": ["cli_find_large_files"], "cross_lingual": true}
+{"id": "q_cli_018", "lang": "en", "query": "locate single files exceeding 500MB on the root filesystem", "relevant_ids": ["cli_find_large_files"], "cross_lingual": false}
+{"id": "q_cli_019", "lang": "pt-BR", "query": "procurar blobs gigantes acima de meio giga ocupando espaço", "relevant_ids": ["cli_find_large_files"], "cross_lingual": true}
+{"id": "q_cli_020", "lang": "en", "query": "search for huge files over 500M without descending into other filesystems", "relevant_ids": ["cli_find_large_files"], "cross_lingual": false}
+{"id": "q_cli_021", "lang": "pt-BR", "query": "apagar arquivos .log com mais de 30 dias em /var/log/app", "relevant_ids": ["cli_find_delete_old_logs"], "cross_lingual": true}
+{"id": "q_cli_022", "lang": "en", "query": "remove application log files older than thirty days", "relevant_ids": ["cli_find_delete_old_logs"], "cross_lingual": false}
+{"id": "q_cli_023", "lang": "pt-BR", "query": "limpar logs antigos modificados há mais de um mês", "relevant_ids": ["cli_find_delete_old_logs"], "cross_lingual": true}
+{"id": "q_cli_024", "lang": "en", "query": "purge stale .log files past 30 days retention", "relevant_ids": ["cli_find_delete_old_logs"], "cross_lingual": false}
+{"id": "q_cli_025", "lang": "pt-BR", "query": "corrigir permissões da pasta .ssh e chave privada ed25519 rejeitada pelo OpenSSH", "relevant_ids": ["cli_chmod_ssh_keys"], "cross_lingual": true}
+{"id": "q_cli_026", "lang": "en", "query": "fix SSH directory and private key file permissions so ssh stops complaining", "relevant_ids": ["cli_chmod_ssh_keys"], "cross_lingual": false}
+{"id": "q_cli_027", "lang": "pt-BR", "query": "ajustar chmod restrito na chave privada SSH para evitar erro unprotected private key", "relevant_ids": ["cli_chmod_ssh_keys"], "cross_lingual": true}
+{"id": "q_cli_028", "lang": "en", "query": "set secure permissions on ~/.ssh and ed25519 keypair", "relevant_ids": ["cli_chmod_ssh_keys"], "cross_lingual": false}
+{"id": "q_cli_029", "lang": "pt-BR", "query": "alterar dono e grupo recursivamente de uma pasta para o usuário do servidor web", "relevant_ids": ["cli_chown_recursive"], "cross_lingual": true}
+{"id": "q_cli_030", "lang": "en", "query": "recursively change ownership of the uploads directory to www-data", "relevant_ids": ["cli_chown_recursive"], "cross_lingual": false}
+{"id": "q_cli_031", "lang": "pt-BR", "query": "transferir propriedade de todos os arquivos em /srv/webapp/uploads para www-data", "relevant_ids": ["cli_chown_recursive"], "cross_lingual": true}
+{"id": "q_cli_032", "lang": "en", "query": "fix file owner and group recursively on webapp uploads folder", "relevant_ids": ["cli_chown_recursive"], "cross_lingual": false}
+{"id": "q_cli_033", "lang": "pt-BR", "query": "listar todas as portas TCP e UDP abertas em escuta e qual processo usa cada uma", "relevant_ids": ["cli_ss_listening_ports"], "cross_lingual": true}
+{"id": "q_cli_034", "lang": "en", "query": "show listening network sockets with owning process IDs and port numbers", "relevant_ids": ["cli_ss_listening_ports"], "cross_lingual": false}
+{"id": "q_cli_035", "lang": "pt-BR", "query": "descobrir qual programa está ocupando uma porta local no Linux", "relevant_ids": ["cli_ss_listening_ports"], "cross_lingual": true}
+{"id": "q_cli_036", "lang": "en", "query": "inspect open listening ports and associated PIDs using ss", "relevant_ids": ["cli_ss_listening_ports"], "cross_lingual": false}
+{"id": "q_cli_037", "lang": "pt-BR", "query": "identificar exatamente qual processo está travando a porta 8080", "relevant_ids": ["cli_lsof_port_8080"], "cross_lingual": true}
+{"id": "q_cli_038", "lang": "en", "query": "find the process listening on TCP port 8080", "relevant_ids": ["cli_lsof_port_8080"], "cross_lingual": false}
+{"id": "q_cli_039", "lang": "pt-BR", "query": "ver quem está escutando na porta 8080 antes de subir o servidor", "relevant_ids": ["cli_lsof_port_8080"], "cross_lingual": true}
+{"id": "q_cli_040", "lang": "en", "query": "check which daemon bound port 8080", "relevant_ids": ["cli_lsof_port_8080"], "cross_lingual": false}
+{"id": "q_cli_041", "lang": "pt-BR", "query": "medir tempo de DNS, conexão, TTFB e status HTTP de um endpoint com curl", "relevant_ids": ["cli_curl_timing_headers"], "cross_lingual": true}
+{"id": "q_cli_042", "lang": "en", "query": "benchmark HTTP endpoint latency breakdown including DNS lookup and time to first byte", "relevant_ids": ["cli_curl_timing_headers"], "cross_lingual": false}
+{"id": "q_cli_043", "lang": "pt-BR", "query": "diagnosticar lentidão de API medindo cada etapa da requisição HTTP", "relevant_ids": ["cli_curl_timing_headers"], "cross_lingual": true}
+{"id": "q_cli_044", "lang": "en", "query": "profile curl request timing metrics without printing response body", "relevant_ids": ["cli_curl_timing_headers"], "cross_lingual": false}
+{"id": "q_cli_045", "lang": "pt-BR", "query": "consultar o registro IPv6 DNS de um domínio usando o servidor 1.1.1.1", "relevant_ids": ["cli_dig_dns_trace"], "cross_lingual": true}
+{"id": "q_cli_046", "lang": "en", "query": "resolve AAAA IPv6 DNS records against Cloudflare resolver", "relevant_ids": ["cli_dig_dns_trace"], "cross_lingual": false}
+{"id": "q_cli_047", "lang": "pt-BR", "query": "verificar resolução DNS de endereço IPv6 rapidamente com dig", "relevant_ids": ["cli_dig_dns_trace"], "cross_lingual": true}
+{"id": "q_cli_048", "lang": "en", "query": "query IPv6 address record for a hostname via external DNS", "relevant_ids": ["cli_dig_dns_trace"], "cross_lingual": false}
+{"id": "q_cli_049", "lang": "pt-BR", "query": "criar túnel SSH local para acessar banco PostgreSQL remoto pela porta 5433", "relevant_ids": ["cli_ssh_port_forward"], "cross_lingual": true}
+{"id": "q_cli_050", "lang": "en", "query": "set up local SSH port forwarding to reach remote Postgres port 5432", "relevant_ids": ["cli_ssh_port_forward"], "cross_lingual": false}
+{"id": "q_cli_051", "lang": "pt-BR", "query": "encaminhar porta local para serviço interno atrás de um bastion via SSH sem shell", "relevant_ids": ["cli_ssh_port_forward"], "cross_lingual": true}
+{"id": "q_cli_052", "lang": "en", "query": "open SSH tunnel forwarding localhost:5433 to remote database", "relevant_ids": ["cli_ssh_port_forward"], "cross_lingual": false}
+{"id": "q_cli_053", "lang": "pt-BR", "query": "sincronizar pasta de projeto com servidor remoto excluindo .venv e removendo arquivos deletados", "relevant_ids": ["cli_rsync_backup_progress"], "cross_lingual": true}
+{"id": "q_cli_054", "lang": "en", "query": "mirror local directory to remote NAS with rsync preserving permissions and skipping virtualenv", "relevant_ids": ["cli_rsync_backup_progress"], "cross_lingual": false}
+{"id": "q_cli_055", "lang": "pt-BR", "query": "fazer backup incremental via rsync mostrando progresso e limpando arquivos obsoletos", "relevant_ids": ["cli_rsync_backup_progress"], "cross_lingual": true}
+{"id": "q_cli_056", "lang": "en", "query": "sync project tree over SSH with deletion and progress output", "relevant_ids": ["cli_rsync_backup_progress"], "cross_lingual": false}
+{"id": "q_cli_057", "lang": "pt-BR", "query": "compactar pastas de configuração do sistema em um arquivo tar com compressão zstd", "relevant_ids": ["cli_tar_zstd_archive"], "cross_lingual": true}
+{"id": "q_cli_058", "lang": "en", "query": "create a zstandard compressed tar archive of nginx and systemd configs", "relevant_ids": ["cli_tar_zstd_archive"], "cross_lingual": false}
+{"id": "q_cli_059", "lang": "pt-BR", "query": "gerar backup empacotado com zstd de diretórios em /etc", "relevant_ids": ["cli_tar_zstd_archive"], "cross_lingual": true}
+{"id": "q_cli_060", "lang": "en", "query": "archive configuration directories using tar and zstd compression", "relevant_ids": ["cli_tar_zstd_archive"], "cross_lingual": false}
+{"id": "q_cli_061", "lang": "pt-BR", "query": "listar os 15 processos que mais consomem memória RAM física (RSS) agora", "relevant_ids": ["cli_ps_top_memory"], "cross_lingual": true}
+{"id": "q_cli_062", "lang": "en", "query": "show top fifteen processes sorted by resident set size memory usage", "relevant_ids": ["cli_ps_top_memory"], "cross_lingual": false}
+{"id": "q_cli_063", "lang": "pt-BR", "query": "descobrir qual programa está devorando memória RAM no servidor", "relevant_ids": ["cli_ps_top_memory"], "cross_lingual": true}
+{"id": "q_cli_064", "lang": "en", "query": "rank running processes by highest physical RAM RSS consumption", "relevant_ids": ["cli_ps_top_memory"], "cross_lingual": false}
+{"id": "q_cli_065", "lang": "pt-BR", "query": "ver os processos que mais estão usando CPU neste momento", "relevant_ids": ["cli_ps_top_cpu"], "cross_lingual": true}
+{"id": "q_cli_066", "lang": "en", "query": "list processes consuming the highest CPU percentage", "relevant_ids": ["cli_ps_top_cpu"], "cross_lingual": false}
+{"id": "q_cli_067", "lang": "pt-BR", "query": "identificar processo travado com uso alto de processador", "relevant_ids": ["cli_ps_top_cpu"], "cross_lingual": true}
+{"id": "q_cli_068", "lang": "en", "query": "find top CPU hungry tasks with elapsed runtime", "relevant_ids": ["cli_ps_top_cpu"], "cross_lingual": false}
+{"id": "q_cli_069", "lang": "pt-BR", "query": "verificar no kernel se algum processo foi morto pelo OOM killer por falta de RAM", "relevant_ids": ["cli_dmesg_oom_killer"], "cross_lingual": true}
+{"id": "q_cli_070", "lang": "en", "query": "check kernel ring buffer for out of memory killer events with timestamps", "relevant_ids": ["cli_dmesg_oom_killer"], "cross_lingual": false}
+{"id": "q_cli_071", "lang": "pt-BR", "query": "investigar por que o serviço caiu subitamente com exit code 137 por falta de memória", "relevant_ids": ["cli_dmesg_oom_killer"], "cross_lingual": true}
+{"id": "q_cli_072", "lang": "en", "query": "search dmesg logs for OOM killed processes", "relevant_ids": ["cli_dmesg_oom_killer"], "cross_lingual": false}
+{"id": "q_cli_073", "lang": "pt-BR", "query": "rastrear chamadas de sistema para descobrir qual arquivo ausente um binário tenta abrir", "relevant_ids": ["cli_strace_file_open"], "cross_lingual": true}
+{"id": "q_cli_074", "lang": "en", "query": "trace openat syscalls to find missing config files causing ENOENT errors", "relevant_ids": ["cli_strace_file_open"], "cross_lingual": false}
+{"id": "q_cli_075", "lang": "pt-BR", "query": "depurar erro de arquivo não encontrado em executável compilado usando strace", "relevant_ids": ["cli_strace_file_open"], "cross_lingual": true}
+{"id": "q_cli_076", "lang": "en", "query": "inspect failed filesystem open calls from a binary", "relevant_ids": ["cli_strace_file_open"], "cross_lingual": false}
+{"id": "q_cli_077", "lang": "pt-BR", "query": "buscar comentários TODO e FIXME com número da linha apenas em arquivos Python", "relevant_ids": ["cli_rg_todo_python"], "cross_lingual": true}
+{"id": "q_cli_078", "lang": "en", "query": "search Python source files for TODO or FIXME markers with line numbers", "relevant_ids": ["cli_rg_todo_python"], "cross_lingual": false}
+{"id": "q_cli_079", "lang": "pt-BR", "query": "encontrar pendências marcadas no código Python usando ripgrep", "relevant_ids": ["cli_rg_todo_python"], "cross_lingual": true}
+{"id": "q_cli_080", "lang": "en", "query": "grep for TODO annotations restricted to .py files", "relevant_ids": ["cli_rg_todo_python"], "cross_lingual": false}
+{"id": "q_cli_081", "lang": "pt-BR", "query": "filtrar logs JSONL de nível error e extrair timestamp, serviço e mensagem em TSV", "relevant_ids": ["cli_jq_filter_errors"], "cross_lingual": true}
+{"id": "q_cli_082", "lang": "en", "query": "parse JSON lines log file with jq to output error records as tab-separated values", "relevant_ids": ["cli_jq_filter_errors"], "cross_lingual": false}
+{"id": "q_cli_083", "lang": "pt-BR", "query": "converter entradas de erro em arquivo jsonl para colunas separadas por tab", "relevant_ids": ["cli_jq_filter_errors"], "cross_lingual": true}
+{"id": "q_cli_084", "lang": "en", "query": "extract error messages and timestamps from structured JSON logs", "relevant_ids": ["cli_jq_filter_errors"], "cross_lingual": false}
+{"id": "q_cli_085", "lang": "pt-BR", "query": "somar todos os valores da terceira coluna de um CSV pulando o cabeçalho", "relevant_ids": ["cli_awk_csv_sum"], "cross_lingual": true}
+{"id": "q_cli_086", "lang": "en", "query": "compute the sum of column three in a comma-separated file ignoring the header row", "relevant_ids": ["cli_awk_csv_sum"], "cross_lingual": false}
+{"id": "q_cli_087", "lang": "pt-BR", "query": "calcular total numérico de uma coluna CSV direto no terminal com awk", "relevant_ids": ["cli_awk_csv_sum"], "cross_lingual": true}
+{"id": "q_cli_088", "lang": "en", "query": "aggregate third field across CSV lines excluding line one", "relevant_ids": ["cli_awk_csv_sum"], "cross_lingual": false}
+{"id": "q_cli_089", "lang": "pt-BR", "query": "substituir uma URL antiga por outra nova em todos os arquivos YAML diretamente", "relevant_ids": ["cli_sed_inplace_replace"], "cross_lingual": true}
+{"id": "q_cli_090", "lang": "en", "query": "perform in-place search and replace of an internal URL across YAML configs", "relevant_ids": ["cli_sed_inplace_replace"], "cross_lingual": false}
+{"id": "q_cli_091", "lang": "pt-BR", "query": "trocar endpoint antigo pelo novo em lote nos arquivos de configuração", "relevant_ids": ["cli_sed_inplace_replace"], "cross_lingual": true}
+{"id": "q_cli_092", "lang": "en", "query": "replace all occurrences of old hostname in config files using sed", "relevant_ids": ["cli_sed_inplace_replace"], "cross_lingual": false}
+{"id": "q_cli_093", "lang": "pt-BR", "query": "contar os 10 endereços IP que mais fizeram requisições em um log de acesso", "relevant_ids": ["cli_sort_uniq_ip_counts"], "cross_lingual": true}
+{"id": "q_cli_094", "lang": "en", "query": "rank the top ten client IP addresses by request frequency in access.log", "relevant_ids": ["cli_sort_uniq_ip_counts"], "cross_lingual": false}
+{"id": "q_cli_095", "lang": "pt-BR", "query": "identificar possível abuso listando IPs mais frequentes no log do servidor", "relevant_ids": ["cli_sort_uniq_ip_counts"], "cross_lingual": true}
+{"id": "q_cli_096", "lang": "en", "query": "aggregate and sort top requester IPs from web server logs", "relevant_ids": ["cli_sort_uniq_ip_counts"], "cross_lingual": false}
+{"id": "q_cli_097", "lang": "pt-BR", "query": "descobrir em qual commit uma função ou string específica foi adicionada ou removida no git", "relevant_ids": ["cli_git_search_pickaxe"], "cross_lingual": true}
+{"id": "q_cli_098", "lang": "en", "query": "search git history for commits that introduced or deleted a specific symbol", "relevant_ids": ["cli_git_search_pickaxe"], "cross_lingual": false}
+{"id": "q_cli_099", "lang": "pt-BR", "query": "rastrear no histórico git quando o trecho normalize_embeddings mudou", "relevant_ids": ["cli_git_search_pickaxe"], "cross_lingual": true}
+{"id": "q_cli_100", "lang": "en", "query": "run git pickaxe search to inspect diffs touching a given identifier", "relevant_ids": ["cli_git_search_pickaxe"], "cross_lingual": false}
+{"id": "q_cli_101", "lang": "pt-BR", "query": "desfazer o último commit git mantendo todas as alterações prontas na staging area", "relevant_ids": ["cli_git_undo_soft_commit"], "cross_lingual": true}
+{"id": "q_cli_102", "lang": "en", "query": "undo the most recent git commit while preserving staged changes", "relevant_ids": ["cli_git_undo_soft_commit"], "cross_lingual": false}
+{"id": "q_cli_103", "lang": "pt-BR", "query": "voltar um commit sem perder o código já adicionado no git", "relevant_ids": ["cli_git_undo_soft_commit"], "cross_lingual": true}
+{"id": "q_cli_104", "lang": "en", "query": "soft reset HEAD by one commit so files stay staged", "relevant_ids": ["cli_git_undo_soft_commit"], "cross_lingual": false}
+{"id": "q_cli_105", "lang": "pt-BR", "query": "deletar automaticamente todas as branches locais que já foram mergeadas na main", "relevant_ids": ["cli_git_clean_merged_branches"], "cross_lingual": true}
+{"id": "q_cli_106", "lang": "en", "query": "clean up local git branches already merged into main", "relevant_ids": ["cli_git_clean_merged_branches"], "cross_lingual": false}
+{"id": "q_cli_107", "lang": "pt-BR", "query": "remover branches antigas já integradas sem apagar a branch principal", "relevant_ids": ["cli_git_clean_merged_branches"], "cross_lingual": true}
+{"id": "q_cli_108", "lang": "en", "query": "prune merged local branches safely via xargs", "relevant_ids": ["cli_git_clean_merged_branches"], "cross_lingual": false}
+{"id": "q_cli_109", "lang": "pt-BR", "query": "automatizar busca binária no git para encontrar qual commit quebrou os testes", "relevant_ids": ["cli_git_bisect_regression"], "cross_lingual": true}
+{"id": "q_cli_110", "lang": "en", "query": "automatically locate the regression commit using git bisect and pytest", "relevant_ids": ["cli_git_bisect_regression"], "cross_lingual": false}
+{"id": "q_cli_111", "lang": "pt-BR", "query": "achar o commit culpado por um bug executando a suíte de testes no bisect", "relevant_ids": ["cli_git_bisect_regression"], "cross_lingual": true}
+{"id": "q_cli_112", "lang": "en", "query": "run automated git bisect between a known good tag and HEAD", "relevant_ids": ["cli_git_bisect_regression"], "cross_lingual": false}
+{"id": "q_cli_113", "lang": "pt-BR", "query": "rodar container Docker isolado sem rede limitando a 1 CPU e 256 MB de RAM sem swap", "relevant_ids": ["cli_docker_constrained_run"], "cross_lingual": true}
+{"id": "q_cli_114", "lang": "en", "query": "launch an offline Docker container capped at one CPU core and 256MB hard RAM", "relevant_ids": ["cli_docker_constrained_run"], "cross_lingual": false}
+{"id": "q_cli_115", "lang": "pt-BR", "query": "simular dispositivo com pouca memória usando cgroups no docker run", "relevant_ids": ["cli_docker_constrained_run"], "cross_lingual": true}
+{"id": "q_cli_116", "lang": "en", "query": "enforce strict CPU and no-swap memory ceiling on a container", "relevant_ids": ["cli_docker_constrained_run"], "cross_lingual": false}
+{"id": "q_cli_117", "lang": "pt-BR", "query": "capturar uma fotografia instantânea do uso de CPU e RAM dos containers ativos", "relevant_ids": ["cli_docker_stats_snapshot"], "cross_lingual": true}
+{"id": "q_cli_118", "lang": "en", "query": "print a single non-streaming table of running Docker container CPU and memory usage", "relevant_ids": ["cli_docker_stats_snapshot"], "cross_lingual": false}
+{"id": "q_cli_119", "lang": "pt-BR", "query": "medir consumo de recursos dos containers sem ficar travado em loop interativo", "relevant_ids": ["cli_docker_stats_snapshot"], "cross_lingual": true}
+{"id": "q_cli_120", "lang": "en", "query": "snapshot container memory and CPU metrics in script-friendly format", "relevant_ids": ["cli_docker_stats_snapshot"], "cross_lingual": false}
+{"id": "q_cli_121", "lang": "pt-BR", "query": "ver espaço ocupado pelo Docker e limpar imagens não usadas com mais de 7 dias", "relevant_ids": ["cli_docker_prune_unused"], "cross_lingual": true}
+{"id": "q_cli_122", "lang": "en", "query": "inspect Docker disk consumption and remove unused images older than one week", "relevant_ids": ["cli_docker_prune_unused"], "cross_lingual": false}
+{"id": "q_cli_123", "lang": "pt-BR", "query": "liberar espaço de cache e imagens antigas do Docker", "relevant_ids": ["cli_docker_prune_unused"], "cross_lingual": true}
+{"id": "q_cli_124", "lang": "en", "query": "reclaim disk space by pruning week-old unused container images", "relevant_ids": ["cli_docker_prune_unused"], "cross_lingual": false}
+{"id": "q_cli_125", "lang": "pt-BR", "query": "listar todos os serviços systemd que falharam e ver o status de myapp", "relevant_ids": ["cli_systemd_failed_units"], "cross_lingual": true}
+{"id": "q_cli_126", "lang": "en", "query": "check failed systemd units and inspect myapp service state", "relevant_ids": ["cli_systemd_failed_units"], "cross_lingual": false}
+{"id": "q_cli_127", "lang": "pt-BR", "query": "diagnosticar daemons com erro no boot ou em execução no systemd", "relevant_ids": ["cli_systemd_failed_units"], "cross_lingual": true}
+{"id": "q_cli_128", "lang": "en", "query": "show broken systemd services without paging", "relevant_ids": ["cli_systemd_failed_units"], "cross_lingual": false}
+{"id": "q_cli_129", "lang": "pt-BR", "query": "validar integridade de arquivos baixados comparando hashes SHA256", "relevant_ids": ["cli_sha256_verify_artifact"], "cross_lingual": true}
+{"id": "q_cli_130", "lang": "en", "query": "verify downloaded artifact checksums against a SHA256SUMS manifest", "relevant_ids": ["cli_sha256_verify_artifact"], "cross_lingual": false}
+{"id": "q_cli_131", "lang": "pt-BR", "query": "conferir se o peso do modelo não veio corrompido usando sha256sum", "relevant_ids": ["cli_sha256_verify_artifact"], "cross_lingual": true}
+{"id": "q_cli_132", "lang": "en", "query": "validate cryptographic file hashes from checksum file", "relevant_ids": ["cli_sha256_verify_artifact"], "cross_lingual": false}
+{"id": "q_cli_133", "lang": "pt-BR", "query": "verificar data de validade e expiração do certificado TLS/HTTPS de um site", "relevant_ids": ["cli_openssl_cert_expiry"], "cross_lingual": true}
+{"id": "q_cli_134", "lang": "en", "query": "check SSL certificate expiration dates on a remote HTTPS server", "relevant_ids": ["cli_openssl_cert_expiry"], "cross_lingual": false}
+{"id": "q_cli_135", "lang": "pt-BR", "query": "checar quando o certificado HTTPS de um domínio vai vencer via openssl", "relevant_ids": ["cli_openssl_cert_expiry"], "cross_lingual": true}
+{"id": "q_cli_136", "lang": "en", "query": "inspect X509 notBefore and notAfter dates from port 443", "relevant_ids": ["cli_openssl_cert_expiry"], "cross_lingual": false}
+{"id": "q_cli_137", "lang": "pt-BR", "query": "medir tempo de parede e pico real de memória RSS de um comando pelo sistema operacional", "relevant_ids": ["cli_time_peak_rss"], "cross_lingual": true}
+{"id": "q_cli_138", "lang": "en", "query": "measure maximum resident set size and wall clock time of a CLI command", "relevant_ids": ["cli_time_peak_rss"], "cross_lingual": false}
+{"id": "q_cli_139", "lang": "pt-BR", "query": "obter Peak RSS externo de um executável Linux usando GNU time", "relevant_ids": ["cli_time_peak_rss"], "cross_lingual": true}
+{"id": "q_cli_140", "lang": "en", "query": "profile process peak memory footprint and CPU stats via /usr/bin/time", "relevant_ids": ["cli_time_peak_rss"], "cross_lingual": false}
+{"id": "q_cli_141", "lang": "pt-BR", "query": "medir ciclos de CPU, instruções por ciclo e falhas de cache de um binário nativo", "relevant_ids": ["cli_perf_stat_counters"], "cross_lingual": true}
+{"id": "q_cli_142", "lang": "en", "query": "collect hardware CPU performance counters including cache and branch misses", "relevant_ids": ["cli_perf_stat_counters"], "cross_lingual": false}
+{"id": "q_cli_143", "lang": "pt-BR", "query": "analisar eficiência de cache L1/L3 e pipeline da CPU na inferência", "relevant_ids": ["cli_perf_stat_counters"], "cross_lingual": true}
+{"id": "q_cli_144", "lang": "en", "query": "profile low-level hardware counters with Linux perf stat", "relevant_ids": ["cli_perf_stat_counters"], "cross_lingual": false}
+{"id": "q_cli_145", "lang": "pt-BR", "query": "verificar integridade de um banco SQLite local e compactar espaço livre em disco", "relevant_ids": ["cli_sqlite_wal_vacuum"], "cross_lingual": true}
+{"id": "q_cli_146", "lang": "en", "query": "run integrity verification and reclaim unused space in a SQLite database", "relevant_ids": ["cli_sqlite_wal_vacuum"], "cross_lingual": false}
+{"id": "q_cli_147", "lang": "pt-BR", "query": "desfragmentar e checar corrupção no arquivo sqlite do índice local", "relevant_ids": ["cli_sqlite_wal_vacuum"], "cross_lingual": true}
+{"id": "q_cli_148", "lang": "en", "query": "validate SQLite file health and shrink database size with VACUUM", "relevant_ids": ["cli_sqlite_wal_vacuum"], "cross_lingual": false}
+{"id": "q_cli_149", "lang": "pt-BR", "query": "monitorar temperatura do processador e frequência de clock a cada 2 segundos", "relevant_ids": ["cli_watch_thermal_cpu"], "cross_lingual": true}
+{"id": "q_cli_150", "lang": "en", "query": "watch CPU thermal sensors and clock frequencies every two seconds", "relevant_ids": ["cli_watch_thermal_cpu"], "cross_lingual": false}
+{"id": "q_cli_151", "lang": "pt-BR", "query": "checar se o notebook está sofrendo thermal throttling durante benchmark", "relevant_ids": ["cli_watch_thermal_cpu"], "cross_lingual": true}
+{"id": "q_cli_152", "lang": "en", "query": "live monitor processor heat and MHz scaling", "relevant_ids": ["cli_watch_thermal_cpu"], "cross_lingual": false}
+{"id": "q_cli_153", "lang": "pt-BR", "query": "compilar binário Rust otimizado em modo release para Raspberry Pi ARM 64 bits", "relevant_ids": ["cli_rust_cross_aarch64"], "cross_lingual": true}
+{"id": "q_cli_154", "lang": "en", "query": "cross-compile release Rust binary targeting 64-bit ARM Linux", "relevant_ids": ["cli_rust_cross_aarch64"], "cross_lingual": false}
+{"id": "q_cli_155", "lang": "pt-BR", "query": "gerar executável aarch64 em Rust com otimizações ativadas", "relevant_ids": ["cli_rust_cross_aarch64"], "cross_lingual": true}
+{"id": "q_cli_156", "lang": "en", "query": "build optimized ARM64 Linux target using cargo", "relevant_ids": ["cli_rust_cross_aarch64"], "cross_lingual": false}
+{"id": "q_cli_157", "lang": "pt-BR", "query": "listar todas as tarefas agendadas no cron do usuário e timers do systemd", "relevant_ids": ["cli_cron_schedule_check"], "cross_lingual": true}
+{"id": "q_cli_158", "lang": "en", "query": "inspect user crontab jobs alongside active systemd timers", "relevant_ids": ["cli_cron_schedule_check"], "cross_lingual": false}
+{"id": "q_cli_159", "lang": "pt-BR", "query": "verificar quais scripts periódicos estão programados para rodar automaticamente", "relevant_ids": ["cli_cron_schedule_check"], "cross_lingual": true}
+{"id": "q_cli_160", "lang": "en", "query": "show scheduled recurring tasks across cron and systemd", "relevant_ids": ["cli_cron_schedule_check"], "cross_lingual": false}

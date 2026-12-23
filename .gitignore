@@ -1,1 +1,40 @@
+# Secrets & local environment
 .env
+.env.*
+
+# Heavy artifacts and model weights (never commit)
+artifacts/*
+!artifacts/.gitkeep
+*.onnx
+*.onnx.data
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.tflite
+*.espdl
+
+# Python / uv
+.venv/
+lab/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Rust
+target/
+runtime/core-rs/target/
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/

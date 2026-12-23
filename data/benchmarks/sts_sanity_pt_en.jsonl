@@ -1,0 +1,180 @@
+{"id": "sts_001", "lang_pair": "pt-pt", "text_a": "Apague todas as luzes do escritório agora.", "text_b": "Desligue toda a iluminação do escritório imediatamente.", "score": 4.9}
+{"id": "sts_002", "lang_pair": "pt-pt", "text_a": "O servidor ficou sem memória RAM e o processo foi encerrado.", "text_b": "O processo caiu porque a máquina esgotou toda a memória física.", "score": 4.7}
+{"id": "sts_003", "lang_pair": "pt-pt", "text_a": "Preciso verificar quanto espaço livre resta no disco rígido.", "text_b": "Quero checar a capacidade disponível no armazenamento do computador.", "score": 4.6}
+{"id": "sts_004", "lang_pair": "pt-pt", "text_a": "A temperatura da sala está muito alta hoje à tarde.", "text_b": "Faz bastante calor na sala de estar nesta tarde.", "score": 4.5}
+{"id": "sts_005", "lang_pair": "pt-pt", "text_a": "Faça um backup criptografado dos documentos pessoais toda sexta.", "text_b": "Salve uma cópia de segurança cifrada dos arquivos privados às sextas-feiras.", "score": 4.8}
+{"id": "sts_006", "lang_pair": "pt-pt", "text_a": "Não consegui acessar o banco de dados por falta de permissão.", "text_b": "O acesso ao banco foi negado devido a permissões insuficientes.", "score": 4.8}
+{"id": "sts_007", "lang_pair": "pt-pt", "text_a": "O café coado ficou muito aromático com água a 93 graus.", "text_b": "Preparar o café filtrado a 93 graus realçou bastante o aroma.", "score": 4.4}
+{"id": "sts_008", "lang_pair": "pt-pt", "text_a": "Ative o modo dormir e tranque a porta da frente.", "text_b": "Coloque a casa na rotina noturna e passe a tranca na entrada principal.", "score": 4.5}
+{"id": "sts_009", "lang_pair": "pt-pt", "text_a": "A rede Wi-Fi de visitantes está isolada dos computadores pessoais.", "text_b": "O Wi-Fi para convidados não consegue enxergar os notebooks da rede principal.", "score": 4.6}
+{"id": "sts_010", "lang_pair": "pt-pt", "text_a": "Esse modelo de embeddings roda completamente offline sem nuvem.", "text_b": "A geração de vetores semânticos funciona 100% local sem internet.", "score": 4.8}
+{"id": "sts_011", "lang_pair": "pt-pt", "text_a": "O cachorro correu animado pelo parque atrás da bola amarela.", "text_b": "O cão disparou feliz pelo gramado perseguindo a bolinha amarela.", "score": 4.7}
+{"id": "sts_012", "lang_pair": "pt-pt", "text_a": "Reunião de arquitetura adiada para quinta-feira às dez horas.", "text_b": "O encontro sobre arquitetura foi remarcado para as 10h de quinta.", "score": 4.9}
+{"id": "sts_013", "lang_pair": "pt-pt", "text_a": "Desligue o ar condicionado do quarto.", "text_b": "Abaixe o uso de energia da climatização no dormitório.", "score": 3.6}
+{"id": "sts_014", "lang_pair": "pt-pt", "text_a": "Encontrei um erro de permissão nos logs do systemd.", "text_b": "O daemon falhou ao iniciar e registrou alertas no journalctl.", "score": 3.5}
+{"id": "sts_015", "lang_pair": "pt-pt", "text_a": "A quantização INT8 reduz o uso de memória do modelo.", "text_b": "Comprimir os pesos da rede neural diminui o consumo de RAM e acelera a CPU.", "score": 3.9}
+{"id": "sts_016", "lang_pair": "pt-pt", "text_a": "Gosto de correr quarenta minutos de manhã cedo.", "text_b": "Faço treino aeróbico leve ao ar livre três vezes por semana.", "score": 3.4}
+{"id": "sts_017", "lang_pair": "pt-pt", "text_a": "A biblioteca em Rust evita vazamentos de memória sem garbage collector.", "text_b": "Escrever o runtime em Rust entrega segurança de memória e binário enxuto.", "score": 3.8}
+{"id": "sts_018", "lang_pair": "pt-pt", "text_a": "Esqueci de regar as plantas da varanda nesta semana.", "text_b": "A terra dos vasos na sacada está seca precisando de água.", "score": 3.7}
+{"id": "sts_019", "lang_pair": "pt-pt", "text_a": "O voo internacional atrasou duas horas por causa da tempestade.", "text_b": "A chuva forte causou atrasos em várias decolagens no aeroporto.", "score": 3.6}
+{"id": "sts_020", "lang_pair": "pt-pt", "text_a": "A câmera da garagem detectou movimento perto do portão.", "text_b": "O sensor de presença externo disparou um alerta na entrada dos carros.", "score": 3.9}
+{"id": "sts_021", "lang_pair": "pt-pt", "text_a": "Limpar imagens antigas do Docker liberou vinte gigabytes.", "text_b": "Removi caches obsoletos do servidor para recuperar espaço no SSD.", "score": 3.7}
+{"id": "sts_022", "lang_pair": "pt-pt", "text_a": "Estou aprendendo a fazer pão caseiro de fermentação natural.", "text_b": "Assar massa com levain exige paciência durante a maturação a frio.", "score": 3.5}
+{"id": "sts_023", "lang_pair": "pt-pt", "text_a": "A bateria do notebook dura mais quando limito a carga em 80%.", "text_b": "Cuidar dos ciclos de carregamento prolonga a saúde da bateria de lítio.", "score": 4.0}
+{"id": "sts_024", "lang_pair": "pt-pt", "text_a": "Preciso atualizar o certificado HTTPS antes que expire amanhã.", "text_b": "A validade do certificado TLS do site está prestes a terminar.", "score": 4.1}
+{"id": "sts_025", "lang_pair": "pt-pt", "text_a": "Acenda as luzes do escritório.", "text_b": "Apague as luzes do escritório.", "score": 2.2}
+{"id": "sts_026", "lang_pair": "pt-pt", "text_a": "Destranque a porta da entrada principal.", "text_b": "Tranque a porta da entrada principal.", "score": 2.1}
+{"id": "sts_027", "lang_pair": "pt-pt", "text_a": "O robô aspirador começou a limpar a sala.", "text_b": "A máquina de lavar roupas terminou o ciclo de enxágue.", "score": 2.3}
+{"id": "sts_028", "lang_pair": "pt-pt", "text_a": "Verifique o consumo de CPU dos processos ativos.", "text_b": "Verifique a temperatura da bateria e do disco NVMe.", "score": 2.5}
+{"id": "sts_029", "lang_pair": "pt-pt", "text_a": "A poda de vocabulário remove tokens raros da tabela de entrada.", "text_b": "O truncamento Matryoshka corta dimensões do vetor final de saída.", "score": 2.8}
+{"id": "sts_030", "lang_pair": "pt-pt", "text_a": "Criei um túnel SSH para acessar o banco PostgreSQL remoto.", "text_b": "Executei uma consulta SQL para somar vendas do último mês.", "score": 2.4}
+{"id": "sts_031", "lang_pair": "pt-pt", "text_a": "Comprei um roteador novo com suporte a Wi-Fi 6.", "text_b": "Configurei regras de firewall para bloquear portas externas.", "score": 2.6}
+{"id": "sts_032", "lang_pair": "pt-pt", "text_a": "O trem chegou pontualmente à estação central.", "text_b": "O trânsito na avenida principal ficou parado na hora do rush.", "score": 2.2}
+{"id": "sts_033", "lang_pair": "pt-pt", "text_a": "Aumente o volume da música na caixa de som.", "text_b": "Pause a reprodução de vídeo na televisão da sala.", "score": 2.4}
+{"id": "sts_034", "lang_pair": "pt-pt", "text_a": "Salvei a receita de café coado nas minhas notas pessoais.", "text_b": "Comprei uma chaleira elétrica nova para a cozinha.", "score": 2.6}
+{"id": "sts_035", "lang_pair": "pt-pt", "text_a": "Os testes unitários em Python passaram em dois segundos.", "text_b": "A compilação cruzada em Rust para ARM demorou um minuto.", "score": 2.5}
+{"id": "sts_036", "lang_pair": "pt-pt", "text_a": "O sensor registrou umidade relativa de 72% no quarto.", "text_b": "A previsão indica chuva fraca no litoral durante o domingo.", "score": 2.3}
+{"id": "sts_037", "lang_pair": "pt-pt", "text_a": "O microcontrolador ESP32 possui 520 KB de SRAM.", "text_b": "Comprei um teclado mecânico silencioso para digitar código.", "score": 1.3}
+{"id": "sts_038", "lang_pair": "pt-pt", "text_a": "Preciso agendar a revisão de 50 mil quilômetros do carro.", "text_b": "Reservei passagem aérea para a conferência de tecnologia.", "score": 1.5}
+{"id": "sts_039", "lang_pair": "pt-pt", "text_a": "A reserva de emergência deve ter liquidez diária.", "text_b": "Paguei a conta de luz da casa usando débito automático.", "score": 1.6}
+{"id": "sts_040", "lang_pair": "pt-pt", "text_a": "O índice vetorial usa distância de Hamming para comparar bits.", "text_b": "Escrevi um relatório em Markdown sobre o cronograma do trimestre.", "score": 1.2}
+{"id": "sts_041", "lang_pair": "pt-pt", "text_a": "O gato dormiu em cima da poltrona perto da janela.", "text_b": "Fechei a persiana do escritório para bloquear o sol no monitor.", "score": 1.4}
+{"id": "sts_042", "lang_pair": "pt-pt", "text_a": "A consulta com a dentista foi confirmada para terça-feira.", "text_b": "Comprei escova elétrica e fio dental na farmácia do bairro.", "score": 1.8}
+{"id": "sts_043", "lang_pair": "pt-pt", "text_a": "O arquivo CSV tinha valores separados por vírgula.", "text_b": "Imprimi o boleto bancário em PDF para arquivar na pasta.", "score": 1.3}
+{"id": "sts_044", "lang_pair": "pt-pt", "text_a": "O ventilador de teto faz um barulho leve na velocidade máxima.", "text_b": "Os fones com cancelamento de ruído ajudam no avião.", "score": 1.4}
+{"id": "sts_045", "lang_pair": "pt-pt", "text_a": "O commit foi revertido antes da publicação da versão final.", "text_b": "A reunião semanal de alinhamento durou trinta minutos.", "score": 1.5}
+{"id": "sts_046", "lang_pair": "pt-pt", "text_a": "A irrigação automática do jardim liga às seis da manhã.", "text_b": "Gosto de tomar chá verde gelado depois do almoço.", "score": 1.1}
+{"id": "sts_047", "lang_pair": "pt-pt", "text_a": "O arquivo de configuração usa sintaxe YAML indentada.", "text_b": "Organizei os cabos USB em uma caixa plástica na gaveta.", "score": 1.2}
+{"id": "sts_048", "lang_pair": "pt-pt", "text_a": "A biblioteca de matemática evita divisão por zero com epsilon.", "text_b": "As crianças resolveram exercícios de frações na escola.", "score": 1.6}
+{"id": "sts_049", "lang_pair": "pt-pt", "text_a": "Desligue a cafeteira inteligente da cozinha.", "text_b": "A órbita elíptica de Marte dura cerca de 687 dias terrestres.", "score": 0.1}
+{"id": "sts_050", "lang_pair": "pt-pt", "text_a": "Execute cargo clippy para detectar avisos de código Rust.", "text_b": "O bolo de cenoura com cobertura de chocolate esfriou na mesa.", "score": 0.0}
+{"id": "sts_051", "lang_pair": "pt-pt", "text_a": "Configure o container Docker sem swap usando cgroups.", "text_b": "As baleias jubarte migram milhares de quilômetros pelo oceano.", "score": 0.1}
+{"id": "sts_052", "lang_pair": "pt-pt", "text_a": "Qual a temperatura atual do quarto segundo o sensor?", "text_b": "O violino barroco utiliza cordas afinadas em quintas.", "score": 0.2}
+{"id": "sts_053", "lang_pair": "pt-pt", "text_a": "Corrija as permissões chmod 600 da chave privada SSH.", "text_b": "A safra de uvas no sul do país começou mais cedo este ano.", "score": 0.0}
+{"id": "sts_054", "lang_pair": "pt-pt", "text_a": "A correlação de Spearman detecta anisotropia nos embeddings.", "text_b": "O goleiro defendeu o pênalti no último minuto da prorrogação.", "score": 0.1}
+{"id": "sts_055", "lang_pair": "pt-pt", "text_a": "Mande o robô aspirador voltar para a base de carga.", "text_b": "A Revolução Industrial transformou a produção têxtil na Europa.", "score": 0.1}
+{"id": "sts_056", "lang_pair": "pt-pt", "text_a": "Meça o tempo de resposta TTFB do servidor com curl.", "text_b": "Comprei tinta acrílica azul para pintar a parede do corredor.", "score": 0.2}
+{"id": "sts_057", "lang_pair": "pt-pt", "text_a": "A tabela hash FNV-1a dispensa dicionário de palavras no ESP32.", "text_b": "O festival de cinema exibiu três documentários premiados.", "score": 0.0}
+{"id": "sts_058", "lang_pair": "pt-pt", "text_a": "Verifique se há vazamento de água embaixo da pia.", "text_b": "O livro de poesias antigas estava guardado na estante de vidro.", "score": 0.2}
+{"id": "sts_059", "lang_pair": "pt-pt", "text_a": "Troque o filtro de óleo do motor aos cinquenta mil quilômetros.", "text_b": "A fórmula da água é composta por hidrogênio e oxigênio.", "score": 0.3}
+{"id": "sts_060", "lang_pair": "pt-pt", "text_a": "Ative o alarme residencial no modo ausência.", "text_b": "O pintor misturou amarelo e azul para obter verde claro.", "score": 0.1}
+{"id": "sts_061", "lang_pair": "en-en", "text_a": "Turn off all lights in the study room immediately.", "text_b": "Shut down the office lighting right now.", "score": 4.9}
+{"id": "sts_062", "lang_pair": "en-en", "text_a": "The container crashed because it exceeded the 128MB RAM ceiling.", "text_b": "Linux OOM-killed the container after allocating past its 128MB memory cap.", "score": 4.7}
+{"id": "sts_063", "lang_pair": "en-en", "text_a": "Check which process is currently listening on TCP port 8080.", "text_b": "Identify the daemon bound to local port 8080.", "score": 4.8}
+{"id": "sts_064", "lang_pair": "en-en", "text_a": "Re-apply L2 normalization after slicing Matryoshka dimensions.", "text_b": "Always normalize the vector back to unit L2 length following MRL truncation.", "score": 4.8}
+{"id": "sts_065", "lang_pair": "en-en", "text_a": "Lock the main entrance door before going to bed.", "text_b": "Engage the front door deadbolt prior to sleeping.", "score": 4.7}
+{"id": "sts_066", "lang_pair": "en-en", "text_a": "Search systemd logs for disk permission failures.", "text_b": "Filter journalctl errors for storage permission denied events.", "score": 4.6}
+{"id": "sts_067", "lang_pair": "en-en", "text_a": "This embedding engine runs completely offline with zero Python dependencies.", "text_b": "Semantic vector inference executes locally without internet or a Python runtime.", "score": 4.8}
+{"id": "sts_068", "lang_pair": "en-en", "text_a": "Find the twenty largest folders inside /var sorted descending.", "text_b": "List the top twenty heaviest directories under /var by disk usage.", "score": 4.9}
+{"id": "sts_069", "lang_pair": "en-en", "text_a": "Start the robot vacuum cleaner in the living room.", "text_b": "Dispatch the automated floor vacuum to sweep the lounge.", "score": 4.7}
+{"id": "sts_070", "lang_pair": "en-en", "text_a": "A small semantic router saves laptop battery by avoiding heavy LLMs.", "text_b": "Routing simple commands with tiny embeddings preserves battery by skipping large models.", "score": 4.6}
+{"id": "sts_071", "lang_pair": "en-en", "text_a": "The train departed five minutes ahead of schedule.", "text_b": "The rail service left the platform five minutes early.", "score": 4.8}
+{"id": "sts_072", "lang_pair": "en-en", "text_a": "Verify file integrity against the SHA256 checksum manifest.", "text_b": "Check downloaded artifacts using sha256sum to detect corruption.", "score": 4.7}
+{"id": "sts_073", "lang_pair": "en-en", "text_a": "Dim the bedroom lamp for bedtime.", "text_b": "Switch the master bedroom lighting to a warm low nightlight.", "score": 4.0}
+{"id": "sts_074", "lang_pair": "en-en", "text_a": "Prune unused Docker images older than seven days.", "text_b": "Free up container disk space by cleaning stale build artifacts.", "score": 3.7}
+{"id": "sts_075", "lang_pair": "en-en", "text_a": "Bitpacking turns 256 float dimensions into 32 bytes.", "text_b": "Binary 1-bit quantization drastically compresses vector index storage.", "score": 3.9}
+{"id": "sts_076", "lang_pair": "en-en", "text_a": "Check if any exterior window sensors report open.", "text_b": "Audit home perimeter contact sensors before leaving the house.", "score": 3.8}
+{"id": "sts_077", "lang_pair": "en-en", "text_a": "Rust binaries start in milliseconds for terminal pipes.", "text_b": "Native compiled CLI tools eliminate multi-second interpreter startup latency.", "score": 3.9}
+{"id": "sts_078", "lang_pair": "en-en", "text_a": "Monitor CPU temperature and clock throttling during benchmarks.", "text_b": "Watch hardware thermal sensors while running intensive compute loads.", "score": 4.0}
+{"id": "sts_079", "lang_pair": "en-en", "text_a": "Static arena buffers prevent heap fragmentation on microcontrollers.", "text_b": "Pre-allocating fixed SRAM blocks ensures deterministic embedded execution.", "score": 4.1}
+{"id": "sts_080", "lang_pair": "en-en", "text_a": "Combine BM25 keyword search with vector cosine similarity.", "text_b": "Hybrid retrieval merges lexical matches and dense semantic embeddings.", "score": 4.0}
+{"id": "sts_081", "lang_pair": "en-en", "text_a": "Water the backyard garden for fifteen minutes.", "text_b": "Activate the automated outdoor lawn irrigation valve.", "score": 3.8}
+{"id": "sts_082", "lang_pair": "en-en", "text_a": "Measure Peak RSS externally using the operating system.", "text_b": "Track true physical memory footprint via Linux VmHWM rather than tensor totals.", "score": 4.1}
+{"id": "sts_083", "lang_pair": "en-en", "text_a": "Fix overly open permissions on the SSH private key.", "text_b": "OpenSSH rejected the identity file because group and world could read it.", "score": 3.8}
+{"id": "sts_084", "lang_pair": "en-en", "text_a": "Run automated git bisect to pinpoint the breaking commit.", "text_b": "Use binary search across repository history to isolate a test regression.", "score": 4.1}
+{"id": "sts_085", "lang_pair": "en-en", "text_a": "Turn on the living room air conditioner.", "text_b": "Turn off the living room air conditioner.", "score": 2.2}
+{"id": "sts_086", "lang_pair": "en-en", "text_a": "Open the motorized office window blinds.", "text_b": "Close the motorized office window blinds.", "score": 2.1}
+{"id": "sts_087", "lang_pair": "en-en", "text_a": "Check today's electricity consumption in kilowatt hours.", "text_b": "Check the indoor thermometer and humidity sensor.", "score": 2.4}
+{"id": "sts_088", "lang_pair": "en-en", "text_a": "Use zram compressed swap to protect laptop SSD endurance.", "text_b": "Create a partial B-tree index on pending PostgreSQL jobs.", "score": 2.0}
+{"id": "sts_089", "lang_pair": "en-en", "text_a": "Character trigram hashing removes the need for a vocabulary table.", "text_b": "Mean pooling averages token hidden states using the attention mask.", "score": 2.5}
+{"id": "sts_090", "lang_pair": "en-en", "text_a": "Measure curl DNS lookup and time to first byte.", "text_b": "Inspect remote HTTPS certificate expiration dates with openssl.", "score": 2.6}
+{"id": "sts_091", "lang_pair": "en-en", "text_a": "Send the robot vacuum back to its charging dock.", "text_b": "Check remaining time on the washing machine cycle.", "score": 2.3}
+{"id": "sts_092", "lang_pair": "en-en", "text_a": "Sort top client IP addresses from web server access logs.", "text_b": "Sum the third numeric column of a CSV metrics report.", "score": 2.4}
+{"id": "sts_093", "lang_pair": "en-en", "text_a": "WireGuard provides encrypted VPN access to the home gateway.", "text_b": "MQTT QoS 1 guarantees at-least-once delivery for IoT messages.", "score": 2.5}
+{"id": "sts_094", "lang_pair": "en-en", "text_a": "Post-training quantization converts weights to INT8 offline.", "text_b": "Knowledge distillation trains a smaller student to imitate a teacher.", "score": 2.8}
+{"id": "sts_095", "lang_pair": "en-en", "text_a": "Pack a 65W GaN USB-C charger for international travel.", "text_b": "Set laptop battery stop charge threshold to 80 percent.", "score": 2.3}
+{"id": "sts_096", "lang_pair": "en-en", "text_a": "Undo the last git commit while keeping changes staged.", "text_b": "Delete local git branches that were already merged into main.", "score": 2.5}
+{"id": "sts_097", "lang_pair": "en-en", "text_a": "My V60 coffee recipe uses 18 grams of beans and 300ml water.", "text_b": "Sourdough bread requires 14 hours of cold fermentation in the fridge.", "score": 1.6}
+{"id": "sts_098", "lang_pair": "en-en", "text_a": "Zigbee contact sensors run for two years on a coin cell.", "text_b": "The office chair ergonomics improved my lower back comfort.", "score": 1.1}
+{"id": "sts_099", "lang_pair": "en-en", "text_a": "Run Zone 2 aerobic training three times per week.", "text_b": "Schedule the semiannual dental cleaning appointment.", "score": 1.5}
+{"id": "sts_100", "lang_pair": "en-en", "text_a": "Multi-stage Docker builds shrink Rust images under 20MB.", "text_b": "The quarterly budget spreadsheet needs updated travel receipts.", "score": 1.2}
+{"id": "sts_101", "lang_pair": "en-en", "text_a": "Pause music playback on all smart speakers.", "text_b": "Enable the isolated guest Wi-Fi network on the router.", "score": 1.7}
+{"id": "sts_102", "lang_pair": "en-en", "text_a": "LSM-trees convert random writes into sequential SSTables.", "text_b": "The library downtown extended its Sunday reading hours.", "score": 1.0}
+{"id": "sts_103", "lang_pair": "en-en", "text_a": "Detect water leaks underneath the kitchen sink.", "text_b": "Replace the car cabin air filter before the summer trip.", "score": 1.3}
+{"id": "sts_104", "lang_pair": "en-en", "text_a": "Reserve stdout strictly for JSON output in CLI pipes.", "text_b": "Order extra printer paper and staples for the supply closet.", "score": 1.2}
+{"id": "sts_105", "lang_pair": "en-en", "text_a": "Search Python files for TODO comments with ripgrep.", "text_b": "Review the museum exhibition brochure for Saturday afternoon.", "score": 1.0}
+{"id": "sts_106", "lang_pair": "en-en", "text_a": "Unstructured weight sparsity rarely accelerates standard CPUs.", "text_b": "The marathon route passes across two suspension bridges.", "score": 1.1}
+{"id": "sts_107", "lang_pair": "en-en", "text_a": "Check garage security camera motion notifications.", "text_b": "Change the synthetic 5W-30 oil in the parked vehicle.", "score": 1.5}
+{"id": "sts_108", "lang_pair": "en-en", "text_a": "Keep six months of fixed expenses in an emergency fund.", "text_b": "Buy a waterproof jacket before hiking in autumn.", "score": 1.3}
+{"id": "sts_109", "lang_pair": "en-en", "text_a": "Arm the home burglar alarm in away mode.", "text_b": "Photosynthesis converts sunlight into chemical energy in plants.", "score": 0.1}
+{"id": "sts_110", "lang_pair": "en-en", "text_a": "Cross-compile Rust binary for aarch64 Raspberry Pi.", "text_b": "Fresh basil and mozzarella belong on a classic Neapolitan pizza.", "score": 0.0}
+{"id": "sts_111", "lang_pair": "en-en", "text_a": "Lower the living room smart speaker volume.", "text_b": "Tectonic plate subduction generates deep oceanic trenches.", "score": 0.1}
+{"id": "sts_112", "lang_pair": "en-en", "text_a": "Run SQLite integrity check and VACUUM.", "text_b": "The symphony orchestra tuned their instruments before the overture.", "score": 0.0}
+{"id": "sts_113", "lang_pair": "en-en", "text_a": "Set the air purifier to turbo filtration mode.", "text_b": "Medieval castles relied on drawbridges and stone battlements.", "score": 0.1}
+{"id": "sts_114", "lang_pair": "en-en", "text_a": "Trace missing configuration files using Linux strace.", "text_b": "Monarch butterflies migrate thousands of miles each autumn.", "score": 0.0}
+{"id": "sts_115", "lang_pair": "en-en", "text_a": "Turn on the smart plug for the espresso machine.", "text_b": "Prime numbers greater than two are always odd integers.", "score": 0.1}
+{"id": "sts_116", "lang_pair": "en-en", "text_a": "Inspect failed systemd services on the Linux server.", "text_b": "The ceramic vase broke after falling off the wooden shelf.", "score": 0.1}
+{"id": "sts_117", "lang_pair": "en-en", "text_a": "Compare Hamming distance using hardware POPCNT.", "text_b": "Heavy snowfall closed the mountain highway overnight.", "score": 0.1}
+{"id": "sts_118", "lang_pair": "en-en", "text_a": "Activate movie night scene in the living room.", "text_b": "Volcanic basalt cools rapidly when exposed to seawater.", "score": 0.0}
+{"id": "sts_119", "lang_pair": "en-en", "text_a": "Enable deep work focus lighting in the office.", "text_b": "Dolphins communicate underwater through clicks and whistles.", "score": 0.1}
+{"id": "sts_120", "lang_pair": "en-en", "text_a": "Sync local project directory to NAS with rsync.", "text_b": "Honeybees build hexagonal wax cells inside their hives.", "score": 0.0}
+{"id": "sts_121", "lang_pair": "pt-en", "text_a": "Apagar as luzes do escritório.", "text_b": "Turn off the office lights.", "score": 5.0}
+{"id": "sts_122", "lang_pair": "pt-en", "text_a": "Verificar consumo anormal de energia na cozinha.", "text_b": "Check for abnormal electricity consumption in the kitchen.", "score": 4.9}
+{"id": "sts_123", "lang_pair": "pt-en", "text_a": "Ativar modo dormir e trancar a porta da frente.", "text_b": "Enable bedtime mode and lock the front door.", "score": 4.8}
+{"id": "sts_124", "lang_pair": "pt-en", "text_a": "Descobrir quais pastas em /var ocupam mais espaço em disco.", "text_b": "Find out which directories under /var consume the most disk space.", "score": 4.9}
+{"id": "sts_125", "lang_pair": "pt-en", "text_a": "Re-normalizar em L2 após truncamento Matryoshka evita viés no cosseno.", "text_b": "Re-applying L2 normalization after Matryoshka slicing prevents cosine bias.", "score": 4.8}
+{"id": "sts_126", "lang_pair": "pt-en", "text_a": "O processo foi morto pelo OOM killer por exceder 128MB de RAM.", "text_b": "The process was OOM-killed for exceeding the 128MB memory limit.", "score": 4.9}
+{"id": "sts_127", "lang_pair": "pt-en", "text_a": "Identificar qual programa está escutando na porta TCP 8080.", "text_b": "Find which daemon is listening on TCP port 8080.", "score": 4.8}
+{"id": "sts_128", "lang_pair": "pt-en", "text_a": "Zero alocação dinâmica malloc durante a inferência no ESP32.", "text_b": "Zero dynamic malloc calls during embedded inference on ESP32.", "score": 4.9}
+{"id": "sts_129", "lang_pair": "pt-en", "text_a": "Ligar o ar condicionado do quarto em 22 graus.", "text_b": "Turn on the bedroom air conditioner at 22 degrees Celsius.", "score": 4.9}
+{"id": "sts_130", "lang_pair": "pt-en", "text_a": "Validar hashes SHA256 dos artefatos baixados.", "text_b": "Verify SHA256 checksums of downloaded artifacts.", "score": 4.8}
+{"id": "sts_131", "lang_pair": "pt-en", "text_a": "A saída padrão stdout da CLI deve conter apenas dados estruturados.", "text_b": "CLI stdout must be strictly reserved for structured machine-readable output.", "score": 4.7}
+{"id": "sts_132", "lang_pair": "pt-en", "text_a": "Mandar o robô aspirador voltar para a base de carregamento.", "text_b": "Send the robot vacuum cleaner back to its charging dock.", "score": 4.9}
+{"id": "sts_133", "lang_pair": "pt-en", "text_a": "Abaixa a luz do escritório que está forte demais.", "text_b": "Dim the study room lighting to a softer brightness.", "score": 4.1}
+{"id": "sts_134", "lang_pair": "pt-en", "text_a": "Filtrar logs do systemd procurando erros de disco.", "text_b": "Search journalctl entries for storage I/O and permission errors.", "score": 3.9}
+{"id": "sts_135", "lang_pair": "pt-en", "text_a": "A quantização binária de 1 bit encolhe o índice em 32 vezes.", "text_b": "Bitpacking float embeddings into single bits dramatically cuts index size.", "score": 4.0}
+{"id": "sts_136", "lang_pair": "pt-en", "text_a": "Isolar dispositivos IoT em uma VLAN separada sem internet.", "text_b": "Segment smart home gadgets onto an isolated VLAN blocked from WAN access.", "score": 4.1}
+{"id": "sts_137", "lang_pair": "pt-en", "text_a": "Sensores Zigbee economizam muita pilha comparados ao Wi-Fi.", "text_b": "Zigbee battery sensors last far longer than Wi-Fi IoT devices.", "score": 4.1}
+{"id": "sts_138", "lang_pair": "pt-en", "text_a": "Esquecer a máscara de atenção no mean pooling corrompe os vetores.", "text_b": "Omitting attention_mask during pooling lets padding tokens degrade embeddings.", "score": 4.0}
+{"id": "sts_139", "lang_pair": "pt-en", "text_a": "Medir latência real de terminal incluindo carga inicial do binário.", "text_b": "Benchmark cold-start latency from OS process launch to first output.", "score": 3.9}
+{"id": "sts_140", "lang_pair": "pt-en", "text_a": "Checar se alguma janela ou porta externa ficou aberta.", "text_b": "Inspect perimeter contact sensors for open doors or windows.", "score": 4.0}
+{"id": "sts_141", "lang_pair": "pt-en", "text_a": "Compilar o binário Rust otimizado para Raspberry Pi ARM64.", "text_b": "Cross-compile release Rust executable for aarch64 Linux targets.", "score": 4.1}
+{"id": "sts_142", "lang_pair": "pt-en", "text_a": "Usar busca híbrida Hamming Top-50 seguida de re-ranking INT8.", "text_b": "Two-stage retrieval filtering with binary Hamming then rescoring in INT8.", "score": 4.1}
+{"id": "sts_143", "lang_pair": "pt-en", "text_a": "Verificar validade do certificado SSL antes que vença.", "text_b": "Check remote HTTPS X509 certificate expiration date via OpenSSL.", "score": 3.9}
+{"id": "sts_144", "lang_pair": "pt-en", "text_a": "Fazer backup incremental via rsync excluindo a pasta .venv.", "text_b": "Mirror project directory remotely with rsync while skipping virtualenvs.", "score": 4.0}
+{"id": "sts_145", "lang_pair": "pt-en", "text_a": "Ligar o ventilador do escritório.", "text_b": "Turn off the office ceiling fan.", "score": 2.2}
+{"id": "sts_146", "lang_pair": "pt-en", "text_a": "Abrir a persiana motorizada do escritório.", "text_b": "Close the motorized window blinds in the office.", "score": 2.1}
+{"id": "sts_147", "lang_pair": "pt-en", "text_a": "Consultar a temperatura interna da casa nos sensores.", "text_b": "Report today's household electricity consumption in kWh.", "score": 2.4}
+{"id": "sts_148", "lang_pair": "pt-en", "text_a": "Treinar um modelo estudante compacto via destilação de conhecimento.", "text_b": "Apply post-training INT8 quantization without fine-tuning weights.", "score": 2.7}
+{"id": "sts_149", "lang_pair": "pt-en", "text_a": "Criar um túnel SSH para acessar o banco de dados remoto.", "text_b": "Harden sshd_config by disabling password and root logins.", "score": 2.6}
+{"id": "sts_150", "lang_pair": "pt-en", "text_a": "Pausar a música em todas as caixas de som.", "text_b": "Lower the audio volume on the living room smart speaker.", "score": 2.7}
+{"id": "sts_151", "lang_pair": "pt-en", "text_a": "Listar processos que mais consomem RAM física.", "text_b": "Rank running tasks by highest CPU utilization percentage.", "score": 2.6}
+{"id": "sts_152", "lang_pair": "pt-en", "text_a": "Ativar a rede Wi-Fi de visitantes no roteador.", "text_b": "Connect remotely to the home gateway using WireGuard VPN.", "score": 2.5}
+{"id": "sts_153", "lang_pair": "pt-en", "text_a": "Desfazer o último commit git mantendo arquivos na staging area.", "text_b": "Search git history to find when a function was added.", "score": 2.4}
+{"id": "sts_154", "lang_pair": "pt-en", "text_a": "Limpar imagens Docker antigas para liberar espaço.", "text_b": "Snapshot live CPU and memory usage of running containers.", "score": 2.5}
+{"id": "sts_155", "lang_pair": "pt-en", "text_a": "Somar a terceira coluna numérica de um arquivo CSV.", "text_b": "Filter error rows from a JSON lines log file with jq.", "score": 2.5}
+{"id": "sts_156", "lang_pair": "pt-en", "text_a": "A poda estruturada remove camadas inteiras da rede.", "text_b": "Vocabulary pruning drops rare tokens from the lookup matrix.", "score": 2.8}
+{"id": "sts_157", "lang_pair": "pt-en", "text_a": "Receita de café coado V60 com água a 93 graus.", "text_b": "Turn on the espresso coffee maker smart outlet.", "score": 1.8}
+{"id": "sts_158", "lang_pair": "pt-en", "text_a": "Troquei o óleo 5W-30 do carro com 48 mil quilômetros.", "text_b": "Check motion alerts on the garage security camera.", "score": 1.5}
+{"id": "sts_159", "lang_pair": "pt-en", "text_a": "Regar a jiboia e a costela-de-adão duas vezes por semana.", "text_b": "Start automatic backyard lawn sprinkler irrigation.", "score": 1.7}
+{"id": "sts_160", "lang_pair": "pt-en", "text_a": "Levar passaporte e adaptador universal na viagem internacional.", "text_b": "Set laptop battery charging stop threshold at 80 percent.", "score": 1.3}
+{"id": "sts_161", "lang_pair": "pt-en", "text_a": "Correr em Zona 2 mantendo batimentos entre 135 e 148 bpm.", "text_b": "Semiannual dental checkup appointment on Paulista Avenue.", "score": 1.3}
+{"id": "sts_162", "lang_pair": "pt-en", "text_a": "Manter seis meses de despesas fixas em liquidez diária.", "text_b": "Audit kitchen smart plugs for high electricity bills.", "score": 1.4}
+{"id": "sts_163", "lang_pair": "pt-en", "text_a": "Pão caseiro de fermentação natural com 70% de hidratação.", "text_b": "Check washing machine laundry cycle remaining minutes.", "score": 1.1}
+{"id": "sts_164", "lang_pair": "pt-en", "text_a": "Árvores LSM oferecem alto throughput de escrita em SSTables.", "text_b": "Run SQLite VACUUM to reclaim unused disk blocks.", "score": 1.7}
+{"id": "sts_165", "lang_pair": "pt-en", "text_a": "Acentuação UTF-8 como coração e ação exige normalização NFC.", "text_b": "Check CPU thermal throttling frequency via Linux sensors.", "score": 1.1}
+{"id": "sts_166", "lang_pair": "pt-en", "text_a": "Usar zram com zstd evita desgaste do SSD NVMe.", "text_b": "Find individual files larger than 500MB on root disk.", "score": 1.5}
+{"id": "sts_167", "lang_pair": "pt-en", "text_a": "O inversor solar envia telemetria local via Modbus RS485.", "text_b": "Read indoor room humidity from smart home sensors.", "score": 1.6}
+{"id": "sts_168", "lang_pair": "pt-en", "text_a": "Definir erros tipados com thiserror em bibliotecas Rust.", "text_b": "Use uv lockfiles with explicit pytorch-cpu wheel index.", "score": 1.4}
+{"id": "sts_169", "lang_pair": "pt-en", "text_a": "Acender a luz da bancada da cozinha.", "text_b": "Saturn's rings consist primarily of ice particles and rocky debris.", "score": 0.0}
+{"id": "sts_170", "lang_pair": "pt-en", "text_a": "Executar testes unitários pytest com semente fixa.", "text_b": "Fresh strawberries taste sweet during late spring harvests.", "score": 0.1}
+{"id": "sts_171", "lang_pair": "pt-en", "text_a": "Colocar o purificador de ar no modo turbo.", "text_b": "Ancient Greek theaters were built into natural hillsides for acoustics.", "score": 0.0}
+{"id": "sts_172", "lang_pair": "pt-en", "text_a": "Verificar sensores de vazamento de água na lavanderia.", "text_b": "Chess grandmasters calculate tactics ten moves ahead.", "score": 0.1}
+{"id": "sts_173", "lang_pair": "pt-en", "text_a": "Ativar modo cinema fechando as cortinas da sala.", "text_b": "Coral reefs shelter roughly a quarter of all marine species.", "score": 0.1}
+{"id": "sts_174", "lang_pair": "pt-en", "text_a": "Consultar registros DNS IPv6 usando dig.", "text_b": "Sourdough loaves develop a crispy crust inside a Dutch oven.", "score": 0.0}
+{"id": "sts_175", "lang_pair": "pt-en", "text_a": "Rastrear arquivos ausentes com strace no Linux.", "text_b": "Penguins swim effortlessly through freezing Antarctic waters.", "score": 0.0}
+{"id": "sts_176", "lang_pair": "pt-en", "text_a": "Alterar dono da pasta de uploads para www-data.", "text_b": "Jazz musicians improvise solos over shifting chord progressions.", "score": 0.0}
+{"id": "sts_177", "lang_pair": "pt-en", "text_a": "Desarmar o alarme residencial ao chegar em casa.", "text_b": "Copper conducts electricity far better than stainless steel.", "score": 0.1}
+{"id": "sts_178", "lang_pair": "pt-en", "text_a": "Agendar tarefas periódicas com systemd timers.", "text_b": "Autumn leaves turn crimson and gold as chlorophyll breaks down.", "score": 0.0}
+{"id": "sts_179", "lang_pair": "pt-en", "text_a": "Calcular distância de Hamming em vetores binários.", "text_b": "The bakery opens at six every morning with warm croissants.", "score": 0.0}
+{"id": "sts_180", "lang_pair": "pt-en", "text_a": "Compactar diretórios de configuração em tar.zst.", "text_b": "Giraffes use their long necks to browse acacia leaves.", "score": 0.0}

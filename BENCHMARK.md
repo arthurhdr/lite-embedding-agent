@@ -53,16 +53,27 @@ A suíte é dividida em 4 domínios alinhados ao `CONTEXT.md`, sempre avaliando 
 
 > **Instrução para o Agente:** Sempre que um experimento oficial for concluído, adicione uma nova linha documentada abaixo sem apagar o histórico anterior, referenciando o arquivo de configuração (`configs/*.yaml`) e o hash do commit.
 
-### 5.1. Matriz Principal — Memória × Velocidade × Qualidade (`PROF-T1-CONSTRAINED`, 1 Thread, BS=1)
+### 5.1. Matriz Principal — Memória × Velocidade × Qualidade (`1 Thread`, `BS=1`)
+
+> **Nota sobre Perfil de Execução do `BASE-00`:** `google/embeddinggemma-300m` em `FP32` (PyTorch CPU) consome `1163.1 MiB` de Peak RSS em inferência isolada (`1639.5 MiB` na suíte completa), excedendo o teto rígido de `512 MB` do `PROF-T1-CONSTRAINED`. Portanto, o `BASE-00` foi medido em `PROF-DEV` (1 thread, `BS=1`, AMD Ryzen 5 PRO 4650U, `configs/baseline_gemma.yaml`, suíte v1 de `720` amostras, `seed=42`, relatório `artifacts/baseline_gemma_20261223T175740Z.json`). Os experimentos otimizados das Fases 2–4 rodarão dentro do `PROF-T1-CONSTRAINED` / `PROF-T2-EDGE`.
 
 | ID Experimento | Tier | Técnica / Formato | Dim (`d`) | Disco (MB) | Peak RSS (MB) | Cold Start (ms) | Latência p50 / p95 (ms) | Bytes / Vetor | IOT `R@1` | CLI `NDCG@10` | RAG `NDCG@10` | STS ($\rho$) | Retenção Média (%) | Status |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `BASE-00` | Base | EmbeddingGemma FP32 (PyTorch) | Full | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | `100.0%` | ⏳ Pendente (Fase 1) |
+| `BASE-00` | Base | EmbeddingGemma FP32 (PyTorch, `PROF-DEV` 1T) | `768` | `1210.8` | `1163.1` *(1639.5 eval)* | `7911.4` | `128.3 / 157.2` | `3072 B` | `91.50%` | `96.28%` | `98.66%` | `88.79` | `100.0%` | ✅ Medido (Fase 1) |
 | `T1-MRL-256` | T1 | FP32 + MRL Slice + L2 | 256 | *TBD* | *TBD* | *TBD* | *TBD* | `1024 B` | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | ⏳ Planejado (Fase 2) |
 | `T1-ONNX-I8` | T1 | ONNX INT8 + MRL 256 (Rust) | 256 | *TBD* | *TBD* | *TBD* | *TBD* | `256 B` | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | ⏳ Planejado (Fase 2/3) |
 | `T1-BIN-256` | T1 | ONNX INT8 + Binary 1-bit Out | 256 | *TBD* | *TBD* | *TBD* | *TBD* | `32 B` | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | ⏳ Planejado (Fase 2/3) |
 | `T2-DIST-128` | T2 | Student Pruned Vocab INT8 (Rust) | 128 | *TBD* | *TBD* | *TBD* | *TBD* | `128 B` | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | ⏳ Planejado (Fase 4) |
 | `T3-MCU-64` | T3 | Hash-CNN/MLP INT8 Static C | 64 | *TBD* | `<0.5` | `<5` | *TBD* | `64 B / 8 B` | *TBD* | N/A | N/A | *TBD* | *TBD* | ⏳ Planejado (Fase 5) |
+
+#### Detalhamento Complementar do Baseline Oficial (`BASE-00` — Suíte v1, 720 amostras)
+* **Configuração & Ambiente:** `configs/baseline_gemma.yaml` | `google/embeddinggemma-300m` (`FP32`, `max_seq_length=256`, `seed=42`) | Python `3.12.16`, `torch 2.16.0+cpu`, `transformers 5.27.1`, `sentence-transformers 6.3.0` | Dataset manifest `v1.0.0` (`200` IOT + `160` CLI + `180` RAG + `180` STS).
+* **Latência `PROF-DEV` Multi-Thread (`12 threads`):** `BS=1` -> `p50 = 85.8 ms`, `p95 = 130.0 ms` (`10.8 texts/s`) | `BS=32` -> `33.1 texts/s`.
+* **Qualidade Detalhada (`Composite Score = 0.9381`):**
+  * `IOT-INTENT` (`200q / 40c`): `R@1 = 91.50%`, `R@3 = 99.50%`, `R@5 = 99.50%`, `NDCG@10 = 96.57%`, `Top1-Top2 Margin = 0.1376`, Cross-lingual `R@1 = 89.17%`.
+  * `CLI-SCRIPT` (`160q / 40c`): `R@1 = 92.50%`, `R@5 = 97.50%`, `NDCG@10 = 96.28%`, `Top1-Top2 Margin = 0.1659`, Cross-lingual `NDCG@10 = 96.35%`.
+  * `LOCAL-RAG` (`180q / 45c`): `R@1 = 96.67%`, `R@5 = 100.00%`, `NDCG@10 = 98.66%`, `Top1-Top2 Margin = 0.2364`, Cross-lingual `NDCG@10 = 97.95%`.
+  * `STS-CONTROL` (`180 pairs`): `Spearman = 88.79` (`pt-pt = 87.55`, `en-en = 86.68`, `pt-en = 93.20`).
 
 ---
 

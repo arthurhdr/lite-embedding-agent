@@ -6,9 +6,9 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 
 ## Visão Geral dos Marcos (Timeline Lógica)
 
-* **[ATUAL] Fase 0 — Fundação, Governança e Ambiente Reproduzível**
-* **[PRÓXIMO] Fase 1 — Baseline Científico e Suíte de Benchmark (`lite-lab`)**
-* **Fase 2 — Compressão Tier 1 (MRL + Quantização INT8/INT4 + Binário 1-bit)**
+* **[CONCLUÍDO] Fase 0 — Fundação, Governança e Ambiente Reproduzível**
+* **[CONCLUÍDO] Fase 1 — Baseline Científico e Suíte de Benchmark (`lite-lab`)**
+* **[PRÓXIMO] Fase 2 — Compressão Tier 1 (MRL + Quantização INT8/INT4 + Binário 1-bit)**
 * **Fase 3 — Runtime Universal em Rust (`core-rs`) & CLI Instantâneo**
 * **Fase 4 — Compressão Extrema Tier 2 (Poda de Vocabulário + Destilação Professor-Aluno)**
 * **Fase 5 — Hardware Extremo Tier 3 (Micro-Modelo + Runtime C Estático para ESP32)**
@@ -22,13 +22,13 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 **Objetivo:** Preparar a estrutura do repositório do zero, configurar o ambiente Python (`uv`), workspace Rust (`cargo`) e containers Docker com restrição de hardware (`cgroups`) para simular dispositivos fracos localmente.
 
 * **Tarefas:**
-  * [ ] Inicializar estrutura de pastas conforme `ARCHITECTURE.md`.
-  * [ ] Configurar `lab/pyproject.toml` com linters (`ruff`), tipagem (`mypy`/`pyright`) e `pytest`.
-  * [ ] Configurar `runtime/core-rs/Cargo.toml` com `clippy` estrito e testes base.
-  * [ ] Criar `scripts/run_constrained_bench.sh` usando Docker (`--cpus="1.0" --memory="512m"` e `--memory="128m"`).
+  * [x] Inicializar estrutura de pastas conforme `ARCHITECTURE.md`.
+  * [x] Configurar `lab/pyproject.toml` com linters (`ruff`), tipagem (`mypy`/`pyright`) e `pytest`.
+  * [x] Configurar `runtime/core-rs/Cargo.toml` com `clippy` estrito e testes base.
+  * [x] Criar `scripts/run_constrained_bench.sh` usando Docker (`--cpus="1.0" --memory="512m"` e `--memory="128m"`).
 * **Definition of Done (DoD):**
-  * `pytest` e `cargo test` executam sem erros em ambiente limpo.
-  * Container restrito falha intencionalmente se um processo tentar alocar mais RAM que o teto estipulado.
+  * [x] `pytest` e `cargo test` executam sem erros em ambiente limpo.
+  * [x] Container restrito falha intencionalmente se um processo tentar alocar mais RAM que o teto estipulado.
 
 ---
 
@@ -36,16 +36,16 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 **Objetivo:** Construir a régua de medição imutável antes de alterar um único peso do EmbeddingGemma.
 
 * **Tarefas:**
-  * [ ] Curar e estruturar `data/benchmarks/` com 4 subconjuntos enxutos e rápidos de rodar em CPU (~500–1.000 amostras totais):
-    1. `iot_intents_pt_en` (Roteamento de comandos Smart Home / IoT).
-    2. `cli_scripting_pt_en` (Busca de logs, comandos shell e ferramentas de sistema).
-    3. `personal_rag_pt_en` (Perguntas e trechos curtos de notas/documentação pessoal).
-    4. `sts_sanity_pt_en` (Similaridade semântica geral para controle de regressão).
-  * [ ] Implementar carregador limpo do EmbeddingGemma original em `lab/src/lite_lab/baseline/`.
-  * [ ] Implementar coletor automatizado de métricas (`Recall@1`, `Recall@5`, `NDCG@10`, `Spearman`, `Latência p50/p95`, `Tamanho em Disco`, `Peak RSS`).
+  * [x] Curar e estruturar `data/benchmarks/` com 4 subconjuntos enxutos e rápidos de rodar em CPU (`720` amostras totais na v1):
+    1. `iot_intents_pt_en` (`200` queries / `40` intenções — Roteamento de comandos Smart Home / IoT).
+    2. `cli_scripting_pt_en` (`160` queries / `40` snippets — Busca de logs, comandos shell e ferramentas de sistema).
+    3. `personal_rag_pt_en` (`180` queries / `45` notas — Perguntas e trechos curtos de notas/documentação pessoal).
+    4. `sts_sanity_pt_en` (`180` pares graduados — Similaridade semântica geral para controle de regressão).
+  * [x] Implementar carregador limpo do EmbeddingGemma original em `lab/src/lite_lab/baseline/`.
+  * [x] Implementar coletor automatizado de métricas (`Recall@1`, `Recall@5`, `NDCG@10`, `Spearman`, `Latência p50/p95`, `Tamanho em Disco`, `Peak RSS`).
 * **Definition of Done (DoD):**
-  * Comando único gera relatório JSON em `artifacts/` e preenche a tabela de **Baseline Oficial** no `BENCHMARK.md`.
-  * Semente aleatória (`seed`) e hashes dos datasets travados para 100% de reprodutibilidade.
+  * [x] Comando único gera relatório JSON em `artifacts/` e preenche a tabela de **Baseline Oficial** no `BENCHMARK.md`.
+  * [x] Semente aleatória (`seed`) e hashes dos datasets travados para 100% de reprodutibilidade.
 
 ---
 

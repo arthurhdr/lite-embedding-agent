@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "description": "Curated bilingual (PT-BR + EN + cross-lingual) v1 benchmark suite for lite-embedding-agent",
+  "total_eval_samples": 720,
+  "domains": {
+    "iot_intents": {
+      "queries": 200,
+      "corpus": 40
+    },
+    "cli_scripting": {
+      "queries": 160,
+      "corpus": 40
+    },
+    "personal_rag": {
+      "queries": 180,
+      "corpus": 45
+    },
+    "sts_sanity": {
+      "pairs": 180
+    }
+  },
+  "files": {
+    "iot_intents_corpus": {
+      "file": "iot_intents_corpus.jsonl",
+      "count": 40,
+      "bytes": 5484,
+      "sha256": "d975ebd91a889aa9f80de8ab84090be856eebe287d12c2a1833e8b29a4881b86"
+    },
+    "iot_intents_queries": {
+      "file": "iot_intents_pt_en.jsonl",
+      "count": 200,
+      "bytes": 30810,
+      "sha256": "c77b487d8580ff906d3514cc921f2274cf8407cd8a34509afe82a385d2170459"
+    },
+    "cli_scripting_corpus": {
+      "file": "cli_scripting_corpus.jsonl",
+      "count": 40,
+      "bytes": 5785,
+      "sha256": "1db683a5653063b953c754d9bbeb089ddd1f8fceab680ba64ae82a45d0dc1209"
+    },
+    "cli_scripting_queries": {
+      "file": "cli_scripting_pt_en.jsonl",
+      "count": 160,
+      "bytes": 29251,
+      "sha256": "def2b04a934c9a00953315edf1f8a3ca6fadb5af047122523f87cf2638f5cbd6"
+    },
+    "personal_rag_corpus": {
+      "file": "personal_rag_corpus.jsonl",
+      "count": 45,
+      "bytes": 18406,
+      "sha256": "c53a9147202f64cb4a6bf94526588ffe2bf3da884841a0c931f98bb63b79631d"
+    },
+    "personal_rag_queries": {
+      "file": "personal_rag_pt_en.jsonl",
+      "count": 180,
+      "bytes": 35212,
+      "sha256": "e4e3da513ff993a2dd310de46cc47ce7d63d85152861e29c6a1950d2f8869547"
+    },
+    "sts_sanity_pairs": {
+      "file": "sts_sanity_pt_en.jsonl",
+      "count": 180,
+      "bytes": 35287,
+      "sha256": "0575b392e72fb17ef743e774cc73986569e03da997b63e311468e9f197adb6cd"
+    }
+  }
+}

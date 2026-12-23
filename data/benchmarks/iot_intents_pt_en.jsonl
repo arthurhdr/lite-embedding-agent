@@ -1,0 +1,200 @@
+{"id": "q_iot_001", "lang": "pt-BR", "query": "acender as luzes do escritório", "relevant_ids": ["iot_light_office_on"], "cross_lingual": true}
+{"id": "q_iot_002", "lang": "pt-BR", "query": "liga a iluminacao do escritorio por favor", "relevant_ids": ["iot_light_office_on"], "cross_lingual": true}
+{"id": "q_iot_003", "lang": "en", "query": "switch on the study room lights", "relevant_ids": ["iot_light_office_on"], "cross_lingual": false}
+{"id": "q_iot_004", "lang": "en", "query": "turn office lamp on", "relevant_ids": ["iot_light_office_on"], "cross_lingual": false}
+{"id": "q_iot_005", "lang": "pt-BR", "query": "tá muito escuro aqui no home office, bota luz", "relevant_ids": ["iot_light_office_on"], "cross_lingual": true}
+{"id": "q_iot_006", "lang": "pt-BR", "query": "apagar as luzes do escritório", "relevant_ids": ["iot_light_office_off"], "cross_lingual": true}
+{"id": "q_iot_007", "lang": "pt-BR", "query": "desliga a luz do escritorio", "relevant_ids": ["iot_light_office_off"], "cross_lingual": true}
+{"id": "q_iot_008", "lang": "en", "query": "shut off the office lighting", "relevant_ids": ["iot_light_office_off"], "cross_lingual": false}
+{"id": "q_iot_009", "lang": "en", "query": "kill the study room lights", "relevant_ids": ["iot_light_office_off"], "cross_lingual": false}
+{"id": "q_iot_010", "lang": "pt-BR", "query": "já terminei de trabalhar, pode apagar tudo no escritório", "relevant_ids": ["iot_light_office_off"], "cross_lingual": true}
+{"id": "q_iot_011", "lang": "pt-BR", "query": "diminuir o brilho da luz do escritório", "relevant_ids": ["iot_light_office_dim"], "cross_lingual": true}
+{"id": "q_iot_012", "lang": "pt-BR", "query": "deixa a luminaria do escritorio mais fraquinha", "relevant_ids": ["iot_light_office_dim"], "cross_lingual": true}
+{"id": "q_iot_013", "lang": "en", "query": "lower the office lighting to a soft dim level", "relevant_ids": ["iot_light_office_dim"], "cross_lingual": false}
+{"id": "q_iot_014", "lang": "en", "query": "reduce brightness in the study room", "relevant_ids": ["iot_light_office_dim"], "cross_lingual": false}
+{"id": "q_iot_015", "lang": "pt-BR", "query": "essa luz do escritório tá muito forte, abaixa a intensidade", "relevant_ids": ["iot_light_office_dim"], "cross_lingual": true}
+{"id": "q_iot_016", "lang": "pt-BR", "query": "acende a luz da sala de estar", "relevant_ids": ["iot_light_living_on"], "cross_lingual": true}
+{"id": "q_iot_017", "lang": "pt-BR", "query": "ligar iluminacao principal da sala", "relevant_ids": ["iot_light_living_on"], "cross_lingual": true}
+{"id": "q_iot_018", "lang": "en", "query": "turn the lounge lights on", "relevant_ids": ["iot_light_living_on"], "cross_lingual": false}
+{"id": "q_iot_019", "lang": "en", "query": "illuminate the living room", "relevant_ids": ["iot_light_living_on"], "cross_lingual": false}
+{"id": "q_iot_020", "lang": "pt-BR", "query": "clareia a sala pra gente", "relevant_ids": ["iot_light_living_on"], "cross_lingual": true}
+{"id": "q_iot_021", "lang": "pt-BR", "query": "apaga a luz da sala", "relevant_ids": ["iot_light_living_off"], "cross_lingual": true}
+{"id": "q_iot_022", "lang": "pt-BR", "query": "desligar todas as lampadas da sala de estar", "relevant_ids": ["iot_light_living_off"], "cross_lingual": true}
+{"id": "q_iot_023", "lang": "en", "query": "switch off the living room lamps", "relevant_ids": ["iot_light_living_off"], "cross_lingual": false}
+{"id": "q_iot_024", "lang": "en", "query": "living room lights out", "relevant_ids": ["iot_light_living_off"], "cross_lingual": false}
+{"id": "q_iot_025", "lang": "pt-BR", "query": "pode deixar a sala no escuro agora", "relevant_ids": ["iot_light_living_off"], "cross_lingual": true}
+{"id": "q_iot_026", "lang": "pt-BR", "query": "acender a luz da cozinha", "relevant_ids": ["iot_light_kitchen_on"], "cross_lingual": true}
+{"id": "q_iot_027", "lang": "pt-BR", "query": "liga a lampada da bancada da cozinha", "relevant_ids": ["iot_light_kitchen_on"], "cross_lingual": true}
+{"id": "q_iot_028", "lang": "en", "query": "switch on kitchen lighting", "relevant_ids": ["iot_light_kitchen_on"], "cross_lingual": false}
+{"id": "q_iot_029", "lang": "en", "query": "turn on the light above the stove and sink", "relevant_ids": ["iot_light_kitchen_on"], "cross_lingual": false}
+{"id": "q_iot_030", "lang": "pt-BR", "query": "vou cozinhar, ilumina a cozinha", "relevant_ids": ["iot_light_kitchen_on"], "cross_lingual": true}
+{"id": "q_iot_031", "lang": "pt-BR", "query": "apagar luzes da cozinha", "relevant_ids": ["iot_light_kitchen_off"], "cross_lingual": true}
+{"id": "q_iot_032", "lang": "pt-BR", "query": "desliga a luz la da cozinha", "relevant_ids": ["iot_light_kitchen_off"], "cross_lingual": true}
+{"id": "q_iot_033", "lang": "en", "query": "turn off the kitchen lamp", "relevant_ids": ["iot_light_kitchen_off"], "cross_lingual": false}
+{"id": "q_iot_034", "lang": "en", "query": "shut down kitchen lights", "relevant_ids": ["iot_light_kitchen_off"], "cross_lingual": false}
+{"id": "q_iot_035", "lang": "pt-BR", "query": "esqueci a cozinha acesa, apaga lá", "relevant_ids": ["iot_light_kitchen_off"], "cross_lingual": true}
+{"id": "q_iot_036", "lang": "pt-BR", "query": "colocar luz noturna suave no quarto", "relevant_ids": ["iot_light_bedroom_night"], "cross_lingual": true}
+{"id": "q_iot_037", "lang": "pt-BR", "query": "ativa o abajur fraquinho do quarto pra dormir", "relevant_ids": ["iot_light_bedroom_night"], "cross_lingual": true}
+{"id": "q_iot_038", "lang": "en", "query": "enable low warm night light in the bedroom", "relevant_ids": ["iot_light_bedroom_night"], "cross_lingual": false}
+{"id": "q_iot_039", "lang": "en", "query": "switch bedroom lamp to bedtime amber glow", "relevant_ids": ["iot_light_bedroom_night"], "cross_lingual": false}
+{"id": "q_iot_040", "lang": "pt-BR", "query": "deixa só uma meia-luz amarela no quarto", "relevant_ids": ["iot_light_bedroom_night"], "cross_lingual": true}
+{"id": "q_iot_041", "lang": "pt-BR", "query": "ligar o ar condicionado do quarto em 22 graus", "relevant_ids": ["iot_ac_bedroom_cool"], "cross_lingual": true}
+{"id": "q_iot_042", "lang": "pt-BR", "query": "gela o quarto que tá muito quente", "relevant_ids": ["iot_ac_bedroom_cool"], "cross_lingual": true}
+{"id": "q_iot_043", "lang": "en", "query": "start bedroom AC cooling at 22C", "relevant_ids": ["iot_ac_bedroom_cool"], "cross_lingual": false}
+{"id": "q_iot_044", "lang": "en", "query": "cool down the master bedroom", "relevant_ids": ["iot_ac_bedroom_cool"], "cross_lingual": false}
+{"id": "q_iot_045", "lang": "pt-BR", "query": "bota o ar do quarto pra gelar agora", "relevant_ids": ["iot_ac_bedroom_cool"], "cross_lingual": true}
+{"id": "q_iot_046", "lang": "pt-BR", "query": "desligar o ar condicionado do quarto", "relevant_ids": ["iot_ac_bedroom_off"], "cross_lingual": true}
+{"id": "q_iot_047", "lang": "pt-BR", "query": "desliga o ar do quarto que já esfriou", "relevant_ids": ["iot_ac_bedroom_off"], "cross_lingual": true}
+{"id": "q_iot_048", "lang": "en", "query": "shut off the bedroom AC unit", "relevant_ids": ["iot_ac_bedroom_off"], "cross_lingual": false}
+{"id": "q_iot_049", "lang": "en", "query": "stop air conditioning in the bedroom", "relevant_ids": ["iot_ac_bedroom_off"], "cross_lingual": false}
+{"id": "q_iot_050", "lang": "pt-BR", "query": "pode cortar o ar condicionado do dormitório", "relevant_ids": ["iot_ac_bedroom_off"], "cross_lingual": true}
+{"id": "q_iot_051", "lang": "pt-BR", "query": "aumentar a temperatura do ar da sala em dois graus", "relevant_ids": ["iot_ac_living_temp_up"], "cross_lingual": true}
+{"id": "q_iot_052", "lang": "pt-BR", "query": "tá gelado demais na sala, sobe um pouco a temperatura", "relevant_ids": ["iot_ac_living_temp_up"], "cross_lingual": true}
+{"id": "q_iot_053", "lang": "en", "query": "raise the living room AC setpoint slightly", "relevant_ids": ["iot_ac_living_temp_up"], "cross_lingual": false}
+{"id": "q_iot_054", "lang": "en", "query": "make the living room a bit warmer", "relevant_ids": ["iot_ac_living_temp_up"], "cross_lingual": false}
+{"id": "q_iot_055", "lang": "pt-BR", "query": "sobe dois graus no termostato da sala", "relevant_ids": ["iot_ac_living_temp_up"], "cross_lingual": true}
+{"id": "q_iot_056", "lang": "pt-BR", "query": "ligar o ventilador do escritório na velocidade média", "relevant_ids": ["iot_fan_office_on"], "cross_lingual": true}
+{"id": "q_iot_057", "lang": "pt-BR", "query": "bota o ventilador de teto do escritorio pra girar", "relevant_ids": ["iot_fan_office_on"], "cross_lingual": true}
+{"id": "q_iot_058", "lang": "en", "query": "start the study room fan on medium", "relevant_ids": ["iot_fan_office_on"], "cross_lingual": false}
+{"id": "q_iot_059", "lang": "en", "query": "turn on office fan", "relevant_ids": ["iot_fan_office_on"], "cross_lingual": false}
+{"id": "q_iot_060", "lang": "pt-BR", "query": "preciso de um ventinho aqui no escritório", "relevant_ids": ["iot_fan_office_on"], "cross_lingual": true}
+{"id": "q_iot_061", "lang": "pt-BR", "query": "desligar o ventilador do escritório", "relevant_ids": ["iot_fan_office_off"], "cross_lingual": true}
+{"id": "q_iot_062", "lang": "pt-BR", "query": "para o ventilador de teto aqui", "relevant_ids": ["iot_fan_office_off"], "cross_lingual": true}
+{"id": "q_iot_063", "lang": "en", "query": "turn off the office fan", "relevant_ids": ["iot_fan_office_off"], "cross_lingual": false}
+{"id": "q_iot_064", "lang": "en", "query": "stop ceiling fan in the study", "relevant_ids": ["iot_fan_office_off"], "cross_lingual": false}
+{"id": "q_iot_065", "lang": "pt-BR", "query": "corta a ventilação do escritório", "relevant_ids": ["iot_fan_office_off"], "cross_lingual": true}
+{"id": "q_iot_066", "lang": "pt-BR", "query": "qual a temperatura e umidade dentro de casa agora", "relevant_ids": ["iot_sensor_temp_status"], "cross_lingual": true}
+{"id": "q_iot_067", "lang": "pt-BR", "query": "quantos graus tá fazendo aqui dentro", "relevant_ids": ["iot_sensor_temp_status"], "cross_lingual": true}
+{"id": "q_iot_068", "lang": "en", "query": "check indoor temperature and humidity levels", "relevant_ids": ["iot_sensor_temp_status"], "cross_lingual": false}
+{"id": "q_iot_069", "lang": "en", "query": "what does the room thermometer say right now", "relevant_ids": ["iot_sensor_temp_status"], "cross_lingual": false}
+{"id": "q_iot_070", "lang": "pt-BR", "query": "me informa a leitura do sensor térmico e de umidade", "relevant_ids": ["iot_sensor_temp_status"], "cross_lingual": true}
+{"id": "q_iot_071", "lang": "pt-BR", "query": "colocar o purificador de ar no modo turbo", "relevant_ids": ["iot_air_purifier_turbo"], "cross_lingual": true}
+{"id": "q_iot_072", "lang": "pt-BR", "query": "limpa o ar da sala na potência máxima", "relevant_ids": ["iot_air_purifier_turbo"], "cross_lingual": true}
+{"id": "q_iot_073", "lang": "en", "query": "boost air purifier fan to maximum HEPA cleaning", "relevant_ids": ["iot_air_purifier_turbo"], "cross_lingual": false}
+{"id": "q_iot_074", "lang": "en", "query": "switch air filter to high speed", "relevant_ids": ["iot_air_purifier_turbo"], "cross_lingual": false}
+{"id": "q_iot_075", "lang": "pt-BR", "query": "tem cheiro de fumaça, liga a filtragem de ar no máximo", "relevant_ids": ["iot_air_purifier_turbo"], "cross_lingual": true}
+{"id": "q_iot_076", "lang": "pt-BR", "query": "trancar a porta da frente", "relevant_ids": ["iot_lock_front_door"], "cross_lingual": true}
+{"id": "q_iot_077", "lang": "pt-BR", "query": "fecha a fechadura eletrônica da entrada principal", "relevant_ids": ["iot_lock_front_door"], "cross_lingual": true}
+{"id": "q_iot_078", "lang": "en", "query": "engage the front door smart lock", "relevant_ids": ["iot_lock_front_door"], "cross_lingual": false}
+{"id": "q_iot_079", "lang": "en", "query": "secure the main entrance deadbolt", "relevant_ids": ["iot_lock_front_door"], "cross_lingual": false}
+{"id": "q_iot_080", "lang": "pt-BR", "query": "confere e passa a tranca na porta de entrada", "relevant_ids": ["iot_lock_front_door"], "cross_lingual": true}
+{"id": "q_iot_081", "lang": "pt-BR", "query": "destrancar a porta da frente", "relevant_ids": ["iot_unlock_front_door"], "cross_lingual": true}
+{"id": "q_iot_082", "lang": "pt-BR", "query": "abre a fechadura da entrada principal", "relevant_ids": ["iot_unlock_front_door"], "cross_lingual": true}
+{"id": "q_iot_083", "lang": "en", "query": "unlock the main entrance door", "relevant_ids": ["iot_unlock_front_door"], "cross_lingual": false}
+{"id": "q_iot_084", "lang": "en", "query": "disengage front door lock", "relevant_ids": ["iot_unlock_front_door"], "cross_lingual": false}
+{"id": "q_iot_085", "lang": "pt-BR", "query": "chegou visita, libera a porta da rua", "relevant_ids": ["iot_unlock_front_door"], "cross_lingual": true}
+{"id": "q_iot_086", "lang": "pt-BR", "query": "ativar o alarme residencial no modo ausência", "relevant_ids": ["iot_alarm_arm_away"], "cross_lingual": true}
+{"id": "q_iot_087", "lang": "pt-BR", "query": "tô saindo de casa, arma a segurança toda", "relevant_ids": ["iot_alarm_arm_away"], "cross_lingual": true}
+{"id": "q_iot_088", "lang": "en", "query": "arm the house alarm for away mode", "relevant_ids": ["iot_alarm_arm_away"], "cross_lingual": false}
+{"id": "q_iot_089", "lang": "en", "query": "enable full intrusion detection while nobody is home", "relevant_ids": ["iot_alarm_arm_away"], "cross_lingual": false}
+{"id": "q_iot_090", "lang": "pt-BR", "query": "ligar os sensores de movimento e alarme geral", "relevant_ids": ["iot_alarm_arm_away"], "cross_lingual": true}
+{"id": "q_iot_091", "lang": "pt-BR", "query": "desativar o alarme da casa", "relevant_ids": ["iot_alarm_disarm"], "cross_lingual": true}
+{"id": "q_iot_092", "lang": "pt-BR", "query": "cheguei, desarma a segurança", "relevant_ids": ["iot_alarm_disarm"], "cross_lingual": true}
+{"id": "q_iot_093", "lang": "en", "query": "disarm home security system", "relevant_ids": ["iot_alarm_disarm"], "cross_lingual": false}
+{"id": "q_iot_094", "lang": "en", "query": "turn off the burglar alarm", "relevant_ids": ["iot_alarm_disarm"], "cross_lingual": false}
+{"id": "q_iot_095", "lang": "pt-BR", "query": "desliga os sensores de intrusão que já estamos em casa", "relevant_ids": ["iot_alarm_disarm"], "cross_lingual": true}
+{"id": "q_iot_096", "lang": "pt-BR", "query": "verificar a câmera da garagem e alertas de movimento", "relevant_ids": ["iot_camera_garage_check"], "cross_lingual": true}
+{"id": "q_iot_097", "lang": "pt-BR", "query": "mostra se passou alguém na garagem agora pouco", "relevant_ids": ["iot_camera_garage_check"], "cross_lingual": true}
+{"id": "q_iot_098", "lang": "en", "query": "open garage security camera stream", "relevant_ids": ["iot_camera_garage_check"], "cross_lingual": false}
+{"id": "q_iot_099", "lang": "en", "query": "check recent motion events in the garage", "relevant_ids": ["iot_camera_garage_check"], "cross_lingual": false}
+{"id": "q_iot_100", "lang": "pt-BR", "query": "dá uma olhada na câmera do portão da garagem", "relevant_ids": ["iot_camera_garage_check"], "cross_lingual": true}
+{"id": "q_iot_101", "lang": "pt-BR", "query": "verificar se alguma porta ou janela ficou aberta", "relevant_ids": ["iot_door_window_audit"], "cross_lingual": true}
+{"id": "q_iot_102", "lang": "pt-BR", "query": "todas as janelas externas estão fechadas", "relevant_ids": ["iot_door_window_audit"], "cross_lingual": true}
+{"id": "q_iot_103", "lang": "en", "query": "audit all door and window contact sensors", "relevant_ids": ["iot_door_window_audit"], "cross_lingual": false}
+{"id": "q_iot_104", "lang": "en", "query": "is any window left open around the house", "relevant_ids": ["iot_door_window_audit"], "cross_lingual": false}
+{"id": "q_iot_105", "lang": "pt-BR", "query": "checa os sensores de abertura antes de chover", "relevant_ids": ["iot_door_window_audit"], "cross_lingual": true}
+{"id": "q_iot_106", "lang": "pt-BR", "query": "verificar consumo anormal de energia na cozinha", "relevant_ids": ["iot_energy_kitchen_anomaly"], "cross_lingual": true}
+{"id": "q_iot_107", "lang": "pt-BR", "query": "tem algum aparelho gastando luz demais na cozinha", "relevant_ids": ["iot_energy_kitchen_anomaly"], "cross_lingual": true}
+{"id": "q_iot_108", "lang": "en", "query": "check kitchen smart plugs for unusual wattage draw", "relevant_ids": ["iot_energy_kitchen_anomaly"], "cross_lingual": false}
+{"id": "q_iot_109", "lang": "en", "query": "detect power consumption anomalies in the kitchen", "relevant_ids": ["iot_energy_kitchen_anomaly"], "cross_lingual": false}
+{"id": "q_iot_110", "lang": "pt-BR", "query": "mede a potência elétrica dos equipamentos da cozinha", "relevant_ids": ["iot_energy_kitchen_anomaly"], "cross_lingual": true}
+{"id": "q_iot_111", "lang": "pt-BR", "query": "quanto de energia elétrica a casa consumiu hoje", "relevant_ids": ["iot_energy_daily_report"], "cross_lingual": true}
+{"id": "q_iot_112", "lang": "pt-BR", "query": "relatório diário de gasto em kWh da residência", "relevant_ids": ["iot_energy_daily_report"], "cross_lingual": true}
+{"id": "q_iot_113", "lang": "en", "query": "show today's total home power usage summary", "relevant_ids": ["iot_energy_daily_report"], "cross_lingual": false}
+{"id": "q_iot_114", "lang": "en", "query": "how many kilowatt hours have we used since morning", "relevant_ids": ["iot_energy_daily_report"], "cross_lingual": false}
+{"id": "q_iot_115", "lang": "pt-BR", "query": "resumo do consumo elétrico total do dia", "relevant_ids": ["iot_energy_daily_report"], "cross_lingual": true}
+{"id": "q_iot_116", "lang": "pt-BR", "query": "ligar a tomada inteligente da cafeteira", "relevant_ids": ["iot_plug_coffee_on"], "cross_lingual": true}
+{"id": "q_iot_117", "lang": "pt-BR", "query": "começa a esquentar a máquina de café", "relevant_ids": ["iot_plug_coffee_on"], "cross_lingual": true}
+{"id": "q_iot_118", "lang": "en", "query": "power on the coffee machine smart plug", "relevant_ids": ["iot_plug_coffee_on"], "cross_lingual": false}
+{"id": "q_iot_119", "lang": "en", "query": "switch on espresso maker outlet", "relevant_ids": ["iot_plug_coffee_on"], "cross_lingual": false}
+{"id": "q_iot_120", "lang": "pt-BR", "query": "ativa a cafeteira elétrica na cozinha", "relevant_ids": ["iot_plug_coffee_on"], "cross_lingual": true}
+{"id": "q_iot_121", "lang": "pt-BR", "query": "cortar a energia da tomada da TV e videogame para zerar standby", "relevant_ids": ["iot_plug_tv_standby_cut"], "cross_lingual": true}
+{"id": "q_iot_122", "lang": "pt-BR", "query": "desliga a régua inteligente do rack da sala", "relevant_ids": ["iot_plug_tv_standby_cut"], "cross_lingual": true}
+{"id": "q_iot_123", "lang": "en", "query": "turn off media center smart power strip to save phantom load", "relevant_ids": ["iot_plug_tv_standby_cut"], "cross_lingual": false}
+{"id": "q_iot_124", "lang": "en", "query": "kill standby power on the TV outlet", "relevant_ids": ["iot_plug_tv_standby_cut"], "cross_lingual": false}
+{"id": "q_iot_125", "lang": "pt-BR", "query": "desenergiza a TV e o soundbar completamente", "relevant_ids": ["iot_plug_tv_standby_cut"], "cross_lingual": true}
+{"id": "q_iot_126", "lang": "pt-BR", "query": "mandar o robô aspirador limpar a sala e o corredor", "relevant_ids": ["iot_vacuum_start_living"], "cross_lingual": true}
+{"id": "q_iot_127", "lang": "pt-BR", "query": "iniciar limpeza automática do chão da sala", "relevant_ids": ["iot_vacuum_start_living"], "cross_lingual": true}
+{"id": "q_iot_128", "lang": "en", "query": "dispatch robot vacuum to clean lounge and corridor", "relevant_ids": ["iot_vacuum_start_living"], "cross_lingual": false}
+{"id": "q_iot_129", "lang": "en", "query": "start sweeping the living room floor", "relevant_ids": ["iot_vacuum_start_living"], "cross_lingual": false}
+{"id": "q_iot_130", "lang": "pt-BR", "query": "bota o aspirador robô pra rodar na sala", "relevant_ids": ["iot_vacuum_start_living"], "cross_lingual": true}
+{"id": "q_iot_131", "lang": "pt-BR", "query": "mandar o robô aspirador voltar para a base de carregamento", "relevant_ids": ["iot_vacuum_return_dock"], "cross_lingual": true}
+{"id": "q_iot_132", "lang": "pt-BR", "query": "cancela a aspiração e recolhe o robô", "relevant_ids": ["iot_vacuum_return_dock"], "cross_lingual": true}
+{"id": "q_iot_133", "lang": "en", "query": "dock the robot vacuum immediately", "relevant_ids": ["iot_vacuum_return_dock"], "cross_lingual": false}
+{"id": "q_iot_134", "lang": "en", "query": "stop cleaning and return vacuum to charger", "relevant_ids": ["iot_vacuum_return_dock"], "cross_lingual": false}
+{"id": "q_iot_135", "lang": "pt-BR", "query": "faz o aspirador voltar pra doca carregar", "relevant_ids": ["iot_vacuum_return_dock"], "cross_lingual": true}
+{"id": "q_iot_136", "lang": "pt-BR", "query": "quanto tempo falta para a máquina de lavar terminar", "relevant_ids": ["iot_washer_cycle_status"], "cross_lingual": true}
+{"id": "q_iot_137", "lang": "pt-BR", "query": "a lavagem de roupas já acabou", "relevant_ids": ["iot_washer_cycle_status"], "cross_lingual": true}
+{"id": "q_iot_138", "lang": "en", "query": "check washing machine cycle progress", "relevant_ids": ["iot_washer_cycle_status"], "cross_lingual": false}
+{"id": "q_iot_139", "lang": "en", "query": "how many minutes left on the laundry washer", "relevant_ids": ["iot_washer_cycle_status"], "cross_lingual": false}
+{"id": "q_iot_140", "lang": "pt-BR", "query": "status atual da lavadora de roupas", "relevant_ids": ["iot_washer_cycle_status"], "cross_lingual": true}
+{"id": "q_iot_141", "lang": "pt-BR", "query": "ativar modo dormir", "relevant_ids": ["iot_scene_sleep_mode"], "cross_lingual": true}
+{"id": "q_iot_142", "lang": "pt-BR", "query": "boa noite, prepara a casa pra gente dormir", "relevant_ids": ["iot_scene_sleep_mode"], "cross_lingual": true}
+{"id": "q_iot_143", "lang": "en", "query": "enable bedtime routine across the house", "relevant_ids": ["iot_scene_sleep_mode"], "cross_lingual": false}
+{"id": "q_iot_144", "lang": "en", "query": "good night, shut everything down for sleep", "relevant_ids": ["iot_scene_sleep_mode"], "cross_lingual": false}
+{"id": "q_iot_145", "lang": "pt-BR", "query": "hora de deitar, apaga a casa e tranca tudo", "relevant_ids": ["iot_scene_sleep_mode"], "cross_lingual": true}
+{"id": "q_iot_146", "lang": "pt-BR", "query": "ativar rotina de bom dia", "relevant_ids": ["iot_scene_morning_wakeup"], "cross_lingual": true}
+{"id": "q_iot_147", "lang": "pt-BR", "query": "acordei, abre as persianas e liga o café", "relevant_ids": ["iot_scene_morning_wakeup"], "cross_lingual": true}
+{"id": "q_iot_148", "lang": "en", "query": "trigger morning wake up automation", "relevant_ids": ["iot_scene_morning_wakeup"], "cross_lingual": false}
+{"id": "q_iot_149", "lang": "en", "query": "good morning, start sunrise routine", "relevant_ids": ["iot_scene_morning_wakeup"], "cross_lingual": false}
+{"id": "q_iot_150", "lang": "pt-BR", "query": "modo acordar com persiana aberta e cafeteira ligada", "relevant_ids": ["iot_scene_morning_wakeup"], "cross_lingual": true}
+{"id": "q_iot_151", "lang": "pt-BR", "query": "ativar modo cinema na sala", "relevant_ids": ["iot_scene_movie_night"], "cross_lingual": true}
+{"id": "q_iot_152", "lang": "pt-BR", "query": "vamos ver um filme, abaixa as luzes e fecha a cortina", "relevant_ids": ["iot_scene_movie_night"], "cross_lingual": true}
+{"id": "q_iot_153", "lang": "en", "query": "switch living room to movie watching mode", "relevant_ids": ["iot_scene_movie_night"], "cross_lingual": false}
+{"id": "q_iot_154", "lang": "en", "query": "set up home theater ambiance", "relevant_ids": ["iot_scene_movie_night"], "cross_lingual": false}
+{"id": "q_iot_155", "lang": "pt-BR", "query": "prepara o ambiente da sala para assistir filme", "relevant_ids": ["iot_scene_movie_night"], "cross_lingual": true}
+{"id": "q_iot_156", "lang": "pt-BR", "query": "ativar modo foco para trabalhar no escritório", "relevant_ids": ["iot_scene_focus_work"], "cross_lingual": true}
+{"id": "q_iot_157", "lang": "pt-BR", "query": "modo concentração: luz branca forte e sem notificações", "relevant_ids": ["iot_scene_focus_work"], "cross_lingual": true}
+{"id": "q_iot_158", "lang": "en", "query": "enable deep work office scene", "relevant_ids": ["iot_scene_focus_work"], "cross_lingual": false}
+{"id": "q_iot_159", "lang": "en", "query": "switch study room to productivity mode", "relevant_ids": ["iot_scene_focus_work"], "cross_lingual": false}
+{"id": "q_iot_160", "lang": "pt-BR", "query": "hora de programar sem interrupção, prepara o escritório", "relevant_ids": ["iot_scene_focus_work"], "cross_lingual": true}
+{"id": "q_iot_161", "lang": "pt-BR", "query": "executar rotina saindo de casa", "relevant_ids": ["iot_scene_leave_home"], "cross_lingual": true}
+{"id": "q_iot_162", "lang": "pt-BR", "query": "vou sair agora, desliga tudo e protege a casa", "relevant_ids": ["iot_scene_leave_home"], "cross_lingual": true}
+{"id": "q_iot_163", "lang": "en", "query": "activate goodbye away routine", "relevant_ids": ["iot_scene_leave_home"], "cross_lingual": false}
+{"id": "q_iot_164", "lang": "en", "query": "nobody is home, shut down everything and arm alarm", "relevant_ids": ["iot_scene_leave_home"], "cross_lingual": false}
+{"id": "q_iot_165", "lang": "pt-BR", "query": "modo ausência total para viagem ou saída", "relevant_ids": ["iot_scene_leave_home"], "cross_lingual": true}
+{"id": "q_iot_166", "lang": "pt-BR", "query": "abrir a persiana do escritório", "relevant_ids": ["iot_blinds_office_open"], "cross_lingual": true}
+{"id": "q_iot_167", "lang": "pt-BR", "query": "sobe a cortina motorizada aqui da janela do escritório", "relevant_ids": ["iot_blinds_office_open"], "cross_lingual": true}
+{"id": "q_iot_168", "lang": "en", "query": "raise the office window shades", "relevant_ids": ["iot_blinds_office_open"], "cross_lingual": false}
+{"id": "q_iot_169", "lang": "en", "query": "open study room blinds to let sunlight in", "relevant_ids": ["iot_blinds_office_open"], "cross_lingual": false}
+{"id": "q_iot_170", "lang": "pt-BR", "query": "deixa entrar luz natural abrindo a persiana", "relevant_ids": ["iot_blinds_office_open"], "cross_lingual": true}
+{"id": "q_iot_171", "lang": "pt-BR", "query": "fechar a persiana do escritório", "relevant_ids": ["iot_blinds_office_close"], "cross_lingual": true}
+{"id": "q_iot_172", "lang": "pt-BR", "query": "abaixa a cortina que o sol tá batendo no monitor", "relevant_ids": ["iot_blinds_office_close"], "cross_lingual": true}
+{"id": "q_iot_173", "lang": "en", "query": "lower the office window shades", "relevant_ids": ["iot_blinds_office_close"], "cross_lingual": false}
+{"id": "q_iot_174", "lang": "en", "query": "shut study room blinds to stop screen glare", "relevant_ids": ["iot_blinds_office_close"], "cross_lingual": false}
+{"id": "q_iot_175", "lang": "pt-BR", "query": "bloqueia a claridade da janela fechando a persiana", "relevant_ids": ["iot_blinds_office_close"], "cross_lingual": true}
+{"id": "q_iot_176", "lang": "pt-BR", "query": "ligar a irrigação automática do jardim por 15 minutos", "relevant_ids": ["iot_garden_irrigation_start"], "cross_lingual": true}
+{"id": "q_iot_177", "lang": "pt-BR", "query": "rega as plantas do quintal agora", "relevant_ids": ["iot_garden_irrigation_start"], "cross_lingual": true}
+{"id": "q_iot_178", "lang": "en", "query": "turn on backyard lawn sprinklers", "relevant_ids": ["iot_garden_irrigation_start"], "cross_lingual": false}
+{"id": "q_iot_179", "lang": "en", "query": "water the garden plants for fifteen minutes", "relevant_ids": ["iot_garden_irrigation_start"], "cross_lingual": false}
+{"id": "q_iot_180", "lang": "pt-BR", "query": "abre a válvula de água dos canteiros", "relevant_ids": ["iot_garden_irrigation_start"], "cross_lingual": true}
+{"id": "q_iot_181", "lang": "pt-BR", "query": "verificar sensores de vazamento de água na pia e lavanderia", "relevant_ids": ["iot_water_leak_check"], "cross_lingual": true}
+{"id": "q_iot_182", "lang": "pt-BR", "query": "tem algum alerta de infiltração ou água vazando", "relevant_ids": ["iot_water_leak_check"], "cross_lingual": true}
+{"id": "q_iot_183", "lang": "en", "query": "inspect under-sink flood and water leak sensors", "relevant_ids": ["iot_water_leak_check"], "cross_lingual": false}
+{"id": "q_iot_184", "lang": "en", "query": "check for moisture leaks in kitchen and laundry", "relevant_ids": ["iot_water_leak_check"], "cross_lingual": false}
+{"id": "q_iot_185", "lang": "pt-BR", "query": "conferir se o detector de vazamento disparou", "relevant_ids": ["iot_water_leak_check"], "cross_lingual": true}
+{"id": "q_iot_186", "lang": "pt-BR", "query": "abaixar o volume da caixa de som da sala", "relevant_ids": ["iot_media_volume_down"], "cross_lingual": true}
+{"id": "q_iot_187", "lang": "pt-BR", "query": "tá alto demais esse som, diminui o volume", "relevant_ids": ["iot_media_volume_down"], "cross_lingual": true}
+{"id": "q_iot_188", "lang": "en", "query": "turn down the living room speaker volume", "relevant_ids": ["iot_media_volume_down"], "cross_lingual": false}
+{"id": "q_iot_189", "lang": "en", "query": "reduce audio playback loudness", "relevant_ids": ["iot_media_volume_down"], "cross_lingual": false}
+{"id": "q_iot_190", "lang": "pt-BR", "query": "bota a música mais baixa na sala", "relevant_ids": ["iot_media_volume_down"], "cross_lingual": true}
+{"id": "q_iot_191", "lang": "pt-BR", "query": "pausar a música em todas as caixas de som", "relevant_ids": ["iot_media_pause"], "cross_lingual": true}
+{"id": "q_iot_192", "lang": "pt-BR", "query": "dá pause no áudio agora", "relevant_ids": ["iot_media_pause"], "cross_lingual": true}
+{"id": "q_iot_193", "lang": "en", "query": "pause music playback everywhere", "relevant_ids": ["iot_media_pause"], "cross_lingual": false}
+{"id": "q_iot_194", "lang": "en", "query": "stop playing audio on speakers", "relevant_ids": ["iot_media_pause"], "cross_lingual": false}
+{"id": "q_iot_195", "lang": "pt-BR", "query": "silencia e pausa a reprodução de som", "relevant_ids": ["iot_media_pause"], "cross_lingual": true}
+{"id": "q_iot_196", "lang": "pt-BR", "query": "ativar a rede Wi-Fi de visitantes no roteador", "relevant_ids": ["iot_router_guest_wifi_toggle"], "cross_lingual": true}
+{"id": "q_iot_197", "lang": "pt-BR", "query": "libera o wifi separado pras visitas", "relevant_ids": ["iot_router_guest_wifi_toggle"], "cross_lingual": true}
+{"id": "q_iot_198", "lang": "en", "query": "turn on guest wireless network SSID", "relevant_ids": ["iot_router_guest_wifi_toggle"], "cross_lingual": false}
+{"id": "q_iot_199", "lang": "en", "query": "enable isolated visitor WiFi access", "relevant_ids": ["iot_router_guest_wifi_toggle"], "cross_lingual": false}
+{"id": "q_iot_200", "lang": "pt-BR", "query": "ligar internet Wi-Fi temporária para convidados", "relevant_ids": ["iot_router_guest_wifi_toggle"], "cross_lingual": true}

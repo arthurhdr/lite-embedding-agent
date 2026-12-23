@@ -1,0 +1,45 @@
+experiment_id: "BASE-00"
+tier: "Base"
+description: "Official unmodified EmbeddingGemma FP32 PyTorch baseline"
+seed: 42
+
+model:
+  model_id: "google/embeddinggemma-300m"
+  dtype: "float32"
+  device: "cpu"
+  max_seq_length: 256
+  normalize_embeddings: true
+  l2_eps: 1.0e-12
+  prompts:
+    query: "query"
+    document: "document"
+    sts: "STS"
+
+runtime:
+  profile_id: "PROF-DEV"
+  threads_single: 1
+  threads_multi: 0  # 0 = all available logical CPUs
+  warmup_runs: 10
+  latency_sample_count: 50
+  batch_size_interactive: 1
+  batch_size_index: 32
+  cold_start_runs: 3
+
+datasets:
+  root_dir: "data/benchmarks"
+  manifest_file: "data/benchmarks/manifest.json"
+  iot_intents:
+    queries: "iot_intents_pt_en.jsonl"
+    corpus: "iot_intents_corpus.jsonl"
+  cli_scripting:
+    queries: "cli_scripting_pt_en.jsonl"
+    corpus: "cli_scripting_corpus.jsonl"
+  personal_rag:
+    queries: "personal_rag_pt_en.jsonl"
+    corpus: "personal_rag_corpus.jsonl"
+  sts_sanity:
+    pairs: "sts_sanity_pt_en.jsonl"
+
+output:
+  artifacts_dir: "artifacts"
+  report_prefix: "baseline_gemma"

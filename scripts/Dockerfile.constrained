@@ -1,0 +1,17 @@
+# Minimal Linux environment for cgroups-constrained benchmark execution
+# Profiles: PROF-T1-CONSTRAINED (1 vCPU, 512MB RAM) and PROF-T2-EDGE (0.5 vCPU, 128MB RAM)
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    TORCH_NUM_THREADS=1
+
+WORKDIR /workspace
+
+COPY scripts/oom_selftest.py /usr/local/bin/oom_selftest.py
+RUN chmod +x /usr/local/bin/oom_selftest.py
+
+ENTRYPOINT ["/bin/bash", "-lc"]

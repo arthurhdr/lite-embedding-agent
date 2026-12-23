@@ -1,0 +1,22 @@
+# Zero-Python multi-stage Rust runtime image for constrained Tier 1 / Tier 2 benchmarks
+FROM rust:1-bookworm AS builder
+
+WORKDIR /build/core-rs
+COPY runtime/core-rs/Cargo.toml runtime/core-rs/Cargo.lock ./
+COPY runtime/core-rs/src ./src
+
+RUN cargo build --release --bin lite-embed
+
+FROM debian:bookworm-slim
+
+ENV OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /build/core-rs/target/release/lite-embed /usr/local/bin/lite-embed
+
+WORKDIR /workspace
+ENTRYPOINT ["/usr/local/bin/lite-embed"]

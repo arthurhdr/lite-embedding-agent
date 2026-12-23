@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,6 +20,8 @@ from typing import Any
 import numpy as np
 
 from lite_lab.baseline.gemma_loader import EmbeddingGemmaBaseline, set_global_determinism
+from lite_lab.compression.binary import binarize_and_bitpack, quantize_vectors_int8
+from lite_lab.compression.mrl import truncate_and_normalize
 from lite_lab.config import load_hf_token, load_tier1_config
 from lite_lab.eval.onnx_backend import OnnxEmbeddingBackend
 
@@ -274,12 +277,235 @@ def run_parity_audit(
     return report
 
 
+def _discover_ort_dylib(repo_root: Path, explicit: Path | None) -> Path:
+    if explicit is not None:
+        return explicit.resolve()
+    matches = sorted((repo_root / "lab" / ".venv").rglob("libonnxruntime.so*"))
+    for candidate in matches:
+        if candidate.is_file() and "providers" not in candidate.name:
+            return candidate.resolve()
+    raise FileNotFoundError(
+        "Could not auto-discover libonnxruntime.so inside lab/.venv; pass --ort-lib explicitly."
+    )
+
+
+def _invoke_rust_encode(
+    rust_bin: Path,
+    *,
+    model_dir: Path,
+    ort_lib: Path,
+    probes: list[str],
+    prompt_name: str,
+    fmt: str,
+    dim: int | None,
+    batch_size: int,
+    threads: int,
+) -> dict[str, Any]:
+    cmd = [
+        str(rust_bin),
+        "encode",
+        "--model-dir",
+        str(model_dir),
+        "--ort-lib",
+        str(ort_lib),
+        "--format",
+        fmt,
+        "--prompt",
+        prompt_name,
+        "--threads",
+        str(threads),
+        "--batch-size",
+        str(batch_size),
+        "--stdin-json",
+    ]
+    if dim is not None:
+        cmd.extend(["--dim", str(dim)])
+
+    proc = subprocess.run(
+        cmd,
+        input=json.dumps(probes, ensure_ascii=False),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    parsed: dict[str, Any] = json.loads(proc.stdout)
+    return parsed
+
+
+def run_rust_parity_audit(
+    config_path: Path,
+    *,
+    rust_bin: Path,
+    onnx_dir: Path | None = None,
+    ort_lib: Path | None = None,
+    min_mean_cosine: float | None = None,
+    min_worst_cosine: float | None = None,
+    prompt_name: str | None = None,
+) -> dict[str, Any]:
+    """Audit ONNX (Python) vs core-rs (Rust) across 100 probes for f32, i8, and bitpacked u64."""
+    cfg = load_tier1_config(config_path)
+    base = cfg.baseline
+    set_global_determinism(base.seed)
+
+    target_onnx_dir = (
+        onnx_dir.resolve() if onnx_dir is not None else (cfg.repo_root / cfg.onnx_export.output_dir)
+    )
+    dylib_path = _discover_ort_dylib(cfg.repo_root, ort_lib)
+    mean_gate = min_mean_cosine if min_mean_cosine is not None else cfg.parity.fp32_min_mean_cosine
+    worst_gate = (
+        min_worst_cosine if min_worst_cosine is not None else cfg.parity.fp32_min_worst_cosine
+    )
+    effective_prompt = prompt_name if prompt_name is not None else base.model.prompts.query
+    threads = base.runtime.threads_multi if base.runtime.threads_multi > 0 else 4
+    batch_sz = cfg.parity.batch_test_size
+
+    probes = list(build_fixed_100_probes())
+
+    print(
+        f"[verify_parity/rust] Encoding {len(probes)} probes in Python ORT ({target_onnx_dir})...",
+        file=sys.stderr,
+        flush=True,
+    )
+    py_ort = OnnxEmbeddingBackend(target_onnx_dir, num_threads=threads)
+    py_bs1 = py_ort.encode(probes, prompt_name=effective_prompt, batch_size=1)  # [100, D]
+
+    print(
+        f"[verify_parity/rust] Encoding {len(probes)} probes in Rust core-rs ({rust_bin})...",
+        file=sys.stderr,
+        flush=True,
+    )
+    rs_bs1_json = _invoke_rust_encode(
+        rust_bin,
+        model_dir=target_onnx_dir,
+        ort_lib=dylib_path,
+        probes=probes,
+        prompt_name=effective_prompt,
+        fmt="f32",
+        dim=None,
+        batch_size=1,
+        threads=threads,
+    )
+    rs_bs1 = np.asarray(rs_bs1_json["vectors"], dtype=np.float32)  # [100, D]
+
+    if py_bs1.shape != rs_bs1.shape:
+        raise RuntimeError(f"Shape mismatch: Python {py_bs1.shape} vs Rust {rs_bs1.shape}")
+    if not np.all(np.isfinite(rs_bs1)):
+        raise RuntimeError("Rust core-rs produced non-finite values!")
+
+    cosines = np.sum(py_bs1.astype(np.float64) * rs_bs1.astype(np.float64), axis=1)
+    abs_diffs = np.abs(py_bs1.astype(np.float64) - rs_bs1.astype(np.float64))
+    mean_cos = float(np.mean(cosines))
+    min_cos = float(np.min(cosines))
+    worst_idx = int(np.argmin(cosines))
+    max_abs_diff = float(np.max(abs_diffs))
+
+    # Batch padding consistency inside Rust core-rs
+    rs_batched_json = _invoke_rust_encode(
+        rust_bin,
+        model_dir=target_onnx_dir,
+        ort_lib=dylib_path,
+        probes=probes,
+        prompt_name=effective_prompt,
+        fmt="f32",
+        dim=None,
+        batch_size=batch_sz,
+        threads=threads,
+    )
+    rs_batched = np.asarray(rs_batched_json["vectors"], dtype=np.float32)
+    batch_cos = np.sum(rs_bs1.astype(np.float64) * rs_batched.astype(np.float64), axis=1)
+    batch_min_cos = float(np.min(batch_cos))
+    batch_mean_cos = float(np.mean(batch_cos))
+
+    # Compact output parity at default MRL dim (256d): i8 and 1-bit bitpacked u64
+    mrl_dim = cfg.mrl.default_dim
+    py_256 = truncate_and_normalize(py_bs1, mrl_dim, eps=base.model.l2_eps)
+    py_i8, _ = quantize_vectors_int8(py_256, eps=base.model.l2_eps)
+    py_bits = binarize_and_bitpack(py_256)
+
+    rs_i8_json = _invoke_rust_encode(
+        rust_bin,
+        model_dir=target_onnx_dir,
+        ort_lib=dylib_path,
+        probes=probes,
+        prompt_name=effective_prompt,
+        fmt="i8",
+        dim=mrl_dim,
+        batch_size=1,
+        threads=threads,
+    )
+    rs_i8 = np.asarray(rs_i8_json["vectors"], dtype=np.int8)
+    i8_max_abs_diff = int(np.max(np.abs(py_i8.astype(np.int16) - rs_i8.astype(np.int16))))
+
+    rs_bits_json = _invoke_rust_encode(
+        rust_bin,
+        model_dir=target_onnx_dir,
+        ort_lib=dylib_path,
+        probes=probes,
+        prompt_name=effective_prompt,
+        fmt="bits",
+        dim=mrl_dim,
+        batch_size=1,
+        threads=threads,
+    )
+    rs_bits = np.asarray(rs_bits_json["vectors"], dtype=np.uint64)
+    xor_words = np.bitwise_xor(py_bits, rs_bits)
+    total_bit_diffs = sum(int(val).bit_count() for val in xor_words.ravel())
+    total_bits = int(len(probes) * mrl_dim)
+    bit_agreement_pct = round((1.0 - (total_bit_diffs / total_bits)) * 100.0, 6)
+
+    passed = (
+        mean_cos >= mean_gate
+        and min_cos >= worst_gate
+        and batch_min_cos >= worst_gate
+        and i8_max_abs_diff <= 1
+        and total_bit_diffs == 0
+    )
+
+    return {
+        "timestamp_utc": datetime.now(tz=UTC).isoformat(),
+        "transition": (
+            f"ONNX ({py_ort.manifest.get('quantization', 'unknown')}) Python -> core-rs (Rust)"
+        ),
+        "onnx_dir": str(target_onnx_dir),
+        "onnx_sha256": py_ort.manifest.get("sha256"),
+        "rust_bin": str(rust_bin.resolve()),
+        "prompt_name": effective_prompt,
+        "num_probes": len(probes),
+        "gates": {
+            "min_mean_cosine": mean_gate,
+            "min_worst_cosine": worst_gate,
+        },
+        "bs1_parity": {
+            "mean_cosine": round(mean_cos, 8),
+            "min_cosine": round(min_cos, 8),
+            "max_abs_diff": round(max_abs_diff, 8),
+            "worst_probe_index": worst_idx,
+            "worst_probe_preview": probes[worst_idx][:80],
+        },
+        "batch_padding_consistency": {
+            "batch_size": batch_sz,
+            "rs_bs1_vs_batched_mean_cosine": round(batch_mean_cos, 8),
+            "rs_bs1_vs_batched_min_cosine": round(batch_min_cos, 8),
+        },
+        "compact_format_parity": {
+            "mrl_dim": mrl_dim,
+            "i8_max_abs_diff": i8_max_abs_diff,
+            "bitpacked_total_bit_diffs": total_bit_diffs,
+            "bitpacked_total_bits": total_bits,
+            "bitpacked_agreement_pct": bit_agreement_pct,
+        },
+        "passed": passed,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify numerical parity between PyTorch and ONNX."
+        description="Verify numerical parity between PyTorch, ONNX (Python), and core-rs (Rust)."
     )
     parser.add_argument("--config", required=True, help="Path to configs/tier1_mrl_int8.yaml.")
     parser.add_argument("--onnx-dir", default=None, help="Override ONNX model directory.")
+    parser.add_argument("--rust-bin", default=None, help="Path to compiled lite-embed binary.")
+    parser.add_argument("--ort-lib", default=None, help="Path to libonnxruntime.so for Rust mode.")
     parser.add_argument("--min-mean-cosine", type=float, default=None)
     parser.add_argument("--min-worst-cosine", type=float, default=None)
     parser.add_argument("--prompt", default=None, help="Prompt name to test (default: query).")
@@ -288,20 +514,31 @@ def main() -> int:
 
     config_path = Path(args.config).resolve()
     cfg = load_tier1_config(config_path)
-    report = run_parity_audit(
-        config_path,
-        onnx_dir=Path(args.onnx_dir) if args.onnx_dir else None,
-        min_mean_cosine=args.min_mean_cosine,
-        min_worst_cosine=args.min_worst_cosine,
-        prompt_name=args.prompt,
-    )
+    if args.rust_bin:
+        report = run_rust_parity_audit(
+            config_path,
+            rust_bin=Path(args.rust_bin).resolve(),
+            onnx_dir=Path(args.onnx_dir) if args.onnx_dir else None,
+            ort_lib=Path(args.ort_lib) if args.ort_lib else None,
+            min_mean_cosine=args.min_mean_cosine,
+            min_worst_cosine=args.min_worst_cosine,
+            prompt_name=args.prompt,
+        )
+        default_name = "parity_rust_latest.json"
+    else:
+        report = run_parity_audit(
+            config_path,
+            onnx_dir=Path(args.onnx_dir) if args.onnx_dir else None,
+            min_mean_cosine=args.min_mean_cosine,
+            min_worst_cosine=args.min_worst_cosine,
+            prompt_name=args.prompt,
+        )
+        default_name = f"{cfg.output.parity_report_prefix}_latest.json"
 
     artifacts_dir = cfg.repo_root / cfg.output.artifacts_dir
     artifacts_dir.mkdir(parents=True, exist_ok=True)
     out_path = (
-        Path(args.report_out).resolve()
-        if args.report_out
-        else (artifacts_dir / f"{cfg.output.parity_report_prefix}_latest.json")
+        Path(args.report_out).resolve() if args.report_out else (artifacts_dir / default_name)
     )
     serialized = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
     out_path.write_text(serialized, encoding="utf-8")
@@ -309,8 +546,7 @@ def main() -> int:
     status = "PASS" if report["passed"] else "FAIL"
     print(
         f"[verify_parity] {status}: mean_cos={report['bs1_parity']['mean_cosine']} "
-        f"min_cos={report['bs1_parity']['min_cosine']} "
-        f"batch_min_cos={report['batch_padding_consistency']['ort_bs1_vs_batched_min_cosine']}",
+        f"min_cos={report['bs1_parity']['min_cosine']}",
         file=sys.stderr,
         flush=True,
     )

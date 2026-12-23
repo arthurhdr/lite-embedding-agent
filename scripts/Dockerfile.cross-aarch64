@@ -1,0 +1,19 @@
+# Reproducible cross-compilation builder targeting Raspberry Pi 4/5 (aarch64-unknown-linux-gnu)
+FROM rust:1-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc-aarch64-linux-gnu \
+    g++-aarch64-linux-gnu \
+    libc6-dev-arm64-cross \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup target add aarch64-unknown-linux-gnu
+
+ENV CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc \
+    CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++
+
+WORKDIR /build/core-rs
+COPY runtime/core-rs/Cargo.toml runtime/core-rs/Cargo.lock ./
+COPY runtime/core-rs/src ./src
+
+RUN cargo build --release --target aarch64-unknown-linux-gnu --bin lite-embed

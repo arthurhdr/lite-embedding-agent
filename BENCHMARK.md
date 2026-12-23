@@ -72,7 +72,9 @@ A suíte é dividida em 4 domínios alinhados ao `CONTEXT.md`, sempre avaliando 
 | `T1-ONNX-I4-256` | T1 | ONNX INT4 b32 + MRL 256 + Vetor INT8 (**`PROF-T1-CONSTRAINED`**) | `256` | **`240.4`** | **`466.6`** *(cgroup)* | `1534.8` | `102.0 / 129.3` | **`256 B`** (`12×`) | `88.00%` | `95.07%` | `97.89%` | `88.99` | **`98.59%`** | ✅ **Candidato Memória** (Fase 2.4) |
 | `T1-ONNX-I4-128` | T1 | ONNX INT4 b32 + MRL 128 + Vetor INT8 (**`PROF-T1-CONSTRAINED`**) | `128` | **`240.4`** | **`466.6`** *(cgroup)* | `1534.8` | `102.0 / 129.3` | **`128 B`** (`24×`) | `86.00%` | `93.97%` | `97.31%` | `89.25` | **`97.68%`** | ✅ Compacto 24× (Fase 2.4) |
 | `T1-BIN-256` | T1 | ONNX INT8 Dyn + Binary 1-bit Puro (`PROF-T1-CONSTRAINED`) | `256` | `335.2` | `502.7` *(cgroup)* | `1548.1` | `53.0 / 75.0` | **`32 B`** (`96×`) | `77.00%` | `89.55%` | `93.12%` | `84.12` | `91.62%` | ⚠️ Requer Re-rank (Fase 2.4) |
-| `T1-HYB-256` | T1 | ONNX INT8 Dyn + **Híbrido `1-bit Top-10 → INT8`** (`PROF-T1-CONSTRAINED`) | `256` | `335.2` | `502.7` *(cgroup)* | `1548.1` | `53.0 / 75.0` | `32 B` RAM + `256 B` | `88.00%` | `94.94%` | `97.66%` | `88.87` | **`98.46%`** | ✅ **Melhor Índice + Qualidade** (Fase 2.4) |
+| `T1-HYB-256` | T1 | ONNX INT8 Dyn + **Híbrido `1-bit Top-10 → INT8`** (`PROF-T1-CONSTRAINED`, Python ORT) | `256` | `335.2` | `502.7` *(cgroup)* | `1548.1` | `53.0 / 75.0` | `32 B` RAM + `256 B` | `88.00%` | `94.94%` | `97.66%` | `88.87` | **`98.46%`** | ✅ Melhor Índice (Fase 2.4) |
+| `T1-RS-I8-256` | T1 | **`core-rs` (Rust Zero-Python)** + ONNX INT8 Dyn + 256d INT8/Híbrido (`512 MB`) | `256` | `335.2` | **`356.1`** *(cgroup, `-147 MB` vs Py)* | `1927.0` *(tok `1576` + ort `276`)* | **`59.6 / 88.7`** | `256 B` / `32 B` | `87.50%` | `95.24%` | `98.01%` | `88.87` | **`98.50%`** | ✅ **Runtime Rust T1** (Fase 3) |
+| `T1-RS-I4-256` | T1 | **`core-rs` (Rust Zero-Python)** + ONNX INT4 b32 + 256d INT8 (`512 MB`) | `256` | **`240.4`** | **`356.3`** *(cgroup, `-110 MB` vs Py)* | `1496.6` *(tok `1184` + ort `229`)* | `90.9 / 120.1` | **`256 B`** (`12×`) | `88.00%` | `95.07%` | `97.89%` | `88.99` | **`98.59%`** | ✅ **Runtime Rust T1** (Fase 3) |
 | `T2-DIST-128` | T2 | Student Pruned Vocab INT8 (Rust) | 128 | *TBD* | *TBD* | *TBD* | *TBD* | `128 B` | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* | ⏳ Planejado (Fase 4) |
 | `T3-MCU-64` | T3 | Hash-CNN/MLP INT8 Static C | 64 | *TBD* | `<0.5` | `<5` | *TBD* | `64 B / 8 B` | *TBD* | N/A | N/A | *TBD* | *TBD* | ⏳ Planejado (Fase 5) |
 
@@ -95,6 +97,13 @@ A suíte é dividida em 4 domínios alinhados ao `CONTEXT.md`, sempre avaliando 
   * Vetores `INT8` simétricos (`256 B` em `256d` = **`12×`**; `128 B` em `128d` = **`24×`**) tiveram perda praticamente zero (`0.00 p.p.`), mantendo `99.83%` (`I8-DYN`) e `99.62%` (`I4`) de retenção de `Recall@5`.
   * Re-ranking híbrido **`1-bit Top-10 → INT8 Rescore`** recuperou **`+6.84 p.p.`** sobre o `1-bit` puro em `256d` (`91.62% → 98.46%` composta) e **`+12.11 p.p.`** em `128d` (`83.33% → 95.44%`), viabilizando busca em RAM a `32 B/vetor` (`96×` menor).
 
+#### Detalhamento Fase 3 — Runtime Universal em Rust (`core-rs` / `lite-embed`, Zero Python)
+* **Binários compilados:** `x86_64-unknown-linux-gnu` (**`4.4 MiB`** stripped) e `aarch64-unknown-linux-gnu` (**`3.9 MiB`** stripped, ELF ARM64 Raspberry Pi 4/5 via `scripts/cross_build_aarch64.sh`). Zero `unsafe`, zero `.unwrap()`/`.expect()`/`panic`.
+* **Container Zero-Python (`scripts/run_rust_constrained_bench.sh`, `debian:bookworm-slim`, `1.0 vCPU`, sem swap):**
+  * Em **`512 MB`**: `T1-RS-I8-256` e `T1-RS-I4-256` operam estáveis em **`356.1–356.3 MiB`** (`cgroup peak`) — redução de **`-147 MiB`** frente ao Python ORT (`502.7 MiB`) e **`21.7%`** do `BASE-00` eval (`1639.5 MiB`).
+  * Em **`256 MB`**: ambos sofrem OOM (`exit 137`) por limite físico do modelo Tier 1 (`240 MiB` pesos INT4 + `~105 MiB` heap do `tokenizer.json` de `33.5 MB` / `262.144` tokens do Gemma 3).
+* **Descoberta Crítica de *Cold-Start* (justificativa empírica da Fase 4):** O profiling interno do `lite-embed bench` mostrou que **`79%–82%` do *cold-start* (`1184–1576 ms`) vem exclusivamente do parse do `tokenizer.json` de `33.5 MB` (`262k` tokens)**, enquanto carregar o grafo ONNX no ORT (`Basic`) leva apenas `229–276 ms`! A poda de vocabulário (`262k → 16k–32k`) + destilação (`< 25 MB`) na **Fase 4 (`lite-edge`)** atacará diretamente ambos os pisos físicos (`< 80 ms` cold-start e `< 128 MB` RAM).
+
 ---
 
 ### 5.2. Registro de Paridade Numérica (Lab vs Runtime)
@@ -107,7 +116,8 @@ Todo exportador e novo runtime deve passar na verificação de paridade sobre 10
 | `PyTorch FP32` $\rightarrow$ `ONNX INT8 Dynamic` (`MatMul+Gather`) | `0.98163208` | `0.94923446` *(batch `0.9290`)* | Documentado (PTQ quantizado) | ✅ Registrado (Fase 2.3) |
 | `PyTorch FP32` $\rightarrow$ `ONNX INT4 b32` (`MatMulNBits+Gather`) | `0.97355004` | `0.94132787` *(batch **`0.99999995`**)* | Documentado (PTQ quantizado) | ✅ Registrado (Fase 2.3) |
 | `PyTorch FP32` $\rightarrow$ `ONNX INT8 Static QDQ` (`128` calib) | `0.92292363` | `0.86164012` *(batch `0.99999994`)* | Documentado (PTQ quantizado) | ⚠️ Descartado (ver 5.3) |
-| `ONNX FP32 (Python)` $\rightarrow$ `core-rs FP32 (Rust)` | *TBD* | *TBD* | Média $\ge 0.9999$, Mín $\ge 0.9995$ | ⏳ Pendente (Fase 3) |
+| `ONNX FP32 (Python)` $\rightarrow$ `core-rs FP32 (Rust)` (`f32`/`i8`/`1-bit`) | **`1.00000000`** | **`0.99999994`** *(diff `0.0`, `0/25600` bit diffs)* | Média $\ge 0.9999$, Mín $\ge 0.9995$ | ✅ Aprovado (`verify_parity.py`) |
+| `ONNX INT4 b32 (Python)` $\rightarrow$ `core-rs INT4 (Rust)` (`f32`/`i8`/`1-bit`) | **`1.00000000`** | **`0.99999995`** *(diff `0.0`, `0/25600` bit diffs)* | Média $\ge 0.9999$, Mín $\ge 0.9995$ | ✅ Aprovado (`verify_parity.py`) |
 | `PyTorch INT8 Sim` $\rightarrow$ `mcu-esp32 C Estático` | *TBD* | *TBD* | **Bit-exact** (`Max Abs Diff == 0`) | ⏳ Pendente (Fase 5) |
 
 ---

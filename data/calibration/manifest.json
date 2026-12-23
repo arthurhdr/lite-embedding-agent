@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "description": "Disjoint bilingual PT-BR/EN calibration set for Tier 1 static INT8 quantization",
+  "count": 128,
+  "file": "calib_pt_en.jsonl",
+  "sha256": "7f1c7532b268f3aaedf83c0c1ffa1bbb32f7f2a9dc8d7dedec19acef9712555c"
+}

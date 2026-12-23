@@ -1,0 +1,47 @@
+experiment_group: "TIER1-COMPRESSION"
+tier: 1
+baseline_config: "configs/baseline_gemma.yaml"
+
+mrl:
+  dims: [512, 256, 128, 64]
+  default_dim: 256
+
+onnx_export:
+  opset_version: 18
+  output_dir: "artifacts/models/embeddinggemma_fp32"
+  model_filename: "model.onnx"
+  manifest_filename: "model_manifest.json"
+  attn_implementation: "eager"
+  license: "Apache-2.0"
+
+parity:
+  num_probes: 100
+  fp32_min_mean_cosine: 0.9999
+  fp32_min_worst_cosine: 0.9995
+  batch_test_size: 8
+
+quantization:
+  calibration_file: "data/calibration/calib_pt_en.jsonl"
+  calibration_manifest: "data/calibration/manifest.json"
+  rerank_top_k: 10
+  vector_eval_dims: [256, 128]
+  int8_dynamic:
+    output_dir: "artifacts/models/embeddinggemma_int8_dyn"
+    op_types: ["MatMul", "Gather"]
+  int8_static:
+    output_dir: "artifacts/models/embeddinggemma_int8_static"
+    op_types: ["MatMul", "Gather"]
+    calibration_limit: 128
+  int4_nbits:
+    output_dir: "artifacts/models/embeddinggemma_int4"
+    bits: 4
+    block_size: 32
+    is_symmetric: true
+    op_types: ["MatMul", "Gather"]
+
+output:
+  artifacts_dir: "artifacts"
+  mrl_report_prefix: "tier1_mrl_fp32"
+  onnx_fp32_report_prefix: "tier1_onnx_fp32"
+  parity_report_prefix: "parity_fp32"
+  binary_report_prefix: "tier1_vector_compression"

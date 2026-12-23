@@ -5,11 +5,15 @@ description = "Offline compression, distillation, and reproducible benchmark lab
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "numpy>=2.1.0,<3.0.0",
+    "onnx>=1.17.0",
+    "onnxruntime>=1.20.0",
+    "onnxscript>=0.2.0",
     "python-dotenv>=1.0.1,<2.0.0",
     "pyyaml>=6.0.2,<7.0.0",
     "safetensors>=0.4.5",
     "scipy>=1.14.0,<2.0.0",
     "sentence-transformers>=5.1.0",
+    "tokenizers>=0.20.0,<1.0.0",
     "torch>=2.5.0,<3.0.0",
     "transformers>=4.55.0",
 ]

@@ -7,11 +7,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OMP_NUM_THREADS=1 \
     OPENBLAS_NUM_THREADS=1 \
     MKL_NUM_THREADS=1 \
-    TORCH_NUM_THREADS=1
+    TORCH_NUM_THREADS=1 \
+    TOKENIZERS_PARALLELISM=false
 
 WORKDIR /workspace
 
+# Minimal inference-only wheels (zero PyTorch, zero Transformers) for Tier 1 ONNX verification
+RUN pip install --no-cache-dir --quiet "numpy>=2.1,<3" "onnxruntime>=1.20" "tokenizers>=0.20,<1.0"
+
 COPY scripts/oom_selftest.py /usr/local/bin/oom_selftest.py
-RUN chmod +x /usr/local/bin/oom_selftest.py
+COPY scripts/constrained_ort_bench.py /usr/local/bin/constrained_ort_bench.py
+RUN chmod +x /usr/local/bin/oom_selftest.py /usr/local/bin/constrained_ort_bench.py
 
 ENTRYPOINT ["/bin/bash", "-lc"]

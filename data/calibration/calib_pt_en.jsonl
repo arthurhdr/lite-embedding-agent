@@ -1,0 +1,128 @@
+{"id": "calib_001", "prompt_name": "query", "lang": "pt-BR", "text": "ligar a fita de LED atrás da mesa do computador em cor azul suave"}
+{"id": "calib_002", "prompt_name": "query", "lang": "pt-BR", "text": "desligar o aquecedor portátil do banheiro imediatamente"}
+{"id": "calib_003", "prompt_name": "query", "lang": "pt-BR", "text": "abrir o portão basculante da garagem pelo controle local"}
+{"id": "calib_004", "prompt_name": "query", "lang": "pt-BR", "text": "fechar o portão automático da entrada lateral agora"}
+{"id": "calib_005", "prompt_name": "query", "lang": "pt-BR", "text": "qual é o nível de CO2 e qualidade do ar na sala de jantar"}
+{"id": "calib_006", "prompt_name": "query", "lang": "pt-BR", "text": "colocar o umidificador do quarto infantil em 55 por cento"}
+{"id": "calib_007", "prompt_name": "query", "lang": "pt-BR", "text": "pausar o ciclo da lava-louças na cozinha"}
+{"id": "calib_008", "prompt_name": "query", "lang": "pt-BR", "text": "ativar modo leitura no abajur da poltrona com luz neutra"}
+{"id": "calib_009", "prompt_name": "query", "lang": "pt-BR", "text": "checar carga da bateria do nobreak do servidor doméstico"}
+{"id": "calib_010", "prompt_name": "query", "lang": "pt-BR", "text": "desligar as luzes externas da varanda e do quintal"}
+{"id": "calib_011", "prompt_name": "query", "lang": "pt-BR", "text": "acender o refletor do corredor lateral quando detectar presença"}
+{"id": "calib_012", "prompt_name": "query", "lang": "pt-BR", "text": "verificar temperatura do freezer e da geladeira inteligente"}
+{"id": "calib_013", "prompt_name": "query", "lang": "pt-BR", "text": "ligar o exaustor da churrasqueira na velocidade baixa"}
+{"id": "calib_014", "prompt_name": "query", "lang": "pt-BR", "text": "programar o despertador luminoso para seis e meia da manhã"}
+{"id": "calib_015", "prompt_name": "query", "lang": "pt-BR", "text": "silenciar campainha eletrônica durante a reunião online"}
+{"id": "calib_016", "prompt_name": "query", "lang": "pt-BR", "text": "ligar a bomba de recirculação da piscina por duas horas"}
+{"id": "calib_017", "prompt_name": "query", "lang": "pt-BR", "text": "fechar o toldo retrátil da sacada porque o vento aumentou"}
+{"id": "calib_018", "prompt_name": "query", "lang": "pt-BR", "text": "verificar se o fogão por indução está completamente desligado"}
+{"id": "calib_019", "prompt_name": "query", "lang": "pt-BR", "text": "mostrar histórico de tensão da rede elétrica nas últimas 24 horas"}
+{"id": "calib_020", "prompt_name": "query", "lang": "pt-BR", "text": "reiniciar o ponto de acesso Wi-Fi do segundo andar"}
+{"id": "calib_021", "prompt_name": "query", "lang": "pt-BR", "text": "acionar a trava de segurança infantil na tomada da lavanderia"}
+{"id": "calib_022", "prompt_name": "query", "lang": "pt-BR", "text": "mudar o termostato do corredor para modo ventilação apenas"}
+{"id": "calib_023", "prompt_name": "query", "lang": "pt-BR", "text": "consultar quantos litros passaram pelo hidrômetro inteligente hoje"}
+{"id": "calib_024", "prompt_name": "query", "lang": "pt-BR", "text": "ativar modo festa com iluminação colorida na área gourmet"}
+{"id": "calib_025", "prompt_name": "query", "lang": "en", "text": "switch on the patio string lights at sunset"}
+{"id": "calib_026", "prompt_name": "query", "lang": "en", "text": "shut off the basement dehumidifier until tomorrow morning"}
+{"id": "calib_027", "prompt_name": "query", "lang": "en", "text": "open the skylight vent in the attic to release warm air"}
+{"id": "calib_028", "prompt_name": "query", "lang": "en", "text": "close the garage overhead door and verify latch status"}
+{"id": "calib_029", "prompt_name": "query", "lang": "en", "text": "read particulate matter PM2.5 levels from the hallway air monitor"}
+{"id": "calib_030", "prompt_name": "query", "lang": "en", "text": "set nursery room humidifier target to fifty percent"}
+{"id": "calib_031", "prompt_name": "query", "lang": "en", "text": "check remaining runtime on the home UPS battery backup"}
+{"id": "calib_032", "prompt_name": "query", "lang": "en", "text": "enable silent doorbell mode while recording audio in the studio"}
+{"id": "calib_033", "prompt_name": "query", "lang": "en", "text": "turn on the under-cabinet LED strip in the pantry"}
+{"id": "calib_034", "prompt_name": "query", "lang": "en", "text": "dim the dining table chandelier to forty percent warm white"}
+{"id": "calib_035", "prompt_name": "query", "lang": "en", "text": "inspect attic smoke and carbon monoxide detector health"}
+{"id": "calib_036", "prompt_name": "query", "lang": "en", "text": "turn off the outdoor driveway floodlights"}
+{"id": "calib_037", "prompt_name": "query", "lang": "en", "text": "start preheating the smart towel warmer in the guest bathroom"}
+{"id": "calib_038", "prompt_name": "query", "lang": "en", "text": "check soil moisture reading on the raised herb planter"}
+{"id": "calib_039", "prompt_name": "query", "lang": "en", "text": "reboot the Zigbee coordinator bridge on the utility shelf"}
+{"id": "calib_040", "prompt_name": "query", "lang": "en", "text": "activate vacation presence simulation lights after dusk"}
+{"id": "calib_041", "prompt_name": "query", "lang": "en", "text": "pause the dishwasher rinse cycle temporarily"}
+{"id": "calib_042", "prompt_name": "query", "lang": "en", "text": "report current battery percentage on all window contact sensors"}
+{"id": "calib_043", "prompt_name": "query", "lang": "en", "text": "switch the studio monitor speakers outlet off"}
+{"id": "calib_044", "prompt_name": "query", "lang": "en", "text": "set hallway motion sensor night timeout to ninety seconds"}
+{"id": "calib_045", "prompt_name": "document", "lang": "en", "text": "ip -br addr show && ip route show default"}
+{"id": "calib_046", "prompt_name": "document", "lang": "en", "text": "lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,MODEL"}
+{"id": "calib_047", "prompt_name": "document", "lang": "en", "text": "free -m && vmstat 1 5"}
+{"id": "calib_048", "prompt_name": "document", "lang": "en", "text": "uname -a && hostnamectl status"}
+{"id": "calib_049", "prompt_name": "document", "lang": "en", "text": "tcpdump -i eth0 -nn port 53 -c 50"}
+{"id": "calib_050", "prompt_name": "document", "lang": "en", "text": "nc -zv -w 3 192.168.1.10 443"}
+{"id": "calib_051", "prompt_name": "document", "lang": "en", "text": "tmux new-session -d -s build 'cargo test --release'"}
+{"id": "calib_052", "prompt_name": "document", "lang": "en", "text": "systemd-analyze blame | head -n 20"}
+{"id": "calib_053", "prompt_name": "document", "lang": "en", "text": "journalctl --disk-usage && sudo journalctl --vacuum-size=200M"}
+{"id": "calib_054", "prompt_name": "document", "lang": "en", "text": "gpg --symmetric --cipher-algo AES256 secrets.tar"}
+{"id": "calib_055", "prompt_name": "document", "lang": "en", "text": "fd -e rs -e toml . runtime/"}
+{"id": "calib_056", "prompt_name": "document", "lang": "en", "text": "git diff --stat origin/main...HEAD"}
+{"id": "calib_057", "prompt_name": "document", "lang": "en", "text": "git stash push -m 'wip quantization experiment'"}
+{"id": "calib_058", "prompt_name": "document", "lang": "en", "text": "docker logs --tail 100 --timestamps worker_api"}
+{"id": "calib_059", "prompt_name": "document", "lang": "en", "text": "podman inspect --format '{{.State.OOMKilled}}' bench_box"}
+{"id": "calib_060", "prompt_name": "document", "lang": "en", "text": "python3 -m cProfile -s cumtime script.py | head -n 30"}
+{"id": "calib_061", "prompt_name": "query", "lang": "pt-BR", "text": "listar interfaces de rede com endereços IP resumidos e rota padrão"}
+{"id": "calib_062", "prompt_name": "query", "lang": "pt-BR", "text": "ver discos rígidos, partições, sistema de arquivos e pontos de montagem"}
+{"id": "calib_063", "prompt_name": "query", "lang": "pt-BR", "text": "capturar cinquenta pacotes DNS na interface eth0 com tcpdump"}
+{"id": "calib_064", "prompt_name": "query", "lang": "pt-BR", "text": "testar se a porta 443 de um servidor interno aceita conexão TCP"}
+{"id": "calib_065", "prompt_name": "query", "lang": "pt-BR", "text": "descobrir quais serviços demoraram mais tempo durante o boot do Linux"}
+{"id": "calib_066", "prompt_name": "query", "lang": "pt-BR", "text": "reduzir o espaço ocupado pelos logs do journald para no máximo 200MB"}
+{"id": "calib_067", "prompt_name": "query", "lang": "pt-BR", "text": "criptografar um arquivo tar usando AES256 simétrico com GPG"}
+{"id": "calib_068", "prompt_name": "query", "lang": "pt-BR", "text": "exibir resumo de linhas alteradas entre origin/main e a branch atual"}
+{"id": "calib_069", "prompt_name": "query", "lang": "en", "text": "display block devices with filesystem types and mount locations"}
+{"id": "calib_070", "prompt_name": "query", "lang": "en", "text": "check boot time breakdown of slow systemd units"}
+{"id": "calib_071", "prompt_name": "query", "lang": "en", "text": "shrink systemd journal storage footprint down to 200 megabytes"}
+{"id": "calib_072", "prompt_name": "query", "lang": "en", "text": "verify whether a container exited due to Linux OOM killer"}
+{"id": "calib_073", "prompt_name": "query", "lang": "en", "text": "profile Python function cumulative execution time from the terminal"}
+{"id": "calib_074", "prompt_name": "query", "lang": "en", "text": "start a detached tmux session running release cargo tests"}
+{"id": "calib_075", "prompt_name": "query", "lang": "en", "text": "inspect live memory paging and CPU wait statistics with vmstat"}
+{"id": "calib_076", "prompt_name": "query", "lang": "en", "text": "show the last hundred timestamped log lines from a Docker worker"}
+{"id": "calib_077", "prompt_name": "document", "lang": "pt-BR", "text": "Na calibração de quantização estática INT8, passamos amostras representativas pela rede neural sem atualizar pesos, apenas observando os valores mínimos e máximos ou histogramas de entropia das ativações intermediárias para calcular fatores de escala e zero-point estáveis."}
+{"id": "calib_078", "prompt_name": "document", "lang": "en", "text": "Block-wise 4-bit weight quantization divides each weight row or column into small contiguous groups of 32 or 64 elements, storing a dedicated floating-point scale per group so outlier weights do not crush the dynamic range of neighboring parameters."}
+{"id": "calib_079", "prompt_name": "document", "lang": "pt-BR", "text": "Ao projetar sistemas de indexação local para laptops sem GPU dedicada, manter os vetores alinhados em memória contígua reduz misses de cache L2 e L3 durante varreduras lineares de dezenas de milhares de documentos."}
+{"id": "calib_080", "prompt_name": "document", "lang": "en", "text": "Memory-mapped weight files via mmap allow the operating system kernel to page model weights directly from fast NVMe storage into virtual address space on demand, avoiding redundant user-space buffer copies during CLI cold starts."}
+{"id": "calib_081", "prompt_name": "document", "lang": "pt-BR", "text": "Em redes domésticas com sensores locais, configurar um broker Mosquitto com autenticação por usuário e senha e TLS interno impede que dispositivos comprometidos publiquem comandos falsos em tópicos de atuação crítica."}
+{"id": "calib_082", "prompt_name": "document", "lang": "en", "text": "Cross-compiling Rust crates from x86_64 Linux to aarch64 Raspberry Pi targets requires matching the target glibc version or linking statically against musl so binaries run seamlessly across older Debian and Alpine edge images."}
+{"id": "calib_083", "prompt_name": "document", "lang": "pt-BR", "text": "Para avaliar regressões de latência em benchmarks de CPU, vale travar o governador de frequência ou repetir execuções após aquecimento para evitar que picos de turbo boost ou tarefas de fundo distorçam o percentil p95."}
+{"id": "calib_084", "prompt_name": "document", "lang": "en", "text": "SentencePiece and Byte-Level BPE tokenizers handle unknown words differently: subword models split rare Portuguese verb conjugations into shorter pieces, increasing token sequence length compared to high-frequency English roots."}
+{"id": "calib_085", "prompt_name": "document", "lang": "pt-BR", "text": "Receita prática de chá gelado de hibisco com gengibre: ferver um litro de água filtrada, adicionar duas colheres de flores secas e quatro fatias finas de gengibre fresco, deixar em infusão por dez minutos fora do fogo e refrigerar."}
+{"id": "calib_086", "prompt_name": "document", "lang": "en", "text": "Bicycle chain maintenance note: degrease the drivetrain every 300 kilometers, dry thoroughly with a clean microfiber rag, apply dry PTFE wax lubricant to each roller, and wipe excess residue after ten minutes so trail dust does not stick."}
+{"id": "calib_087", "prompt_name": "document", "lang": "pt-BR", "text": "Anotação de leitura sobre sistemas distribuídos: timeouts sem jitter podem provocar tempestades de reconexão simultânea quando um serviço volta do ar; sempre combinar backoff exponencial com aleatorização controlada."}
+{"id": "calib_088", "prompt_name": "document", "lang": "en", "text": "Database migration checklist: add nullable columns first, backfill rows in small throttled batches to avoid table locks, create indexes concurrently, and only enforce NOT NULL constraints after application readers handle both schemas."}
+{"id": "calib_089", "prompt_name": "document", "lang": "pt-BR", "text": "Em microcontroladores com Flash QSPI externa, o código e os pesos constantes marcados como const podem ser lidos diretamente via XIP (Execute-In-Place), preservando a SRAM interna exclusivamente para a pilha e o arena buffer."}
+{"id": "calib_090", "prompt_name": "document", "lang": "en", "text": "Fixed-point arithmetic in embedded C represents fractional activations as scaled signed integers, replacing expensive software floating-point emulation with single-cycle integer multiply-accumulate instructions and right bit-shifts."}
+{"id": "calib_091", "prompt_name": "document", "lang": "pt-BR", "text": "Organização do escritório em casa: manter o monitor principal na altura dos olhos a sessenta centímetros de distância, iluminação indireta atrás da tela para reduzir fadiga ocular e pausas curtas de cinco minutos a cada cinquenta minutos."}
+{"id": "calib_092", "prompt_name": "document", "lang": "en", "text": "Weekend woodworking project notes: sand birch plywood progressively through 120, 180, and 220 grit sandpaper along the grain before applying two thin coats of water-based matte polyurethane finish."}
+{"id": "calib_093", "prompt_name": "document", "lang": "pt-BR", "text": "Ao usar pipelines Unix para processar arquivos grandes de telemetria, prefira ferramentas de streaming linha a linha em vez de carregar o arquivo inteiro na memória, mantendo o consumo de RAM constante independentemente do tamanho da entrada."}
+{"id": "calib_094", "prompt_name": "document", "lang": "en", "text": "Consistent hashing distributes keys across cache shards on a logical ring so adding or removing a single node remaps only a small fraction of keys rather than invalidating the entire cluster."}
+{"id": "calib_095", "prompt_name": "document", "lang": "pt-BR", "text": "Planejamento de trilha de um dia na serra: sair antes das sete da manhã, levar dois litros de água, lanterna frontal carregada, corta-vento leve, kit básico de primeiros socorros e mapa offline no celular em modo avião."}
+{"id": "calib_096", "prompt_name": "document", "lang": "en", "text": "When debugging intermittent DNS resolution failures on Linux laptops, inspect /etc/resolv.conf and systemd-resolved status to verify whether split-DNS VPN domains are routing to the intended upstream nameserver."}
+{"id": "calib_097", "prompt_name": "document", "lang": "pt-BR", "text": "No protocolo HTTP/2, múltiplas requisições compartilham uma única conexão TCP multiplexada com compressão de cabeçalhos HPACK, reduzindo a sobrecarga de handshakes TLS em APIs com muitas chamadas pequenas."}
+{"id": "calib_098", "prompt_name": "document", "lang": "en", "text": "Property-based testing generates hundreds of randomized edge-case inputs such as empty arrays, extreme floating-point magnitudes, and invalid Unicode sequences to uncover invariant violations missed by handwritten examples."}
+{"id": "calib_099", "prompt_name": "document", "lang": "pt-BR", "text": "Resumo de cuidados com guitarra elétrica: limpar as cordas com pano seco após tocar, hidratar a escala de jacarandá uma vez por semestre com óleo de limão apropriado e conferir a afinação das oitavas ao trocar o calibre."}
+{"id": "calib_100", "prompt_name": "document", "lang": "en", "text": "In Git workflows, rebasing a private feature branch onto the latest main creates a linear history that simplifies code review, whereas public shared branches should never be force-pushed after teammates pull them."}
+{"id": "calib_101", "prompt_name": "document", "lang": "pt-BR", "text": "Para reduzir ruído térmico em mini-PCs fanless usados como servidor doméstico 24/7, limitar o TDP do processador na BIOS mantém o consumo abaixo de 10 watts sem comprometer tarefas de automação e busca local."}
+{"id": "calib_102", "prompt_name": "document", "lang": "en", "text": "Ring buffers allow lock-free single-producer single-consumer telemetry queues in C and Rust by advancing head and tail indices modulo a power-of-two capacity with acquire-release memory ordering."}
+{"id": "calib_103", "prompt_name": "document", "lang": "pt-BR", "text": "Lista de compras da feira de sábado: abacate maduro, tomate cereja, folhas de rúcula, limão tahiti, batata-doce roxa, bananas prata, ovos caipiras e castanha-do-pará."}
+{"id": "calib_104", "prompt_name": "document", "lang": "en", "text": "Evaluating vector search quality requires inspecting both top-rank precision and confidence margins; a system that barely beats distractor documents by 0.01 cosine similarity will fail under noisy user typos."}
+{"id": "calib_105", "prompt_name": "document", "lang": "pt-BR", "text": "Em gráficos de fronteira de Pareto para compressão de ML, cada ponto representa um compromisso concreto entre memória RAM, latência por consulta e retenção semântica, eliminando escolhas dominadas."}
+{"id": "calib_106", "prompt_name": "document", "lang": "en", "text": "Zero-copy deserialization formats read structured headers directly from byte slices without allocating intermediate heap objects, cutting both startup time and memory fragmentation in CLI tools."}
+{"id": "calib_107", "prompt_name": "document", "lang": "pt-BR", "text": "Atenção à normalização de caracteres Unicode ao comparar nomes de arquivos entre macOS (NFD) e Linux (NFC): strings visualmente idênticas podem ter sequências de bytes completamente diferentes."}
+{"id": "calib_108", "prompt_name": "document", "lang": "en", "text": "Symmetric per-channel quantization aligns zero with integer zero, simplifying fused dot-product accumulation loops by eliminating cross-term zero-point correction factors on CPU."}
+{"id": "calib_109", "prompt_name": "STS", "lang": "pt-BR", "text": "O roteador doméstico reiniciou automaticamente após a atualização de firmware."}
+{"id": "calib_110", "prompt_name": "STS", "lang": "en", "text": "The home wireless router rebooted automatically following the firmware upgrade."}
+{"id": "calib_111", "prompt_name": "STS", "lang": "pt-BR", "text": "Acentuação portuguesa: coração, ação, exceção, programação, conexão e ônibus."}
+{"id": "calib_112", "prompt_name": "STS", "lang": "en", "text": "Low-latency local embeddings protect user privacy without cloud API calls."}
+{"id": "calib_113", "prompt_name": "STS", "lang": "pt-BR", "text": "O arquivo de configuração YAML define todos os hiperparâmetros do experimento."}
+{"id": "calib_114", "prompt_name": "STS", "lang": "en", "text": "Heavy rain flooded several downtown intersections during the evening commute."}
+{"id": "calib_115", "prompt_name": "STS", "lang": "pt-BR", "text": "As bibliotecas de álgebra linear exploram instruções vetoriais AVX2 e NEON."}
+{"id": "calib_116", "prompt_name": "STS", "lang": "en", "text": "The acoustic guitar sounded warm inside the small wooden recording room."}
+{"id": "calib_117", "prompt_name": "STS", "lang": "pt-BR", "text": "Verifique se o cabo Ethernet está firmemente encaixado na porta LAN do switch."}
+{"id": "calib_118", "prompt_name": "STS", "lang": "en", "text": "Verify that the Ethernet patch cable is firmly seated in the switch port."}
+{"id": "calib_119", "prompt_name": "STS", "lang": "pt-BR", "text": "Quantização de pesos reduz a largura de banda de memória durante inferência unitária."}
+{"id": "calib_120", "prompt_name": "STS", "lang": "en", "text": "Weight quantization lowers memory bandwidth demand during single-sample inference."}
+{"id": "calib_121", "prompt_name": "STS", "lang": "pt-BR", "text": "O navegador fechou sozinho quando abri trinta abas pesadas simultaneamente."}
+{"id": "calib_122", "prompt_name": "STS", "lang": "en", "text": "Freshly baked cinnamon rolls filled the entire kitchen with sweet spice aroma."}
+{"id": "calib_123", "prompt_name": "STS", "lang": "pt-BR", "text": "A compilação incremental em Rust reutiliza artefatos inalterados do diretório target."}
+{"id": "calib_124", "prompt_name": "STS", "lang": "en", "text": "Incremental Rust compilation reuses unchanged crate artifacts inside target."}
+{"id": "calib_125", "prompt_name": "STS", "lang": "pt-BR", "text": "O termômetro externo marcou doze graus ao amanhecer no inverno."}
+{"id": "calib_126", "prompt_name": "STS", "lang": "en", "text": "The outdoor thermometer read twelve degrees Celsius at dawn in winter."}
+{"id": "calib_127", "prompt_name": "STS", "lang": "pt-BR", "text": "Logs estruturados em JSON facilitam filtragem rápida no terminal com jq."}
+{"id": "calib_128", "prompt_name": "STS", "lang": "en", "text": "Structured JSON logs simplify rapid command-line filtering with jq."}

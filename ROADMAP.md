@@ -8,8 +8,8 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 
 * **[CONCLUÍDO] Fase 0 — Fundação, Governança e Ambiente Reproduzível**
 * **[CONCLUÍDO] Fase 1 — Baseline Científico e Suíte de Benchmark (`lite-lab`)**
-* **[PRÓXIMO] Fase 2 — Compressão Tier 1 (MRL + Quantização INT8/INT4 + Binário 1-bit)**
-* **Fase 3 — Runtime Universal em Rust (`core-rs`) & CLI Instantâneo**
+* **[CONCLUÍDO] Fase 2 — Compressão Tier 1 (MRL + Quantização INT8/INT4 + Binário 1-bit)**
+* **[PRÓXIMO] Fase 3 — Runtime Universal em Rust (`core-rs`) & CLI Instantâneo**
 * **Fase 4 — Compressão Extrema Tier 2 (Poda de Vocabulário + Destilação Professor-Aluno)**
 * **Fase 5 — Hardware Extremo Tier 3 (Micro-Modelo + Runtime C Estático para ESP32)**
 * **Fase 6 — Ecossistema, Empacotamento Multiplataforma e Release Aberto**
@@ -53,13 +53,13 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 **Objetivo:** Espremer o máximo de eficiência do EmbeddingGemma original sem precisar treinar uma arquitetura nova do zero.
 
 * **Tarefas:**
-  * [ ] Implementar e avaliar **Truncamento Matryoshka (MRL)** em `512d`, `256d`, `128d` e `64d` com re-normalização L2.
-  * [ ] Exportar para **ONNX** validando paridade numérica contra PyTorch (`Cosine Parity >= 0.9995`).
-  * [ ] Aplicar **Quantização INT8** (dinâmica e estática calibrada) e **INT4** sobre o grafo exportado.
-  * [ ] Implementar **Binary Quantization (1-bit)** + re-ranking opcional híbrido (`Hamming Top-50 -> INT8 Rescore Top-5`).
+  * [x] Implementar e avaliar **Truncamento Matryoshka (MRL)** em `512d`, `256d`, `128d` e `64d` com re-normalização L2.
+  * [x] Exportar para **ONNX** validando paridade numérica contra PyTorch (`Cosine Parity >= 0.9995`).
+  * [x] Aplicar **Quantização INT8** (dinâmica e estática calibrada) e **INT4** sobre o grafo exportado.
+  * [x] Implementar **Binary Quantization (1-bit)** + re-ranking opcional híbrido (`Hamming Top-K -> INT8 Rescore`).
 * **Definition of Done (DoD):**
-  * Tabela comparativa completa no `BENCHMARK.md` isolando o impacto de cada técnica.
-  * Ao menos uma variante Tier 1 retém **$\ge 95\%$ do `Recall@5`** do baseline consumindo **$\le 30\%$ da RAM** e reduzindo o tamanho do índice vetorial em pelo menos **12x**.
+  * [x] Tabela comparativa completa no `BENCHMARK.md` isolando o impacto de cada técnica.
+  * [x] Ao menos uma variante Tier 1 retém **$\ge 95\%$ do `Recall@5`** do baseline consumindo **$\le 30\%$ da RAM** e reduzindo o tamanho do índice vetorial em pelo menos **12x** (`T1-ONNX-I4-256`: `99.62%` retenção `R@5`, `28.5%` da RAM eval do baseline em `PROF-T1-CONSTRAINED`, `12x` menor em `256d INT8` e `24x` em `128d INT8`; `T1-HYB-256`: `99.48%` retenção `R@5`, `96x` menor no índice hot 1-bit).
 
 ---
 

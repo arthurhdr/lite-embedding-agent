@@ -1,0 +1,65 @@
+experiment_id: "T2-DIST-128-V3-1M"
+tier: 2
+description: "Colab GPU 1.2M-pair high-density distillation (mMARCO/XNLI-PT/PAWS-PT/StackExchange/CodeSearch/Parallel + Polarity Hard Negatives) + Phase 5 MCU Teacher Cache"
+
+seed: 42
+
+corpus:
+  target_total_pairs: 1000000
+  val_pairs: 2500
+  # Per-source caps (graceful fallback fills remainder from verified large corpora)
+  caps:
+    xnli_pt_entailment: 120000
+    xnli_pt_contradiction_pairs: 40000
+    paws_x_pt: 25000
+    tatoeba_en_pt: 140000
+    talks_en_pt: 120000
+    wikimatrix_en_pt: 160000
+    opensubtitles_en_pt: 80000
+    all_nli_en: 130000
+    stackexchange_tech: 120000
+    codesearchnet: 120000
+    natural_questions: 80000
+    wiki_pt: 90000
+    wiki_en: 60000
+    curated_polarity_upsample: 20
+
+tokenizer:
+  target_vocab_size: 10240
+  domain_boost_factor: 30
+
+teacher:
+  model_id: "google/embeddinggemma-300m"
+  dtype: "bfloat16"
+  max_seq_length: 256
+  target_dim: 256
+  encode_batch_size: 128
+  chunk_size: 32768
+
+student:
+  arch: "e5_small_pruned_16k"
+  base_model_id: "intfloat/multilingual-e5-small"
+  keep_layers: 12
+  vocab_size: 10240
+  output_dim: 128
+  mrl_dims: [64, 128]
+  max_seq_length: 256
+  l2_eps: 1.0e-12
+  epochs: 3
+  pair_batch_size: 96         # 192 texts/step -> 192x192 KL-ranking matrix (T4 16GB safe)
+  lr_backbone: 1.0e-4
+  lr_new: 3.5e-4
+  weight_decay: 1.0e-2
+  warmup_ratio: 0.06
+  kl_temperature: 0.05
+  w_cosine: 1.0
+  w_kl_rank: 1.8
+  w_rel_mse: 2.0
+  w_mrl64: 0.40
+  procrustes_samples: 12000
+
+mcu_phase5_cache:
+  enabled: true
+  max_short_texts: 60000
+  max_char_len: 120
+  teacher_dim: 128

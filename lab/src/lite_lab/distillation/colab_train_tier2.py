@@ -787,7 +787,12 @@ def evaluate_model_benchmarks(
             encs = tok.encode_batch(prefixed[s : s + 64])
             ids = torch.tensor([e.ids for e in encs], dtype=torch.long, device=device)
             mask = torch.tensor([e.attention_mask for e in encs], dtype=torch.long, device=device)
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+            eval_dtype = (
+                torch.bfloat16
+                if (device.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8)
+                else torch.float16
+            )
+            with torch.amp.autocast("cuda", dtype=eval_dtype, enabled=device.type == "cuda"):
                 vec = model(ids, mask)
             out_chunks.append(vec.float().cpu().numpy().astype(np.float32))
         return np.vstack(out_chunks)

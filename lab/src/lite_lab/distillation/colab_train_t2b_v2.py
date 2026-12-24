@@ -431,7 +431,12 @@ def ridge_procrustes_init_proj(
         encs = tok.encode_batch(texts[s : s + 128])
         ids = torch.tensor([e.ids for e in encs], dtype=torch.long, device=device)
         msk = torch.tensor([e.attention_mask for e in encs], dtype=torch.long, device=device)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+        p_dtype = (
+            torch.bfloat16
+            if (device.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8)
+            else torch.float16
+        )
+        with torch.amp.autocast("cuda", dtype=p_dtype, enabled=device.type == "cuda"):
             out = student.backbone(input_ids=ids, attention_mask=msk)
             h = out.last_hidden_state
             m = msk.unsqueeze(-1).to(dtype=h.dtype)

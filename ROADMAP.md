@@ -86,8 +86,8 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
   * [x] Construir pipeline de **Knowledge Distillation** em `lab/src/lite_lab/distillation/` (EmbeddingGemma como Professor congelado -> Modelo Estudante compacto), combinando *Cosine Embedding Loss* + *Relational Similarity Loss* + *KL-Ranking Loss ($\tau=0.05$)* + *MRL `64d`/`128d`* + inicialização *Ridge Procrustes* (GPU Colab L4 sobre `155.835` pares disjuntos).
   * [x] Exportar o estudante para ONNX (`INT4 b32` e `INT8 Dynamic`, *external data* `mmap`) via `export_tier2_onnx.py` e plugá-lo diretamente no `core-rs` sem alterar a arquitetura do runtime (paridade `1.00000000`, `0/12800` bit diffs em `INT4`).
 * **Definition of Done (DoD):**
-  * [x] Artefato final do modelo `< 25 MB` em disco (`T2-RS-I4-128`: **`16.67 MiB`** completo com tokenizador e manifesto — **`72.6×`** menor que `BASE-00`).
-  * [x] Execução estável em container de `64 MB – 128 MB` de RAM (`PROF-T2-EDGE`, `0.5 vCPU`, sem swap: **`cgroup memory.peak = 33.20 MiB`** em `64 MB`!) com `Recall@5 >= 90%` nos benchmarks de IoT (`97.00%`) e CLI (`90.00%`), `RAG NDCG@10 = 92.99%` (`94.25%` retenção) e **`91.58%` retenção composta**.
+  * [x] Artefato final do modelo `< 25 MB` em disco (`T2-RS-I4-128-V3`: **`17.20 MiB`** completo com tokenizador `10.240` e manifesto — **`70.4×`** menor que `BASE-00`; v2 `16.67 MiB`).
+  * [x] Execução estável em container de `64 MB – 128 MB` de RAM (`PROF-T2-EDGE`, `0.5 vCPU`, sem swap: **`cgroup memory.peak = 34.71 MiB`** em `64 MB`, `cold-start = 83.2 ms` @ 1 vCPU) com `Recall@5 >= 90%` nos benchmarks de IoT (**`98.00%`**, `R@1 82.50%`) e CLI (**`94.38%`**, `NDCG@10 89.70%`), `RAG NDCG@10 = 94.01%` (`95.29%` retenção, `R@5 = 98.89%`) e **`93.82%` retenção composta** (`98.07%` retenção `Mean R@5`).
 
 ---
 

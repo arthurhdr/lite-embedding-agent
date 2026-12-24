@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="Cold-Start and Warm Latency Reduction across Tiers">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#131922"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="920" height="420" rx="14" fill="url(#bgGrad)" stroke="#263042" stroke-width="1.5"/>
+  <text x="32" y="36" fill="#f0f6fc" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18.5" font-weight="700">Cold-Start &amp; Warm Inference Latency (1 Thread, BS=1, Log Scale)</text>
+  <text x="32" y="56" fill="#8b949e" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Pruning Gemma's 262k BPE (33.5 MB, 1,576 ms load) → 10.2k Unigram (0.63 MB, 11.0 ms load) slashed cold-start by 18× in Rust (*host -O3)</text>
+  <text x="226" y="103" fill="#e6edf3" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">BASE-00 (PyTorch 300M)</text>
+  <rect x="240" y="80" width="536.0" height="16" rx="4" fill="#8b949e" fill-opacity="0.38" stroke="#8b949e" stroke-width="1"/>
+  <text x="784.0" y="92" fill="#c9d1d9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">cold: 7,911.4 ms</text>
+  <rect x="240" y="100" width="381.2" height="16" rx="4" fill="#8b949e" fill-opacity="0.92"/>
+  <text x="629.2" y="112" fill="#f0f6fc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">p50: 128.3 ms</text>
+  <text x="226" y="159" fill="#e6edf3" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">T1-RS-I4-256 (Rust 262k tok)</text>
+  <rect x="240" y="136" width="473.5" height="16" rx="4" fill="#58a6ff" fill-opacity="0.38" stroke="#58a6ff" stroke-width="1"/>
+  <text x="721.5" y="148" fill="#c9d1d9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">cold: 1,496.6 ms</text>
+  <rect x="240" y="156" width="368.3" height="16" rx="4" fill="#58a6ff" fill-opacity="0.92"/>
+  <text x="616.3" y="168" fill="#f0f6fc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">p50: 90.9 ms</text>
+  <text x="226" y="215" fill="#e6edf3" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">T2-RS-I4-128-V3 (Rust 10k tok)</text>
+  <rect x="240" y="192" width="365.0" height="16" rx="4" fill="#3fb950" fill-opacity="0.38" stroke="#3fb950" stroke-width="1"/>
+  <text x="613.0" y="204" fill="#c9d1d9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">cold: 83.2 ms</text>
+  <rect x="240" y="212" width="302.3" height="16" rx="4" fill="#3fb950" fill-opacity="0.92"/>
+  <text x="550.3" y="224" fill="#f0f6fc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">p50: 15.7 ms</text>
+  <text x="226" y="271" fill="#e6edf3" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">T2-RS-I8-128-V3 (Rust Speed)</text>
+  <rect x="240" y="248" width="365.6" height="16" rx="4" fill="#a371f7" fill-opacity="0.38" stroke="#a371f7" stroke-width="1"/>
+  <text x="613.6" y="260" fill="#c9d1d9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">cold: 84.6 ms</text>
+  <rect x="240" y="268" width="277.5" height="16" rx="4" fill="#a371f7" fill-opacity="0.92"/>
+  <text x="525.5" y="280" fill="#f0f6fc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">p50: 8.1 ms</text>
+  <text x="226" y="327" fill="#e6edf3" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">T3-MCU-64 (C11 Static ESP32*)</text>
+  <rect x="240" y="304" width="26.0" height="16" rx="4" fill="#f0883e" fill-opacity="0.38" stroke="#f0883e" stroke-width="1"/>
+  <text x="274.0" y="316" fill="#c9d1d9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">cold: < 0.01 ms</text>
+  <rect x="240" y="324" width="18.6" height="16" rx="4" fill="#f0883e" fill-opacity="0.92"/>
+  <text x="266.6" y="336" fill="#f0f6fc" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">p50: 8.2 µs</text>
+  <rect x="240" y="388" width="14" height="10" rx="2" fill="#58a6ff" fill-opacity="0.38" stroke="#58a6ff"/>
+  <text x="260" y="397" fill="#8b949e" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Cold-Start (process load + tokenizer + ORT + 1st inference)</text>
+  <rect x="590" y="388" width="14" height="10" rx="2" fill="#58a6ff"/>
+  <text x="610" y="397" fill="#8b949e" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11">Warm Latency p50 (BS=1, 1 Thread)</text>
+</svg>

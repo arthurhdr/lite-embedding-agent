@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-label="Pareto Frontier: Peak RAM vs Quality Retention across 3 Tiers">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#131922"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="920" height="500" rx="14" fill="url(#bgGrad)" stroke="#263042" stroke-width="1.5"/>
+  <text x="84" y="36" fill="#f0f6fc" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="700">Pareto Frontier: Peak RAM (Log Scale) vs. Quality Retention</text>
+  <text x="84" y="58" fill="#8b949e" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Measured across 4 orders of magnitude (Docker cgroups zero-swap for Tiers 1–2; static SRAM arena for Tier 3 ESP32)</text>
+  <line x1="84" y1="369.6" x2="878" y2="369.6" stroke="#30363d" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="72" y="373.6" fill="#8b949e" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">75%</text>
+  <line x1="84" y1="317.2" x2="878" y2="317.2" stroke="#30363d" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="72" y="321.2" fill="#8b949e" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">80%</text>
+  <line x1="84" y1="264.7" x2="878" y2="264.7" stroke="#30363d" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="72" y="268.7" fill="#8b949e" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">85%</text>
+  <line x1="84" y1="212.3" x2="878" y2="212.3" stroke="#30363d" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="72" y="216.3" fill="#8b949e" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">90%</text>
+  <line x1="84" y1="159.9" x2="878" y2="159.9" stroke="#30363d" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="72" y="163.9" fill="#8b949e" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">95%</text>
+  <line x1="84" y1="107.5" x2="878" y2="107.5" stroke="#484f58" stroke-width="1"/>
+  <text x="72" y="111.5" fill="#8b949e" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">100%</text>
+  <line x1="84.0" y1="76" x2="84.0" y2="422" stroke="#21262d" stroke-width="1"/>
+  <text x="84.0" y="444" fill="#8b949e" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">1 KB</text>
+  <line x1="206.2" y1="76" x2="206.2" y2="422" stroke="#21262d" stroke-width="1"/>
+  <text x="206.2" y="444" fill="#8b949e" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">10 KB</text>
+  <line x1="328.3" y1="76" x2="328.3" y2="422" stroke="#21262d" stroke-width="1"/>
+  <text x="328.3" y="444" fill="#8b949e" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">100 KB</text>
+  <line x1="450.5" y1="76" x2="450.5" y2="422" stroke="#21262d" stroke-width="1"/>
+  <text x="450.5" y="444" fill="#8b949e" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">1 MB</text>
+  <line x1="572.6" y1="76" x2="572.6" y2="422" stroke="#21262d" stroke-width="1"/>
+  <text x="572.6" y="444" fill="#8b949e" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">10 MB</text>
+  <line x1="694.8" y1="76" x2="694.8" y2="422" stroke="#21262d" stroke-width="1"/>
+  <text x="694.8" y="444" fill="#8b949e" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">100 MB</text>
+  <line x1="816.9" y1="76" x2="816.9" y2="422" stroke="#21262d" stroke-width="1"/>
+  <text x="816.9" y="444" fill="#8b949e" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">1 GB</text>
+  <rect x="84" y="76" width="310.8" height="346" fill="#f0883e" fill-opacity="0.06"/>
+  <text x="92" y="94" fill="#f0883e" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="600">ESP32 SRAM (&lt;350 KB)</text>
+  <rect x="572.6" y="76" width="135.2" height="346" fill="#3fb950" fill-opacity="0.06"/>
+  <text x="578.6" y="94" fill="#3fb950" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="600">Edge 64–128 MB</text>
+  <polyline points="101.9,307.7 638.6,172.3 762.2,122.2 843.2,107.5" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.8"/>
+  <circle cx="843.2" cy="107.5" r="20" fill="#8b949e" fill-opacity="0.25" stroke="#8b949e" stroke-width="2.2" filter="url(#glow)"/>
+  <circle cx="843.2" cy="107.5" r="3.5" fill="#8b949e"/>
+  <text x="829.2" y="81.5" fill="#f0f6fc" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">BASE-00 (PyTorch FP32)</text>
+  <text x="829.2" y="96.5" fill="#9da7b3" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">1,211 MiB disk | 1,640 MiB RAM | 128 ms</text>
+  <circle cx="762.2" cy="122.2" r="15" fill="#58a6ff" fill-opacity="0.25" stroke="#58a6ff" stroke-width="2.2" filter="url(#glow)"/>
+  <circle cx="762.2" cy="122.2" r="3.5" fill="#58a6ff"/>
+  <text x="744.2" y="148.2" fill="#f0f6fc" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">T1-RS-I4-256 (Rust Tier 1)</text>
+  <text x="744.2" y="163.2" fill="#9da7b3" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">240 MiB disk | 356 MiB RAM | 98.59%</text>
+  <circle cx="653.2" cy="181.0" r="11" fill="#a371f7" fill-opacity="0.25" stroke="#a371f7" stroke-width="2.2" filter="url(#glow)"/>
+  <circle cx="653.2" cy="181.0" r="3.5" fill="#a371f7"/>
+  <text x="669.2" y="205.0" fill="#f0f6fc" text-anchor="start" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">T2-RS-I8-128-V3 (Rust Speed)</text>
+  <text x="669.2" y="220.0" fill="#9da7b3" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">26.2 MiB | 45.6 MiB RAM | 8.1 ms p50</text>
+  <circle cx="638.6" cy="172.3" r="13" fill="#3fb950" fill-opacity="0.25" stroke="#3fb950" stroke-width="2.2" filter="url(#glow)"/>
+  <circle cx="638.6" cy="172.3" r="3.5" fill="#3fb950"/>
+  <text x="654.6" y="158.3" fill="#f0f6fc" text-anchor="start" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">T2-RS-I4-128-V3 (Edge Winner)</text>
+  <text x="654.6" y="173.3" fill="#9da7b3" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">17.2 MiB | 34.7 MiB RAM (64M cap) | 93.82% comp / 98.1% R@5</text>
+  <circle cx="101.9" cy="307.7" r="10" fill="#f0883e" fill-opacity="0.25" stroke="#f0883e" stroke-width="2.2" filter="url(#glow)"/>
+  <circle cx="101.9" cy="307.7" r="3.5" fill="#f0883e"/>
+  <text x="116.9" y="299.7" fill="#f0f6fc" text-anchor="start" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">T3-MCU-64 (ESP32 C11)</text>
+  <text x="116.9" y="314.7" fill="#9da7b3" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">537 KB Flash | 1.4 KB SRAM | 8.2 µs | 80.9% IOT R@5</text>
+  <text x="481.0" y="480" fill="#c9d1d9" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600">Peak Memory Footprint — RAM / Static SRAM (Log Scale, Lower is Better → Left)</text>
+  <text x="24" y="249.0" fill="#c9d1d9" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600" transform="rotate(-90 24 249.0)">Quality Retention vs. BASE-00 (%)</text>
+</svg>

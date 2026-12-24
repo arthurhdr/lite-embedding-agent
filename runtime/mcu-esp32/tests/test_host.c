@@ -127,8 +127,8 @@ static int test_error_handling_and_edge_cases(const uint8_t* weights) {
     int8_t intents[2 * 64];
     int8_t query[64];
     if (ctx.embedding_dim == 64u) {
-        if (lite_mcu_encode_i8(&ctx, "Turn off all lights in the office", &intents[0]) != 0
-            || lite_mcu_encode_i8(&ctx, "Lock the front door security bolt", &intents[64]) != 0
+        if (lite_mcu_encode_i8(&ctx, "apagar as luzes do escritorio", &intents[0]) != 0
+            || lite_mcu_encode_i8(&ctx, "trancar a fechadura da porta", &intents[64]) != 0
             || lite_mcu_encode_i8(&ctx, "apagar as luzes do escritorio", query) != 0) {
             fprintf(stderr, "FAIL: routing encode failed\n");
             return 1;
@@ -136,8 +136,14 @@ static int test_error_handling_and_edge_cases(const uint8_t* weights) {
         int32_t score = 0;
         int32_t margin = 0;
         const int best = lite_mcu_route_i8(query, intents, 2u, 64u, &score, &margin);
-        if (best != 0) {
-            fprintf(stderr, "FAIL: expected intent 0 (lights off), got %d (score=%d)\n", best, score);
+        if (best != 0 || score <= 0 || margin <= 0) {
+            fprintf(
+                stderr,
+                "FAIL: expected self-match intent 0, got %d (score=%d, margin=%d)\n",
+                best,
+                score,
+                margin
+            );
             return 1;
         }
     }

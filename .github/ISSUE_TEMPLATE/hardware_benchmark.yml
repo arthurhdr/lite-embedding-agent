@@ -1,0 +1,28 @@
+name: Hardware Benchmark Report
+description: Submit real-world latency, cold-start, and RAM/SRAM measurements on physical edge hardware.
+labels: ["benchmark", "hardware"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Hardware / SoC
+      placeholder: "e.g. Raspberry Pi Zero 2 W, Raspberry Pi 5, ESP32-S3-WROOM-1, ThinkPad T480"
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Model Tier Tested
+      options:
+        - "Tier 1 (lite-embed-core-v1)"
+        - "Tier 2 (lite-embed-edge-v1)"
+        - "Tier 3 (lite-embed-mcu-v1)"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Raw Benchmark Output (`lite-embed bench` JSON or `esp_timer` log)
+      placeholder: Paste exact unmodified JSON or serial monitor output here.
+    validations:
+      required: true

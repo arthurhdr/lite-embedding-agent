@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a numerical parity regression, runtime crash, or build issue.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - "lab (Python compression / distillation)"
+        - "runtime/core-rs (Rust CLI)"
+        - "runtime/mcu-esp32 (Static C11 / ESP-IDF)"
+        - "benchmarks / scripts"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Reproduction Steps
+      placeholder: Exact CLI command, config file, OS/architecture, and observed vs expected output.
+    validations:
+      required: true
+  - type: textarea
+    id: parity
+    attributes:
+      label: Parity / Sanitizer Output (if applicable)
+      placeholder: Paste output from verify_parity.py or make test-san.

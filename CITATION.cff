@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "lite-embedding-agent: Three-Tier Offline Semantic Embeddings from 1.6 GB to 1.4 KB SRAM"
+message: "If you use this software, benchmark suite, or distilled models in your research or production systems, please cite it as below."
+type: software
+authors:
+  - given-names: "Arthur Hugo"
+    family-names: "da Rosa"
+    alias: "arthurhdr"
+repository-code: "https://github.com/arthurhdr/lite-embedding-agent"
+url: "https://huggingface.co/arthurhdr"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-24"
+keywords:
+  - embeddings
+  - edge-ai
+  - knowledge-distillation
+  - quantization
+  - matryoshka-representation-learning
+  - rust
+  - onnx-runtime
+  - esp32
+  - embedded-ml
+  - portuguese

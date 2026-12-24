@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-lab:
+    name: Python Lab (ruff + mypy --strict + pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install Python environment
+        working-directory: lab
+        run: uv sync --locked
+      - name: Ruff lint & format check
+        working-directory: lab
+        run: |
+          uv run ruff check src tests ../scripts/verify_parity.py
+          uv run ruff format --check src tests ../scripts/verify_parity.py
+      - name: Mypy strict type check
+        working-directory: lab
+        run: uv run mypy --strict src
+      - name: Pytest unit & dataset SHA256 integrity suite
+        working-directory: lab
+        run: uv run pytest -v
+
+  rust-core:
+    name: Rust core-rs (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: runtime/core-rs
+      - name: Format check
+        working-directory: runtime/core-rs
+        run: cargo fmt --check
+      - name: Clippy (-D warnings)
+        working-directory: runtime/core-rs
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Unit tests
+        working-directory: runtime/core-rs
+        run: cargo test --locked
+      - name: Release build check
+        working-directory: runtime/core-rs
+        run: cargo build --release --locked
+
+  c11-mcu-sanitizers:
+    name: C11 Static MCU (GCC + Clang ASan/UBSan + Zero-Malloc Audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang
+        run: sudo apt-get update && sudo apt-get install -y clang binutils
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Sync lab to generate deterministic 100-probe golden CI fixture
+        working-directory: lab
+        run: uv sync --locked
+      - name: Audit zero-malloc symbols & 100-probe bit-exact parity (GCC & Clang)
+        working-directory: runtime/mcu-esp32
+        run: make test-ci
+
+  scripts-and-configs:
+    name: Shell Scripts & YAML Config Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax check
+        run: bash -n scripts/*.sh
+      - name: Validate YAML configs
+        run: |
+          python3 -c "
+          import pathlib, yaml
+          for p in sorted(pathlib.Path('configs').glob('*.yaml')):
+              data = yaml.safe_load(p.read_text(encoding='utf-8'))
+              assert isinstance(data, dict) and 'experiment_id' in data, f'Invalid {p}'
+              print('OK:', p, '->', data['experiment_id'])
+          "

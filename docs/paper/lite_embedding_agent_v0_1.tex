@@ -1,0 +1,83 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!60!black
+}
+
+\title{\textbf{From 1.6\,GB to 1.4\,KB SRAM: A Three-Tier Systems \& Distillation Blueprint for Offline Bilingual Semantic Embeddings}}
+\author{Arthur Hugo da Rosa (\texttt{arthurhdr})\\
+\small Independent AI Systems Engineering Research\\
+\small \url{https://github.com/arthurhdr/lite-embedding-agent} \quad|\quad \url{https://huggingface.co/arthurhdr}}
+\date{Technical Report v0.1.0 --- December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Deploying dense semantic embedding models on constrained local hardware---older laptops, Raspberry Pi nodes, Unix CLI pipes, and microcontrollers---is bounded by resident memory ceilings, process cold-start, and Python runtime overhead rather than parameter count alone. We present \texttt{lite-embedding-agent}, a reproducible three-tier compression laboratory and zero-Python runtime system derived from \texttt{google/embeddinggemma-300m} (1,210.8\,MiB disk, 1,639.5\,MiB evaluation Peak RSS, 7,911.4\,ms cold-start) targeting bilingual Portuguese (PT-BR) and English offline workloads. Evaluated under hard-capped zero-swap Linux \texttt{cgroups} containers and a 100-probe adversarial numerical parity suite, our tiers span four orders of magnitude in memory: (i) \textbf{Tier~1 (\texttt{lite-core})} achieves 98.59\% composite retention (99.62\% Mean R@5) in 240.4\,MiB disk and 356.3\,MiB RAM via Rust \texttt{core-rs}; (ii) \textbf{Tier~2 (\texttt{lite-edge})} resolves an empirically discovered 262k-token tokenizer cold-start bottleneck (79--82\% of startup time) via Unigram pruning (10,240 tokens, 0.63\,MiB, 11.0\,ms Rust load, $143\times$ faster), closed-form Ridge Procrustes initialization, and 1M-pair distillation, achieving \textbf{93.82\% composite retention (98.07\% Mean R@5)} in \textbf{17.20\,MiB} disk and \textbf{34.71\,MiB} peak RAM inside a 64\,MB zero-swap container (83.2\,ms cold-start, 15.7\,ms p50, 1.00000000 Python--Rust parity); and (iii) \textbf{Tier~3 (\texttt{lite-mcu})} executes dictionary-free \texttt{FNV-1a} signed n-gram hashing and a QAT INT8 Residual TinyMLP in \textbf{7.57\,KB} of static C11 code, \textbf{537\,KB} Flash, and \textbf{1,400\,B} static SRAM with zero \texttt{malloc}, zero FPU, \textbf{Max Abs Diff = 0} parity under GCC/Clang sanitizers, 8.17\,\textmu s host latency, and 80.50\% \texttt{IOT-INTENT} Recall@5.
+\end{abstract}
+
+\section{Introduction}
+While neural embedding benchmarks emphasize cloud-GPU retrieval accuracy, production local AI agents operate under strict memory budgets, cold-start constraints in CLI pipelines, compact vector storage limits, and hardware lacking floating-point units or dynamic heaps. Furthermore, model compression introduces silent numerical failure modes---masked mean pooling drift, omitted post-slicing L2 normalization, FP16 overflow on Turing GPUs, and UTF-8 tokenizer divergence across languages---that never throw runtime exceptions.
+
+We enforce a clean \emph{Lab vs.\ Runtime} architecture: Python (\texttt{lab/}) handles deterministic training, quantization, and auditing, while production inference runs exclusively in zero-Python Rust (\texttt{runtime/core-rs/}, \texttt{\#![forbid(unsafe\_code)]}) or static C11 (\texttt{runtime/mcu-esp32/}) bound by an immutable \texttt{model\_manifest.json} contract.
+
+\section{Evaluation Protocol}
+We evaluate all tiers on \texttt{lite-embed-bench-pt-en} (720 SHA256-locked bilingual samples, strictly disjoint from all training/calibration corpora across 1,025 benchmark strings): \texttt{IOT-INTENT} (200q/40c, R@1/R@5), \texttt{CLI-SCRIPT} (160q/40c, NDCG@10/R@5), \texttt{LOCAL-RAG} (180q/45c, NDCG@10/R@5), and \texttt{STS-CONTROL} (180 PT/EN/cross-lingual pairs, Spearman $\rho$). Composite retention is normalized to \texttt{BASE-00} ($\text{Composite} = 0.938087$, $\text{Mean R@5} = 0.9900$).
+
+Resource profiles enforce Linux \texttt{cgroups} hard limits (\texttt{--memory=M --memory-swap=M --network=none}) validated via OOM-killer self-test (exit 137). Every exporter and runtime must pass a 100-probe adversarial parity audit (empty strings, PT-BR diacritics, emojis, shell metacharacters, sequences $>256$ tokens, and \texttt{BS=1} vs.\ \texttt{BS=8} batch consistency).
+
+\section{Three-Tier Compression \& Systems Results}
+
+\begin{table*}[t]
+\centering
+\caption{Measured Pareto frontier across all three tiers (1 Thread, \texttt{BS=1}; zero-swap Docker \texttt{cgroups} peak for Tiers 1--2; static SRAM arena for Tier 3).}
+\label{tab:main}
+\small
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Experiment} & \textbf{Tier} & \textbf{Dim} & \textbf{Disk} & \textbf{Peak RAM} & \textbf{Cold (ms)} & \textbf{p50 (ms)} & \textbf{B/Vec} & \textbf{Comp. Ret.} & \textbf{Mean R@5} \\
+\midrule
+\texttt{BASE-00} (PyTorch FP32) & Base & 768 & 1210.8\,MiB & 1639.5\,MiB & 7911.4 & 128.3 & 3072 & 100.0\% & 100.0\% \\
+\texttt{T1-RS-I8-256} (Rust INT8) & T1 & 256 & 335.2\,MiB & 356.1\,MiB & 1927.0 & 59.6 & 256 & 98.50\% & 99.83\% \\
+\texttt{T1-RS-I4-256} (Rust INT4) & T1 & 256 & 240.4\,MiB & 356.3\,MiB & 1496.6 & 90.9 & 256 & \textbf{98.59\%} & \textbf{99.62\%} \\
+\texttt{T2-RS-I4-128-V3} (Rust 64M) & T2 & 128 & \textbf{17.2\,MiB} & \textbf{34.7\,MiB} & \textbf{83.2} & 15.7 & \textbf{128} & \textbf{93.82\%} & \textbf{98.07\%} \\
+\texttt{T2-RS-I4-64-V3} (MRL 64d) & T2 & 64 & \textbf{17.2\,MiB} & \textbf{34.7\,MiB} & \textbf{83.2} & 15.7 & \textbf{64} & 88.56\% & 95.66\% \\
+\texttt{T2-RS-I8-128-V3} (Speed) & T2 & 128 & 26.2\,MiB & 45.6\,MiB & 84.6 & \textbf{8.1} & 128 & 92.99\% & 97.71\% \\
+\texttt{T3-MCU-64} (Static C11) & T3 & 64 & \textbf{537\,KB} & \textbf{1.4\,KB} & $<0.01$ & \textbf{0.008*} & \textbf{64 / 8} & 80.9\%$^\dagger$ & Bit-Exact \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\footnotesize{*Host \texttt{gcc -O3} latency (8.17\,\textmu s). $^\dagger$Tier 3 targets \texttt{IOT-INTENT} Recall@5 retention (80.50\% vs.\ 99.50\% baseline).}
+\end{table*}
+
+\subsection{Tier 1 (\texttt{lite-core}) \& The 262k Tokenizer Wall}
+Matryoshka slicing preserves 99.03\% at 256d and 98.04\% at 128d, while 64d drops to 92.65\%. Splitting ONNX weights into external \texttt{.data} blobs enables OS \texttt{mmap} and eliminates 220--280\,MiB of protobuf heap duplication. Block-wise \texttt{INT4 b32} (\texttt{MatMulNBits + GatherBlockQuantized}) outperforms \texttt{INT8 Static QDQ} (which suffered 0.9229 cosine drift from Gemma~3 activation outliers) and achieves 1.00000000 Python--Rust parity (\texttt{0/25,600} bit diffs). Hybrid \texttt{1-bit Top-10 $\to$ INT8} reranking recovers $+6.84$\,p.p.\ over pure 1-bit Hamming (98.46\% at 32\,B hot RAM).
+
+Profiling Rust cold-start exposed a decisive systems bottleneck: parsing Gemma~3's 33.5\,MB 262k-token \texttt{tokenizer.json} accounted for 79--82\% of startup time (1,184--1,576\,ms) and $\sim$105\,MiB heap, causing OOM inside 256\,MB containers.
+
+\subsection{Tier 2 (\texttt{lite-edge}): Pruning + 1M-Pair Distillation}
+Pruning Gemma~3 directly from 24 to 4 layers with SVD embeddings collapsed residual flow (45.25\% on 12.7k CPU samples; 76.98\% on 155k GPU pairs). Keeping all 12 layers of \texttt{multilingual-e5-small} (MIT) intact while pruning its 100-language Unigram vocabulary to 10,240 PT-BR/EN/CLI tokens reduced \texttt{tokenizer.json} to 0.63\,MiB (11.0\,ms Rust load, $143\times$ faster). Initializing the $384 \to 128$ head via closed-form Ridge Procrustes alignment ($\cos_0 = 0.7782$) and training with paired \texttt{KL-Ranking} ($\tau=0.05$), Cosine, Relational MSE, and MRL 64d supervision over 1,000,000 disjoint pairs (\texttt{T2-B v3}) reached \textbf{93.82\% composite retention} and \textbf{98.07\% Mean R@5} (\texttt{IOT R@5 = 98.0\%}, \texttt{CLI R@5 = 94.4\%}, \texttt{RAG NDCG@10 = 94.0\%}, \texttt{STS = 85.83}) in \textbf{17.20\,MiB} INT4 and \textbf{34.71\,MiB} peak RAM inside a 64\,MB zero-swap container, with zero modifications to \texttt{core-rs} and bit-exact 1.00000000 Python--Rust parity.
+
+\subsection{Tier 3 (\texttt{lite-mcu}): Static Integer-Only C11}
+For ESP32-class MCUs, we replace token dictionaries with deterministic UTF-8 PT-BR folding and \texttt{FNV-1a} 32-bit signed hashing of char 3/4-grams plus $2\times$-weighted word unigrams/bigrams into 8,192 buckets, followed by a QAT INT8 Residual TinyMLP ($64 \to 192 \to 64$) using exact integer \texttt{isqrt\_u64} L2 normalization. Elevating word/bigram polarity weights $2\times$ with 128d Teacher KL-Ranking and 40 polarity contrastive batches/epoch raised \texttt{IOT R@1} by $+10.5$\,p.p.\ (44.0\% $\to$ 54.5\%) and \texttt{R@5} by $+10.0$\,p.p.\ (70.5\% $\to$ 80.5\%).
+
+Compiled with GCC~16 and Clang (\texttt{-std=c11 -Wall -Wextra -Werror -Wpedantic -Wconversion -fsanitize=address,undefined}), the static library occupies \textbf{7.57\,KB} \texttt{.text}, \textbf{537.06\,KB} Flash \texttt{.rodata}, and \textbf{1,400\,B} static SRAM \texttt{arena\_buf} with zero \texttt{malloc}/\texttt{free}/\texttt{libm} symbols (\texttt{nm -u}), achieving \textbf{Max Abs Diff = 0} across all 100 adversarial probes and routing 6/6 cross-lingual smart-home intents in our ESP-IDF example.
+
+\section{Limitations \& Roadmap}
+Current Tier 1--2 container benchmarks emulate edge constraints via zero-swap Linux \texttt{cgroups} on x86\_64, and Tier 3 timing is measured on host x86\_64. Roadmap \texttt{v0.2--v1.0} adds physical Raspberry Pi and ESP32-S3 telemetry (latency and mW power), PyO3/C-FFI bindings, \texttt{lite-embed pull}, MTEB-PT external evaluation, and 1D depthwise INT8 convolutions for Tier 3.
+
+\end{document}

@@ -1,0 +1,125 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-core-rs:
+    name: Build lite-embed (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+            bin: lite-embed
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: tar.gz
+            bin: lite-embed
+          - os: macos-14
+            target: aarch64-apple-darwin
+            archive: tar.gz
+            bin: lite-embed
+          - os: macos-14
+            target: x86_64-apple-darwin
+            archive: tar.gz
+            bin: lite-embed
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+            bin: lite-embed.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: runtime/core-rs
+      - name: Build release binary
+        working-directory: runtime/core-rs
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Package Unix archive
+        if: matrix.archive == 'tar.gz'
+        shell: bash
+        run: |
+          mkdir -p dist/pkg
+          cp runtime/core-rs/target/${{ matrix.target }}/release/${{ matrix.bin }} dist/pkg/
+          cp LICENSE NOTICE MODEL_LICENSE_NOTICE.md README.md dist/pkg/
+          tar -czf dist/lite-embed-${{ matrix.target }}.tar.gz -C dist/pkg .
+      - name: Package Windows archive
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/pkg | Out-Null
+          Copy-Item runtime/core-rs/target/${{ matrix.target }}/release/${{ matrix.bin }} dist/pkg/
+          Copy-Item LICENSE, NOTICE, MODEL_LICENSE_NOTICE.md, README.md dist/pkg/
+          Compress-Archive -Path dist/pkg/* -DestinationPath dist/lite-embed-${{ matrix.target }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: dist/lite-embed-${{ matrix.target }}.${{ matrix.archive }}
+
+  package-mcu-c11:
+    name: Package lite-mcu C11 ESP-IDF Component
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive static C11 MCU component
+        run: |
+          mkdir -p dist/lite-mcu-esp32
+          cp -r runtime/mcu-esp32/* dist/lite-mcu-esp32/
+          cp LICENSE NOTICE MODEL_LICENSE_NOTICE.md dist/lite-mcu-esp32/
+          tar -czf dist/lite-mcu-esp32-c11-src.tar.gz -C dist lite-mcu-esp32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcu-c11
+          path: dist/lite-mcu-esp32-c11-src.tar.gz
+
+  publish-release:
+    name: Publish GitHub Release with SHA256SUMS
+    needs: [build-core-rs, package-mcu-c11]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        working-directory: release_assets
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: "lite-embedding-agent ${{ inputs.tag || github.ref_name }}"
+          generate_release_notes: true
+          body: |
+            ## lite-embedding-agent ${{ inputs.tag || github.ref_name }}
+
+            Three-tier offline bilingual (PT-BR / EN) semantic embedding system spanning **1.6 GB -> 34.7 MB -> 1.4 KB SRAM**.
+
+            ### Pretrained & Distilled Model Weights (Hugging Face Hub)
+            - **Tier 2 (`lite-edge`, Recommended):** [`arthurhdr/lite-embed-edge-v1`](https://huggingface.co/arthurhdr/lite-embed-edge-v1) (`17.2 MiB` INT4, `34.7 MiB` RAM in `64 MB` container, `93.82%` composite / `98.07%` Mean R@5)
+            - **Tier 3 (`lite-mcu`, ESP32 C11):** [`arthurhdr/lite-embed-mcu-v1`](https://huggingface.co/arthurhdr/lite-embed-mcu-v1) (`537 KB` Flash, `1.4 KB` SRAM, zero `malloc`, zero FPU, `Max Abs Diff == 0`)
+            - **Tier 1 (`lite-core`):** [`arthurhdr/lite-embed-core-v1`](https://huggingface.co/arthurhdr/lite-embed-core-v1) (`240.4 MiB` INT4, `98.59%` composite)
+            - **Benchmark Dataset:** [`arthurhdr/lite-embed-bench-pt-en`](https://huggingface.co/arthurhdr/lite-embed-bench-pt-en) (`720` samples, SHA256-locked)
+
+            Verify binary integrity with `sha256sum -c SHA256SUMS.txt`.
+          files: release_assets/*

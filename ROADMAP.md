@@ -105,10 +105,17 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 
 ---
 
-### Fase 6: Empacotamento, Documentação Pública e Release
-**Objetivo:** Tornar o projeto fácil de consumir por qualquer desenvolvedor em 2 minutos.
+### Fase 6: Empacotamento, Documentação Pública e Release (`v0.1.0`)
+**Objetivo:** Tornar o projeto fácil de consumir por qualquer desenvolvedor em 2 minutos, com rigor de produção, compliance jurídico e artigo técnico publicável.
 
 * **Tarefas:**
-  * [ ] Publicar binários pré-compilados da CLI (`x86_64-linux`, `aarch64-linux`, `macos`, `windows`).
-  * [ ] Publicar pesos otimizados dos Tiers 1, 2 e 3 com seus respectivos `model_manifest.json` e licenças claras.
-  * [ ] Gerar gráficos finais da **Fronteira de Pareto** (*RAM × Latência × Qualidade*) no `README.md` e `BENCHMARK.md`.
+  * [x] Configurar governança, licenciamento transparente (`LICENSE` Apache-2.0, `NOTICE`, `MODEL_LICENSE_NOTICE.md` Gemma Terms, `CITATION.cff`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`) e CI/CD multi-linguagem (`.github/workflows/ci.yml` + `release.yml` para binários `x86_64-linux`, `aarch64-linux`, `x86_64-macos`, `aarch64-macos`, `x86_64-windows` + `SHA256SUMS.txt`).
+  * [x] Publicar pesos otimizados dos Tiers 1, 2 e 3 + suíte de benchmark (`720` amostras) no Hugging Face Hub (`arthurhdr/lite-embed-{core,edge,mcu}-v1` e `arthurhdr/lite-embed-bench-pt-en`) com `model_manifest.json`, Model Cards completos e Collection oficial via `scripts/publish_hf.py`.
+  * [x] Gerar gráficos reprodutíveis da **Fronteira de Pareto** (*RAM × Latência × Qualidade*, *Cold-Start* e *Ablação de Destilação*) via `scripts/plot_pareto.py`, publicar `README.md` de produção e Technical Report (`docs/paper/technical_report.md` e `lite_embedding_agent_v0_1.tex`).
+
+---
+
+### Evolução Contínua Pós-`v0.1.0` (`v0.2.0` → `v1.0.0`)
+* **`v0.2.0` (Hardware Físico & Ergonomia):** Telemetria em hardware real (Raspberry Pi Zero 2 W / RPi 5 / ESP32-S3 com latência e consumo em mW), `lite-embed pull <hf-repo>` nativo e bindings PyO3 / C-FFI.
+* **`v0.3.0` (Benchmark Estendido & Índice Híbrido):** Expansão da suíte para `3.000+` amostras + avaliação externa MTEB-PT/MIRACL-PT, QAT INT4 nativo e integração persistente `sqlite-vec` + FTS5.
+* **`v1.0.0` (Produção Congelada):** API estável de longa duração (`core-rs` + `mcu-esp32`), 1D-CNN INT8 embarcada no Tier 3 e relatório técnico revisado.

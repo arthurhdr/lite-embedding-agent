@@ -341,6 +341,7 @@ def run_rust_parity_audit(
     min_mean_cosine: float | None = None,
     min_worst_cosine: float | None = None,
     prompt_name: str | None = None,
+    dim: int | None = None,
 ) -> dict[str, Any]:
     """Audit ONNX (Python) vs core-rs (Rust) across 100 probes for f32, i8, and bitpacked u64."""
     cfg = load_tier1_config(config_path)
@@ -416,8 +417,8 @@ def run_rust_parity_audit(
     batch_min_cos = float(np.min(batch_cos))
     batch_mean_cos = float(np.mean(batch_cos))
 
-    # Compact output parity at default MRL dim (256d): i8 and 1-bit bitpacked u64
-    mrl_dim = cfg.mrl.default_dim
+    # Compact output parity at requested or default MRL dim (clamped to model dim): i8 and 1-bit
+    mrl_dim = dim if dim is not None else min(cfg.mrl.default_dim, int(py_bs1.shape[1]))
     py_256 = truncate_and_normalize(py_bs1, mrl_dim, eps=base.model.l2_eps)
     py_i8, _ = quantize_vectors_int8(py_256, eps=base.model.l2_eps)
     py_bits = binarize_and_bitpack(py_256)
@@ -509,6 +510,7 @@ def main() -> int:
     parser.add_argument("--min-mean-cosine", type=float, default=None)
     parser.add_argument("--min-worst-cosine", type=float, default=None)
     parser.add_argument("--prompt", default=None, help="Prompt name to test (default: query).")
+    parser.add_argument("--dim", type=int, default=None, help="Override MRL dim for compact check.")
     parser.add_argument("--report-out", default=None, help="Optional JSON output path.")
     args = parser.parse_args()
 
@@ -523,6 +525,7 @@ def main() -> int:
             min_mean_cosine=args.min_mean_cosine,
             min_worst_cosine=args.min_worst_cosine,
             prompt_name=args.prompt,
+            dim=args.dim,
         )
         default_name = "parity_rust_latest.json"
     else:
@@ -532,6 +535,7 @@ def main() -> int:
             min_mean_cosine=args.min_mean_cosine,
             min_worst_cosine=args.min_worst_cosine,
             prompt_name=args.prompt,
+            dim=args.dim,
         )
         default_name = f"{cfg.output.parity_report_prefix}_latest.json"
 

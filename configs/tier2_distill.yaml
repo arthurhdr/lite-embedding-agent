@@ -1,0 +1,52 @@
+experiment_id: "T2-DIST-128"
+tier: 2
+description: "Pruned-vocab (16k) SVD-factorized 4-layer Gemma3 Student distilled from EmbeddingGemma"
+baseline_config: "configs/baseline_gemma.yaml"
+tier1_config: "configs/tier1_mrl_int8.yaml"
+
+tokenizer_pruning:
+  source_tokenizer_dir: "artifacts/models/embeddinggemma_fp32"
+  output_dir: "artifacts/models/tier2_tokenizer_16k"
+  target_vocab_size: 16384
+  preserve_byte_fallback: true
+
+distillation_corpus:
+  output_dir: "artifacts/distillation"
+  corpus_file: "artifacts/distillation/corpus_pt_en.jsonl"
+  manifest_file: "artifacts/distillation/corpus_manifest.json"
+  teacher_cache_file: "artifacts/distillation/teacher_cache.npz"
+  tatoeba_repo: "sentence-transformers/parallel-sentences-tatoeba"
+  tatoeba_filename: "en-pt/train-00000-of-00001.parquet"
+  max_tatoeba_pairs: 6500
+  val_fraction: 0.05
+  teacher_dim: 256
+  teacher_batch_size: 32
+  teacher_model_dir: "artifacts/models/embeddinggemma_int8_dyn"
+
+student:
+  vocab_size: 16384
+  embed_factor_dim: 256        # null for direct 16k x 768 + 2 layers; 256 for SVD-factorized + 4 layers
+  teacher_layer_indices: [0, 7, 15, 23]
+  output_dim: 128
+  mrl_dims: [64, 128]
+  max_seq_length: 256
+  l2_eps: 1.0e-12
+
+training:
+  seed: 42
+  epochs: 8
+  batch_size: 32
+  learning_rate: 3.0e-4
+  weight_decay: 1.0e-2
+  warmup_ratio: 0.1
+  cosine_loss_weight: 1.0
+  relational_loss_weight: 2.0
+  mrl_64_loss_weight: 0.35
+  num_threads: 0               # 0 = all logical CPUs
+  checkpoint_dir: "artifacts/distillation/checkpoints"
+
+export:
+  fp32_dir: "artifacts/models/tier2_student_fp32"
+  int8_dir: "artifacts/models/tier2_student_int8"
+  opset_version: 18
+  license: "Apache-2.0"

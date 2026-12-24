@@ -1,0 +1,68 @@
+experiment_id: "T2-DIST-128-GPU"
+tier: 2
+description: "Colab GPU high-scale paired distillation for Tier 2 lite-edge (<25MB INT8, <128MB RAM)"
+
+seed: 42
+
+corpus:
+  max_pairs_tatoeba: 35000
+  max_pairs_ted: 25000
+  max_pairs_wikimatrix: 25000
+  max_pairs_nli: 20000
+  max_pairs_codesearch: 20000
+  max_pairs_wiki_pt: 15000
+  max_pairs_wiki_en: 15000
+  val_pairs: 1500
+
+tokenizer:
+  target_vocab_size: 16384
+  preserve_byte_fallback: true
+
+teacher:
+  model_id: "google/embeddinggemma-300m"
+  dtype: "bfloat16"
+  max_seq_length: 256
+  target_dim: 256
+  encode_batch_size: 256
+
+student_t2a_gemma:
+  arch: "gemma3_4l_svd384"
+  vocab_size: 16384
+  embed_factor_dim: 384
+  teacher_layer_indices: [0, 7, 15, 23]
+  output_dim: 128
+  mrl_dims: [64, 128]
+  max_seq_length: 256
+  l2_eps: 1.0e-12
+  epochs: 8
+  pair_batch_size: 128        # 128 pairs = 256 texts per step!
+  lr_backbone: 2.5e-4
+  lr_new: 6.0e-4
+  weight_decay: 1.0e-2
+  warmup_ratio: 0.08
+  kl_temperature: 0.05
+  w_cosine: 1.0
+  w_kl_rank: 1.5
+  w_rel_mse: 2.0
+  w_mrl64: 0.35
+
+student_t2b_e5:
+  arch: "e5_small_pruned_16k"
+  base_model_id: "intfloat/multilingual-e5-small"
+  keep_layers: 8              # 8 intact layers (hidden=384) + 16k vocab -> ~20.4M params (<21MB INT8!)
+  vocab_size: 16384
+  output_dim: 128
+  mrl_dims: [64, 128]
+  max_seq_length: 256
+  l2_eps: 1.0e-12
+  epochs: 6
+  pair_batch_size: 128
+  lr_backbone: 1.5e-4
+  lr_new: 5.0e-4
+  weight_decay: 1.0e-2
+  warmup_ratio: 0.08
+  kl_temperature: 0.05
+  w_cosine: 1.0
+  w_kl_rank: 1.5
+  w_rel_mse: 2.0
+  w_mrl64: 0.35

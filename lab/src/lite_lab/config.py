@@ -160,6 +160,78 @@ class Tier1Config:
     repo_root: Path
 
 
+@dataclass(frozen=True)
+class TokenizerPruningConfig:
+    source_tokenizer_dir: str
+    output_dir: str
+    target_vocab_size: int
+    preserve_byte_fallback: bool
+
+
+@dataclass(frozen=True)
+class DistillationCorpusConfig:
+    output_dir: str
+    corpus_file: str
+    manifest_file: str
+    teacher_cache_file: str
+    tatoeba_repo: str
+    tatoeba_filename: str
+    max_tatoeba_pairs: int
+    val_fraction: float
+    teacher_dim: int
+    teacher_batch_size: int
+    teacher_model_dir: str
+
+
+@dataclass(frozen=True)
+class StudentArchConfig:
+    vocab_size: int
+    embed_factor_dim: int | None
+    teacher_layer_indices: tuple[int, ...]
+    output_dim: int
+    mrl_dims: tuple[int, ...]
+    max_seq_length: int
+    l2_eps: float
+
+
+@dataclass(frozen=True)
+class DistillationTrainingConfig:
+    seed: int
+    epochs: int
+    batch_size: int
+    learning_rate: float
+    weight_decay: float
+    warmup_ratio: float
+    cosine_loss_weight: float
+    relational_loss_weight: float
+    mrl_64_loss_weight: float
+    num_threads: int
+    checkpoint_dir: str
+
+
+@dataclass(frozen=True)
+class Tier2ExportConfig:
+    fp32_dir: str
+    int8_dir: str
+    opset_version: int
+    license: str
+
+
+@dataclass(frozen=True)
+class Tier2Config:
+    experiment_id: str
+    tier: int
+    description: str
+    baseline: BaselineConfig
+    tier1: Tier1Config
+    tokenizer_pruning: TokenizerPruningConfig
+    distillation_corpus: DistillationCorpusConfig
+    student: StudentArchConfig
+    training: DistillationTrainingConfig
+    export: Tier2ExportConfig
+    repo_root: Path
+
+
 def resolve_repo_root(config_path: Path) -> Path:
     """Walk up from a config file to locate the repository root."""
     candidate = config_path.resolve().parent
@@ -330,6 +402,83 @@ def load_tier1_config(config_path: str | Path) -> Tier1Config:
             onnx_fp32_report_prefix=str(output_raw["onnx_fp32_report_prefix"]),
             parity_report_prefix=str(output_raw["parity_report_prefix"]),
             binary_report_prefix=str(output_raw["binary_report_prefix"]),
+        ),
+        repo_root=repo_root,
+    )
+
+
+def load_tier2_config(config_path: str | Path) -> Tier2Config:
+    """Parse and validate a Tier 2 pruning + distillation YAML configuration file."""
+    path = Path(config_path).resolve()
+    raw_obj: Any = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(raw_obj, dict):
+        raise ValueError(f"Tier 2 config file must be a YAML mapping: {path}")
+
+    repo_root = resolve_repo_root(path)
+    baseline = load_baseline_config(repo_root / str(raw_obj["baseline_config"]))
+    tier1 = load_tier1_config(repo_root / str(raw_obj["tier1_config"]))
+
+    tp_raw = _require_dict(raw_obj, "tokenizer_pruning")
+    dc_raw = _require_dict(raw_obj, "distillation_corpus")
+    st_raw = _require_dict(raw_obj, "student")
+    tr_raw = _require_dict(raw_obj, "training")
+    ex_raw = _require_dict(raw_obj, "export")
+
+    factor_dim_val = st_raw.get("embed_factor_dim")
+    embed_factor_dim = int(factor_dim_val) if factor_dim_val is not None else None
+
+    return Tier2Config(
+        experiment_id=str(raw_obj["experiment_id"]),
+        tier=int(raw_obj["tier"]),
+        description=str(raw_obj["description"]),
+        baseline=baseline,
+        tier1=tier1,
+        tokenizer_pruning=TokenizerPruningConfig(
+            source_tokenizer_dir=str(tp_raw["source_tokenizer_dir"]),
+            output_dir=str(tp_raw["output_dir"]),
+            target_vocab_size=int(tp_raw["target_vocab_size"]),
+            preserve_byte_fallback=bool(tp_raw["preserve_byte_fallback"]),
+        ),
+        distillation_corpus=DistillationCorpusConfig(
+            output_dir=str(dc_raw["output_dir"]),
+            corpus_file=str(dc_raw["corpus_file"]),
+            manifest_file=str(dc_raw["manifest_file"]),
+            teacher_cache_file=str(dc_raw["teacher_cache_file"]),
+            tatoeba_repo=str(dc_raw["tatoeba_repo"]),
+            tatoeba_filename=str(dc_raw["tatoeba_filename"]),
+            max_tatoeba_pairs=int(dc_raw["max_tatoeba_pairs"]),
+            val_fraction=float(dc_raw["val_fraction"]),
+            teacher_dim=int(dc_raw["teacher_dim"]),
+            teacher_batch_size=int(dc_raw["teacher_batch_size"]),
+            teacher_model_dir=str(dc_raw["teacher_model_dir"]),
+        ),
+        student=StudentArchConfig(
+            vocab_size=int(st_raw["vocab_size"]),
+            embed_factor_dim=embed_factor_dim,
+            teacher_layer_indices=tuple(int(i) for i in st_raw["teacher_layer_indices"]),
+            output_dim=int(st_raw["output_dim"]),
+            mrl_dims=tuple(int(d) for d in st_raw["mrl_dims"]),
+            max_seq_length=int(st_raw["max_seq_length"]),
+            l2_eps=float(st_raw["l2_eps"]),
+        ),
+        training=DistillationTrainingConfig(
+            seed=int(tr_raw["seed"]),
+            epochs=int(tr_raw["epochs"]),
+            batch_size=int(tr_raw["batch_size"]),
+            learning_rate=float(tr_raw["learning_rate"]),
+            weight_decay=float(tr_raw["weight_decay"]),
+            warmup_ratio=float(tr_raw["warmup_ratio"]),
+            cosine_loss_weight=float(tr_raw["cosine_loss_weight"]),
+            relational_loss_weight=float(tr_raw["relational_loss_weight"]),
+            mrl_64_loss_weight=float(tr_raw["mrl_64_loss_weight"]),
+            num_threads=int(tr_raw["num_threads"]),
+            checkpoint_dir=str(tr_raw["checkpoint_dir"]),
+        ),
+        export=Tier2ExportConfig(
+            fp32_dir=str(ex_raw["fp32_dir"]),
+            int8_dir=str(ex_raw["int8_dir"]),
+            opset_version=int(ex_raw["opset_version"]),
+            license=str(ex_raw["license"]),
         ),
         repo_root=repo_root,
     )

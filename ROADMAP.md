@@ -82,12 +82,12 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 **Objetivo:** Reduzir drasticamente a contagem de parâmetros (`10M – 30M`) para rodar com folga em `15 MB – 50 MB` de RAM em dispositivos Edge Linux e daemons permanentes.
 
 * **Tarefas:**
-  * [ ] Implementar `Vocabulary Pruner` reduzindo o vocabulário original para `~16.384` ou `~32.768` tokens focados em PT-BR, EN e sintaxe técnica.
-  * [ ] Construir pipeline de **Knowledge Distillation** em `lab/src/lite_lab/distillation/` (EmbeddingGemma como Professor congelado -> Modelo Estudante compacto), combinando *Cosine Embedding Loss* + *Relational Similarity Loss (In-batch MSE das matrizes de similaridade)*.
-  * [ ] Exportar o estudante para ONNX INT8 e plugá-lo diretamente no `core-rs` (sem alterar a arquitetura do runtime).
+  * [x] Implementar `Vocabulary Pruner` reduzindo o vocabulário original para `~16.384` (Gemma BPE: `31.84 → 0.84 MiB`, `0 <unk>`) e `8.192` tokens (E5 Unigram: `0.564 MiB`, carga Rust `8.9–10.3 ms`) focados em PT-BR, EN e sintaxe técnica.
+  * [x] Construir pipeline de **Knowledge Distillation** em `lab/src/lite_lab/distillation/` (EmbeddingGemma como Professor congelado -> Modelo Estudante compacto), combinando *Cosine Embedding Loss* + *Relational Similarity Loss* + *KL-Ranking Loss ($\tau=0.05$)* + *MRL `64d`/`128d`* + inicialização *Ridge Procrustes* (GPU Colab L4 sobre `155.835` pares disjuntos).
+  * [x] Exportar o estudante para ONNX (`INT4 b32` e `INT8 Dynamic`, *external data* `mmap`) via `export_tier2_onnx.py` e plugá-lo diretamente no `core-rs` sem alterar a arquitetura do runtime (paridade `1.00000000`, `0/12800` bit diffs em `INT4`).
 * **Definition of Done (DoD):**
-  * Artefato final do modelo `< 25 MB` em disco.
-  * Execução estável em container de `64 MB – 128 MB` de RAM com `Recall@5 >= 90%` nos benchmarks de IoT e CLI.
+  * [x] Artefato final do modelo `< 25 MB` em disco (`T2-RS-I4-128`: **`16.67 MiB`** completo com tokenizador e manifesto — **`72.6×`** menor que `BASE-00`).
+  * [x] Execução estável em container de `64 MB – 128 MB` de RAM (`PROF-T2-EDGE`, `0.5 vCPU`, sem swap: **`cgroup memory.peak = 33.20 MiB`** em `64 MB`!) com `Recall@5 >= 90%` nos benchmarks de IoT (`97.00%`) e CLI (`90.00%`), `RAG NDCG@10 = 92.99%` (`94.25%` retenção) e **`91.58%` retenção composta**.
 
 ---
 

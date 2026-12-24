@@ -1,0 +1,47 @@
+experiment_id: "T3-MCU-64"
+tier: 3
+description: "Dictionary-free FNV-1a signed n-gram hashing + QAT INT8 Residual TinyMLP for ESP32/ESP32-S3 (<350 KB SRAM, zero malloc, zero FPU)"
+
+seed: 42
+
+data:
+  teacher_cache_path: "artifacts/distillation/mcu_teacher_cache_v1.npz"
+  iot_aug_cache_path: "artifacts/distillation/mcu_teacher_iot_aug_v1.npz"
+  benchmarks_dir: "data/benchmarks"
+  val_split_ratio: 0.05
+
+tokenizer:
+  num_buckets: 8192           # Power of 2 -> single-cycle bitmask & 512 KB Flash INT8 table
+  max_norm_len: 512           # Static stack/arena buffer bytes in C
+  char_ngrams: [3, 4]
+  use_word_unigrams: true
+  use_word_bigrams: true
+  signed_hashing: true
+
+model:
+  embedding_dim: 64
+  hidden_dim: 192
+  l2_eps: 1.0e-12
+  res_scale_shift: 4          # Fixed-point residual scaling (16 = 1 << 4)
+
+training:
+  epochs: 30
+  batch_size: 256
+  lr: 4.0e-3
+  weight_decay: 1.0e-4
+  warmup_epochs: 2
+  qat_start_epoch: 10         # Warmup FP32 -> QAT INT8 STE from epoch 10 onward
+  kl_temperature: 0.05
+  w_cosine: 1.0
+  w_kl_rank: 1.6
+  w_rel_mse: 2.0
+  w_sign: 0.20                # Encourages crisp 64-bit binary separation for Hamming search
+  iot_augment_copies: 6       # Light upsampling of disjoint curated IoT/CLI utterances in cache
+  iot_contrastive_batches_per_ep: 40  # Dedicated in-batch polarity hard-negative batches/epoch
+
+export:
+  output_dir: "artifacts/models/tier3_mcu_esp32"
+  weights_bin: "lite_mcu_weights.bin"
+  weights_header: "lite_mcu_weights.h"
+  manifest_file: "model_manifest.json"
+  parity_golden_file: "parity_golden_100.bin"

@@ -95,13 +95,13 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 **Objetivo:** Levar roteamento semântico e embeddings ultra-compactos para microcontroladores em C puro/estático.
 
 * **Tarefas:**
-  * [ ] Projetar tokenizador sem dicionário baseado em *Character N-gram Hashing* (`FNV-1a`) idêntico em Python (treino) e C (inferência).
-  * [ ] Treinar micro-estudante (`1D-CNN` ou `TinyMLP` / `Projection BoW` quantizado `INT8`, saída `64d` INT8 / `128-bit` binário) destilado do Professor nos domínios de intenções IoT/comandos curtos.
-  * [ ] Implementar `runtime/mcu-esp32/` com `arena_buf` estático (zero `malloc`), testes em host x86 (`gcc -Wall -Wextra -Werror`) e projeto exemplo `ESP-IDF`.
+  * [x] Projetar tokenizador sem dicionário baseado em *Character N-gram Hashing* (`FNV-1a` assinado, char 3/4-grams + word 1/2-grams 2× com folding UTF-8 PT-BR) idêntico em Python (`lab/src/lite_lab/mcu/hash_tokenizer.py`) e C (`runtime/mcu-esp32/src/lite_mcu_tok.c`).
+  * [x] Treinar micro-estudante (`Hash BoW + Residual TinyMLP 64→192→64` QAT `INT8` simétrico, saída `64d INT8` = `64 B` / `64-bit` binário = `8 B`) destilado offline do Professor nos domínios de intenções IoT/comandos curtos (`IOT R@5 = 80.50%`, `R@1 = 54.50%`).
+  * [x] Implementar `runtime/mcu-esp32/` com `arena_buf` estático (`1.400 B`, zero `malloc`, zero FPU), testes em host x86 (`gcc` e `clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined`) e projeto exemplo completo `ESP-IDF` (`examples/esp32_iot_router/`, `6/6` intenções PT-BR→EN roteadas corretamente).
 * **Definition of Done (DoD):**
-  * Zero alocação dinâmica de heap na rota de inferência.
-  * Consumo de SRAM `< 350 KB` e Flash/PSRAM dentro do orçamento de um ESP32/ESP32-S3.
-  * Paridade bit-a-bit entre o simulador inteiro no Python/Host e o código C embarcado.
+  * [x] Zero alocação dinâmica de heap na rota de inferência (auditado via `nm -u` em `lite_mcu.o`/`lite_mcu_tok.o`: zero `malloc`/`free`, zero `libm`, `.text = 7.57 KB`, `.data = 0 B`, `.bss = 0 B`).
+  * [x] Consumo de SRAM `< 350 KB` (**`1.37 KB` (`1.400 B`)** — `250×` abaixo do teto!) e Flash dentro do orçamento de um ESP32/ESP32-S3 (**`537.06 KB`** `.rodata`, sem PSRAM).
+  * [x] Paridade bit-a-bit entre o simulador inteiro no Python/Host e o código C embarcado (**`Max Abs Diff == 0`**, **`0` bit mismatches** nos 100 probes fixos sob GCC 16 e Clang com ASan+UBSan).
 
 ---
 

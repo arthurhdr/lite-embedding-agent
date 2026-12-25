@@ -116,10 +116,10 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 ---
 
 ### Evolução Contínua Pós-`v0.1.0` (`v0.2.0` → `v1.0.0`)
-* **`v0.2.0` (Benchmark Público, Ergonomia & SDK — Em Andamento):**
+* **`v0.2.0` (Benchmark Público, Ergonomia & SDK — Concluída):**
   * [x] Benchmark público externo zero-contaminação **MTEB v2 / BEIR / MASSIVE / MTEB(por)** (12 tasks / 14 subsets, `Tatoeba` excluído) contra **9 baselines reais de mercado** + profiler unificado `1T BS=1` (`BENCHMARK.md §6`, `docs/assets/mteb_public_pareto.svg`, Model Cards HF atualizados).
   * [x] Ergonomia zero-fricção (`lite-embed pull <alias>` + `--with-ort` com verificação SHA-256 + detecção automática ORT em 6 camadas + `lite-embed models` + `--model <alias>`).
   * [x] Servidor HTTP OpenAI-compatible ultra-leve (`lite-embed serve`, `/v1/embeddings` `float`/`base64` + `/v1/models` + `/health`, **`41.70 MiB` `cgroup memory.peak`** em container `64 MB` zero-swap, `15.90 ms` HTTP `p50`, paridade `1.00000000`).
-  * [ ] Bindings Python nativos sem PyTorch (**PyO3 / `maturin`** — `runtime/py-lite-embed/` + wheels CI).
+  * [x] Bindings Python nativos sem PyTorch (**PyO3 `abi3-py39` / `maturin`** — `runtime/py-lite-embed/`, zero dependências Python, **`75.89 MiB` Peak RSS**, **`110.7 ms` cold-start**, **`12.7 ms` p50**, paridade `i8 diff = 0` em 100 probes + CI/wheels multi-plataforma).
 * **`v0.3.0` (`lite-embed-edge-v2` Apache-2.0 & Índice Híbrido):** Novo modelo Tier 2 **100% Apache-2.0** (Teacher Apache-2.0 + vocabulário `16k` `< 1 MiB` + *InfoNCE hard-negative retrieval* para fechar o gap em BEIR biomédico `NFCorpus` e superar `multilingual-e5-small` nos 4 eixos em `< 20 MiB`), QAT INT4 nativo, telemetria em hardware físico (RPi / ESP32-S3 mW) e índice persistente `sqlite-vec` + FTS5.
 * **`v1.0.0` (Produção Congelada):** API estável de longa duração (`core-rs` + `mcu-esp32` + Python SDK + OpenAI-compat server), 1D-CNN INT8 embarcada no Tier 3 e artigo técnico revisado.

@@ -65,6 +65,32 @@ jobs:
         working-directory: runtime/core-rs
         run: cargo build --release --locked
 
+  python-sdk-pyo3:
+    name: Python SDK PyO3 (clippy + maturin ABI3 wheel + pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: runtime/py-lite-embed
+      - name: Format & Clippy (-D warnings)
+        working-directory: runtime/py-lite-embed
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+      - name: Build ABI3 wheel & run pytest
+        run: |
+          python3 -m pip install --upgrade pip maturin pytest
+          maturin build --release --locked --manifest-path runtime/py-lite-embed/Cargo.toml --out dist_whl
+          python3 -m pip install dist_whl/*.whl
+          pytest -v runtime/py-lite-embed/tests/test_py_lite_embed.py
+
   c11-mcu-sanitizers:
     name: C11 Static MCU (GCC + Clang ASan/UBSan + Zero-Malloc Audit)
     runs-on: ubuntu-latest

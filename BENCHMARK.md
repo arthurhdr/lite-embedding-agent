@@ -152,6 +152,7 @@ Todo exportador e novo runtime deve passar na verificação de paridade sobre 10
 | `ONNX T2 INT8 Dyn (Python L3)` $\rightarrow$ `core-rs T2 INT8 (Rust L1)` | `0.99815789` | `0.99071493` *(batch `0.9753`, ver 5.3)* | Documentado (fusão `DynamicQuantizeLinear`) | ⚠️ Preferir `INT4 b32` (paridade exata) |
 | `PyTorch INT8 Sim` $\rightarrow$ `mcu-esp32 C Estático` (`100` probes, GCC & Clang ASan+UBSan) | **`1.00000000`** *(exato)* | **`1.00000000`** *(`Max Abs Diff = 0`, `0` bit diffs)* | **Bit-exact** (`Max Abs Diff == 0`) | ✅ Aprovado (`make test-san` & `test-clang`) |
 | `core-rs CLI encode` $\rightarrow$ `core-rs HTTP /v1/embeddings` (`T2-v3 INT4`, `128d` & `64d b64`) | **`1.00000000`** | **`0.99999999`** *(`max diff 6e-8`)* | Média $\ge 0.9999$, Mín $\ge 0.9995$ | ✅ Aprovado (`v0.2-B` + `64 MB` Docker `41.70 MiB` peak) |
+| `core-rs CLI encode` $\rightarrow$ `Python PyO3 lite_embed` (`100` probes, `f32`/`i8`, Python `3.12`/`3.14` ABI3) | **`1.00000000`** | **`0.99999999`** *(`i8 max diff = 0`)* | Média $\ge 0.9999$, `i8 diff == 0` | ✅ Aprovado (`v0.2-C`, `75.89 MiB` RSS, `110.7 ms` cold, `12.7 ms` p50) |
 
 ---
 

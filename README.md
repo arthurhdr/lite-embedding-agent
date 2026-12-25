@@ -106,15 +106,19 @@ resp = client.embeddings.create(model="edge-int4", input=["apagar as luzes do es
 print(len(resp.data[0].embedding), resp.usage.prompt_tokens)
 ```
 
-### 2. Python Pure ONNX Runtime (Zero PyTorch Dependency)
-```python
-from pathlib import Path
-from lite_lab.eval.onnx_backend import OnnxEmbeddingBackend
+### 2. Native Python SDK (`lite-embed` via Rust PyO3 — Zero PyTorch, Zero Python Deps!)
+Install the prebuilt ABI3 wheel (`Python 3.9–3.14`) from [GitHub Releases](https://github.com/arthurhdr/lite-embedding-agent/releases) or build locally with `maturin develop --release -m runtime/py-lite-embed/Cargo.toml`:
 
-engine = OnnxEmbeddingBackend(Path("./models/edge/int4"), num_threads=2)
-q = engine.encode(["apagar as luzes do escritório"], prompt_name="query", target_dim=128)
-d = engine.encode(["Turn off the office lights completely"], prompt_name="document", target_dim=128)
-print(f"Cosine similarity: {float((q @ d.T)[0, 0]):.4f}")
+```python
+from lite_embed import LiteEmbedder
+
+# Auto-pulls 17.2 MiB edge-int4 + official ONNX Runtime with SHA-256 verification
+# Runs in 75.9 MiB RSS, 110.7 ms cold-start, 12.7 ms warm p50 (zero PyTorch / zero NumPy!)
+emb = LiteEmbedder.from_pretrained("edge-int4", threads=1)
+
+vecs = emb.encode(["apagar as luzes do escritório", "Turn off the lights"], dim=128)
+print("Cosine:", emb.similarity("apagar as luzes do escritório", "Turn off the office lights"))
+print("Route:", emb.route("apagar as luzes", {"off": "Turn off office lights", "on": "Turn on lights"}))
 ```
 
 ### 3. Static C11 / ESP32 (`lite-mcu`) — Zero `malloc`, Zero FPU, `1.4 KB` SRAM
@@ -141,7 +145,8 @@ lite-embedding-agent/
 │   ├── src/lite_lab/        # baseline/, compression/, tokenizer/, distillation/, exporters/, mcu/, eval/
 │   └── tests/               # 24 unit & SHA256 integrity tests
 ├── runtime/
-│   ├── core-rs/             # Universal zero-Python Rust engine & `lite-embed` CLI (forbid unsafe)
+│   ├── core-rs/             # Universal zero-Python Rust engine, CLI (`pull`/`serve`/`route`) & HTTP server
+│   ├── py-lite-embed/       # Native Rust PyO3 (`abi3-py39`) Python SDK (zero PyTorch, zero Python deps)
 │   └── mcu-esp32/           # Pure static C11 ESP32 component + host sanitizer tests + ESP-IDF example
 ├── configs/                 # Reproducible YAML experiment configs (zero hardcoded magic numbers)
 ├── data/benchmarks/         # 720-sample bilingual PT-BR/EN benchmark suite + SHA256 manifest.json
@@ -170,7 +175,7 @@ lite-embedding-agent/
 ## Roadmap (`v0.1.0` → `v1.0.0`)
 
 - **`v0.1.0` (Released):** Complete 3-tier system (`core-rs`, `lite-edge` 1M-pair distillation, `mcu-esp32` C11), 5-target release binaries, Hugging Face Collection, CI/CD, and Technical Report.
-- **`v0.2.0` (Current / In Progress):** Official zero-contamination **MTEB v2 / BEIR / MASSIVE / MTEB(por)** public benchmark against 9 market baselines (**done — see §6 of `BENCHMARK.md`**), `lite-embed pull` HF downloader, and PyO3 / C-FFI bindings.
+- **`v0.2.0` (Ready for Release):** Official zero-contamination **MTEB v2 / BEIR / MASSIVE / MTEB(por)** public benchmark against 9 market baselines, zero-friction `lite-embed pull --with-ort` + cache/aliases, OpenAI-compatible `lite-embed serve` (`41.7 MiB` RAM in `64 MB` Docker), and native zero-PyTorch Python SDK (`runtime/py-lite-embed/` PyO3 `abi3-py39`, `75.9 MiB` RSS, `12.7 ms` p50).
 - **`v0.3.0`:** Pure **Apache-2.0** `lite-embed-edge-v2` (16k vocab + InfoNCE hard-negative retrieval to close the biomedical BEIR gap + Apache-2.0 teacher), native QAT INT4, physical RPi/ESP32-S3 mW power telemetry, and persistent `sqlite-vec` / FTS5 indexing.
 
 ---

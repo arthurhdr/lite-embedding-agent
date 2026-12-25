@@ -1,0 +1,37 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "lite-embed"
+version = "0.2.0"
+description = "Ultra-light offline bilingual (PT-BR & EN) semantic embeddings in Python — powered by Rust + ONNX Runtime, zero PyTorch required"
+readme = "../../README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Arthur Hugo da Rosa" }]
+keywords = ["embeddings", "onnx", "edge-ai", "matryoshka", "rust", "offline", "nlp", "rag"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/arthurhdr/lite-embedding-agent"
+Repository = "https://github.com/arthurhdr/lite-embedding-agent"
+Documentation = "https://github.com/arthurhdr/lite-embedding-agent#readme"
+
+[tool.maturin]
+python-source = "python"
+module-name = "lite_embed._lite_embed"
+features = ["pyo3/extension-module"]

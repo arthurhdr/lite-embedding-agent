@@ -20,6 +20,11 @@ and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Added `lite-embed serve` (`tiny_http` synchronous HTTP/1.1, zero Tokio/Hyper, `+0.3 MiB` stripped binary -> `6.8 MiB`) exposing `POST /v1/embeddings` (`float` & IEEE-754 little-endian `base64`, dynamic MRL `dimensions`, exact tokenizer `usage.prompt_tokens`), `GET /v1/models`, and `GET /health`.
   - Defensive production controls: `--max-body-bytes` (`413`), `--max-batch-size` (`400`), optional Bearer `--api-key` / `LITE_EMBED_API_KEY` (`401`), and opt-in `--cors`.
   - Audited inside a **`64 MB` hard-cap zero-swap Docker container (`0.5 vCPU`)** serving `edge-int4`: **`41.70 MiB` `cgroup memory.peak`** (`15.90 ms` HTTP `p50` at `BS=1`), **`51.34 MiB`** under `BS=8` burst, and **`1.00000000`** CLI ↔ HTTP parity (`max_abs_diff = 6e-8`).
+- **Native Zero-PyTorch Python SDK (`v0.2-C`, `runtime/py-lite-embed/`):**
+  - Added Rust PyO3 (`abi3-py39`, Python `3.9–3.14`, `dependencies = []`) extension module exposing `LiteEmbedder.from_pretrained`, `from_dir`, `encode` (`f32`/`i8`/`bits`), `similarity`, `route`, `pull_model`, `pull_ort_runtime`, and `list_models` with GIL release (`py.allow_threads`).
+  - Verified **100-probe bit-exact parity (`i8 max_abs_diff == 0`, `min_cos >= 0.9999999`)** against Rust CLI `lite-embed`.
+  - Audited in pure Python `3.14.10` (zero PyTorch/NumPy/ORT wheel): **`75.89 MiB` Peak RSS** (`21.6×` less RAM than PyTorch FP32), **`110.67 ms` cold-start** (`71.5×` faster), and **`12.73 ms` warm `p50`**.
+  - Added `python-sdk-pyo3` job to `.github/workflows/ci.yml` and 5-platform ABI3 wheel builds (`PyO3/maturin-action`) to `.github/workflows/release.yml`.
 - **Fixed:**
   - Resolved CI `mypy --strict` `disallow_subclassing_any` failure in `lite_lab.eval.mteb_runner` when optional `[bench]` extra (`mteb`) is not installed.
 

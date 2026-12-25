@@ -89,9 +89,46 @@ jobs:
           name: mcu-c11
           path: dist/lite-mcu-esp32-c11-src.tar.gz
 
+  build-python-wheels:
+    name: Build Python ABI3 Wheel (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64
+            args: "--manylinux 2_28"
+          - os: ubuntu-24.04-arm
+            target: aarch64
+            args: "--manylinux 2_28"
+          - os: macos-15-intel
+            target: x86_64
+            args: ""
+          - os: macos-15-intel
+            target: aarch64
+            args: ""
+          - os: windows-latest
+            target: x64
+            args: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --locked --out dist_wheels ${{ matrix.args }}
+          working-directory: runtime/py-lite-embed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whl-${{ matrix.os }}-${{ matrix.target }}
+          path: runtime/py-lite-embed/dist_wheels/*.whl
+
   publish-release:
     name: Publish GitHub Release with SHA256SUMS
-    needs: [build-core-rs, package-mcu-c11]
+    needs: [build-core-rs, package-mcu-c11, build-python-wheels]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

@@ -308,6 +308,18 @@ impl OnnxEngine {
         prompt_name: Option<&str>,
         batch_size: usize,
     ) -> Result<Vec<Vec<f32>>, CoreError> {
+        let (vectors, _) = self.encode_f32_with_usage(texts, dim, prompt_name, batch_size)?;
+        Ok(vectors)
+    }
+
+    /// Encode texts and also return exact non-padding prompt token count for OpenAI `usage`.
+    pub fn encode_f32_with_usage(
+        &self,
+        texts: &[&str],
+        dim: usize,
+        prompt_name: Option<&str>,
+        batch_size: usize,
+    ) -> Result<(Vec<Vec<f32>>, usize), CoreError> {
         let full_dim = self.bundle.manifest.embedding_dim;
         if dim == 0 || dim > full_dim {
             return Err(CoreError::InvalidDimension {
@@ -316,7 +328,7 @@ impl OnnxEngine {
             });
         }
         if texts.is_empty() {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), 0));
         }
 
         let effective_bs = batch_size.max(1);
@@ -324,11 +336,14 @@ impl OnnxEngine {
         let eps = self.bundle.manifest.l2_eps;
 
         let mut all_vectors: Vec<Vec<f32>> = Vec::with_capacity(texts.len());
+        let mut total_tokens: usize = 0;
         let mut guard = self.session.lock().map_err(|_| CoreError::LockPoisoned)?;
 
         for chunk in texts.chunks(effective_bs) {
             let batch = self.tokenizer.encode_batch(chunk, prefix)?;
             let shape = [batch.batch_size, batch.seq_len];
+            let chunk_tokens = batch.attention_mask.iter().filter(|&&m| m > 0).count();
+            total_tokens = total_tokens.saturating_add(chunk_tokens);
 
             let ids_tensor = Tensor::from_array((shape, batch.input_ids))
                 .map_err(|err| CoreError::Inference(err.to_string()))?;
@@ -381,7 +396,7 @@ impl OnnxEngine {
             }
         }
 
-        Ok(all_vectors)
+        Ok((all_vectors, total_tokens))
     }
 
     /// Encode texts into symmetric INT8 vectors using explicit prompt & batch options.

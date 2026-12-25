@@ -8,6 +8,7 @@ pub mod engine;
 pub mod hub;
 pub mod index;
 pub mod manifest;
+pub mod server;
 pub mod tokenizer;
 
 use std::path::PathBuf;
@@ -75,6 +76,9 @@ pub enum CoreError {
 
     #[error("archive extraction error: {0}")]
     Archive(String),
+
+    #[error("HTTP server error: {0}")]
+    Server(String),
 
     #[error("tokenizer error: {0}")]
     Tokenizer(String),

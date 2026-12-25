@@ -18,6 +18,7 @@ use crate::hub::{
     list_models, pull_model, pull_ort_runtime, resolve_cache_root, resolve_model_dir,
     ModelStatusEntry, OrtPullReport, PullOptions, PullReport,
 };
+use crate::server::{serve_until, OnnxServerBackend, ServerConfig};
 use crate::{
     EngineConfig, EngineOptLevel, FlatIndex, IndexEntry, IndexMode, OnnxEngine, SearchHit,
 };
@@ -253,6 +254,48 @@ enum Commands {
 
         /// Query text for intent routing (if omitted, reads lines from stdin).
         query: Option<String>,
+    },
+
+    /// Start an ultra-light OpenAI-compatible HTTP server (`/v1/embeddings`, `/v1/models`, `/health`).
+    Serve {
+        #[command(flatten)]
+        model: ModelArgs,
+
+        /// Interface host to bind (defaults to localhost `127.0.0.1`).
+        #[arg(long, default_value = "127.0.0.1")]
+        host: String,
+
+        /// TCP port to listen on.
+        #[arg(long, default_value_t = 8080)]
+        port: u16,
+
+        /// Default MRL embedding dimension when client omits `dimensions`.
+        #[arg(long)]
+        dim: Option<usize>,
+
+        /// Default prompt key (`query`, `document`, `STS`, or `none`).
+        #[arg(long, default_value = "query")]
+        prompt: String,
+
+        /// Internal inference chunk batch size.
+        #[arg(long, default_value_t = 16)]
+        batch_size: usize,
+
+        /// Maximum texts allowed in a single `/v1/embeddings` request.
+        #[arg(long, default_value_t = 256)]
+        max_batch_size: usize,
+
+        /// Maximum HTTP request body size in bytes (default 2 MiB).
+        #[arg(long, default_value_t = 2_097_152)]
+        max_body_bytes: usize,
+
+        /// Optional Bearer API key for `/v1/*` endpoints (falls back to `LITE_EMBED_API_KEY`).
+        #[arg(long)]
+        api_key: Option<String>,
+
+        /// Enable permissive CORS headers (`Access-Control-Allow-Origin: *`).
+        #[arg(long, default_value_t = false)]
+        cors: bool,
     },
 
     /// Measure native Rust Cold-Start, Warm BS=1 latency, and OS Peak RSS / cgroup peak.
@@ -843,6 +886,43 @@ pub fn run() -> Result<(), String> {
                     })?;
                 }
             }
+            Ok(())
+        }
+
+        Commands::Serve {
+            model,
+            host,
+            port,
+            dim,
+            prompt,
+            batch_size,
+            max_batch_size,
+            max_body_bytes,
+            api_key,
+            cors,
+        } => {
+            let prompt_opt = normalize_prompt(prompt);
+            let engine = build_engine(&model, prompt_opt.clone(), batch_size.max(1))?;
+            let default_dim = dim.unwrap_or_else(|| engine.embedding_dim());
+            let resolved_api_key = api_key
+                .or_else(|| std::env::var("LITE_EMBED_API_KEY").ok())
+                .filter(|s| !s.trim().is_empty());
+
+            let cfg = ServerConfig {
+                bind_addr: format!("{host}:{port}"),
+                default_dim,
+                default_prompt: prompt_opt,
+                batch_size: batch_size.max(1),
+                max_batch_size: max_batch_size.max(1),
+                max_body_bytes: max_body_bytes.max(1024),
+                api_key: resolved_api_key,
+                enable_cors: cors,
+            };
+            let backend = OnnxServerBackend::new(engine, model.threads.max(1));
+            serve_until(&backend, &cfg, None, |ready| {
+                let _ = write_json_line(ready);
+            })
+            .map_err(|err| err.to_string())?;
             Ok(())
         }
 

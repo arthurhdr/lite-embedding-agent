@@ -92,6 +92,18 @@ lite-embed route \
 cat /var/log/app.log | lite-embed route \
   --model edge-int4 \
   --match "disk permission denied error" --threshold 0.55
+
+# 3. Drop-in OpenAI-compatible /v1/embeddings server (41.7 MiB RAM in 64 MB container!)
+lite-embed serve --model edge-int4 --port 8080 --dim 128 --threads 2
+```
+
+Use directly with the standard `openai` SDK, LangChain, LlamaIndex, or OpenWebUI (zero code changes):
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="local")
+resp = client.embeddings.create(model="edge-int4", input=["apagar as luzes do escritório"], dimensions=128)
+print(len(resp.data[0].embedding), resp.usage.prompt_tokens)
 ```
 
 ### 2. Python Pure ONNX Runtime (Zero PyTorch Dependency)

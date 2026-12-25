@@ -16,6 +16,10 @@ and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Added `lite-embed pull <alias|owner/repo[:subdir]>` (`edge-int4`, `edge-int8`, `edge-fp32`, `core-int4`, `core-int8`) with pure-Rust HTTPS (`ureq` + `rustls`), atomic `.part` writes, local XDG cache (`~/.cache/lite-embed/`), and mandatory `model_manifest.json` SHA-256 verification.
   - Added `--with-ort` / `--ort-only` bootstrapper fetching official Microsoft ONNX Runtime (`v1.32.0`) archives with pinned SHA-256 verification, plus 6-layer `libonnxruntime` auto-discovery (managed cache, executable dir, `VIRTUAL_ENV`/`CONDA_PREFIX`, OS system dirs).
   - Added `lite-embed models` registry inspection and `--model <alias>` support across `encode`, `index`, `query`, `route`, and `bench` (preserving backward-compatible `--model-dir`).
+- **OpenAI-Compatible Local HTTP Server (`v0.2-B`, `runtime/core-rs/src/server.rs`):**
+  - Added `lite-embed serve` (`tiny_http` synchronous HTTP/1.1, zero Tokio/Hyper, `+0.3 MiB` stripped binary -> `6.8 MiB`) exposing `POST /v1/embeddings` (`float` & IEEE-754 little-endian `base64`, dynamic MRL `dimensions`, exact tokenizer `usage.prompt_tokens`), `GET /v1/models`, and `GET /health`.
+  - Defensive production controls: `--max-body-bytes` (`413`), `--max-batch-size` (`400`), optional Bearer `--api-key` / `LITE_EMBED_API_KEY` (`401`), and opt-in `--cors`.
+  - Audited inside a **`64 MB` hard-cap zero-swap Docker container (`0.5 vCPU`)** serving `edge-int4`: **`41.70 MiB` `cgroup memory.peak`** (`15.90 ms` HTTP `p50` at `BS=1`), **`51.34 MiB`** under `BS=8` burst, and **`1.00000000`** CLI ↔ HTTP parity (`max_abs_diff = 6e-8`).
 - **Fixed:**
   - Resolved CI `mypy --strict` `disallow_subclassing_any` failure in `lite_lab.eval.mteb_runner` when optional `[bench]` extra (`mteb`) is not installed.
 

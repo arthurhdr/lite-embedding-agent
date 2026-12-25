@@ -1,0 +1,68 @@
+experiment_id: "T2-DIST-256-V4-EDGE-V2-MIT"
+tier: 2
+license: "MIT"
+description: "v0.3.0 lite-embed-edge-v2 (100% MIT): BAAI/bge-m3 1024d Teacher -> 12L E5-small 16.4k Unigram + 256d MRL [64,128,256] trained with KL-Ranking + InfoNCE + PCA-Procrustes on 1.2M zero-contamination bilingual/retrieval/biomedical pairs"
+
+seed: 42
+
+corpus:
+  target_total_pairs: 1200000
+  val_pairs: 3000
+  # Zero-contamination: Tatoeba and all MTEB/internal benchmark eval splits are strictly excluded.
+  caps:
+    mmarco_pt: 220000
+    msmarco_en: 140000
+    natural_questions: 80000
+    pubmed_biomed: 120000
+    specter_sciq_sci: 100000
+    xnli_pt_entailment: 120000
+    xnli_pt_contradiction_pairs: 35000
+    paws_x_pt: 25000
+    wikimatrix_en_pt: 140000
+    talks_en_pt: 100000
+    all_nli_en: 100000
+    stackexchange_tech: 100000
+    codesearchnet: 90000
+    wiki_pt: 80000
+    wiki_en: 50000
+    curated_polarity_upsample: 18
+
+tokenizer:
+  target_vocab_size: 16384
+  domain_boost_factor: 25
+
+teacher:
+  model_id: "BAAI/bge-m3"
+  license: "MIT"
+  dtype: "float16"
+  max_seq_length: 256
+  full_dim: 1024
+  pca_dim: 256
+  pca_fit_samples: 50000
+  encode_batch_size: 128
+  chunk_size: 32768
+
+student:
+  arch: "e5_small_pruned_16k"
+  base_model_id: "intfloat/multilingual-e5-small"
+  keep_layers: 12
+  vocab_size: 16384
+  output_dim: 256
+  mrl_dims: [64, 128, 256]
+  max_seq_length: 256
+  l2_eps: 1.0e-12
+  epochs: 3
+  pair_batch_size: 96         # 192 texts/step -> 192x192 full-1024d Teacher KL + 96x96 InfoNCE
+  lr_backbone: 1.0e-4
+  lr_new: 3.5e-4
+  weight_decay: 1.0e-2
+  warmup_ratio: 0.06
+  kl_temperature: 0.05
+  infonce_temperature: 0.04
+  w_cosine: 1.0
+  w_kl_rank: 2.0
+  w_infonce: 1.0
+  w_rel_mse: 2.0
+  w_mrl128: 0.45
+  w_mrl64: 0.35
+  procrustes_samples: 16000

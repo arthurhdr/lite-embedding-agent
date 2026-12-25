@@ -169,14 +169,22 @@ def load_student_from_checkpoint(checkpoint_path: Path) -> tuple[nn.Module, dict
             output_dim=output_dim,
             l2_eps=l2_eps,
         )
+        teacher_id = str(ckpt.get("teacher_model_id", "google/embeddinggemma-300m"))
+        default_lic = (
+            "MIT"
+            if "bge-m3" in teacher_id.lower()
+            else "MIT (student backbone) / Gemma Terms of Use (teacher distillation)"
+        )
+        mrl_dims = list(ckpt.get("mrl_dims", [64, output_dim]))
         meta = {
             "arch": arch,
             "base_model": (
                 f"{ckpt.get('base_model_id', 'intfloat/multilingual-e5-small')} "
-                "(distilled from google/embeddinggemma-300m)"
+                f"(distilled from {teacher_id})"
             ),
-            "license": "MIT (student backbone) / Gemma Terms of Use (teacher distillation)",
+            "license": str(ckpt.get("license", default_lic)),
             "output_dim": output_dim,
+            "mrl_dims": mrl_dims,
             "l2_eps": l2_eps,
         }
     else:
@@ -248,7 +256,7 @@ def _write_manifest(
         "export_mode": export_mode,
         "max_seq_length": max_seq_length,
         "embedding_dim": int(meta["output_dim"]),
-        "supports_mrl_dims": [64, int(meta["output_dim"])],
+        "supports_mrl_dims": list(meta.get("mrl_dims", [64, int(meta["output_dim"])])),
         "normalization": "l2",
         "l2_eps": float(meta["l2_eps"]),
         "binary_packing_supported": True,

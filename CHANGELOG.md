@@ -4,6 +4,15 @@ All notable changes to `lite-embedding-agent` are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **External Public MTEB v2 / BEIR / MASSIVE / MTEB(por) Benchmark (`configs/public_mteb_benchmark.yaml`):**
+  - Reproducible zero-contamination external evaluation suite (`lab/src/lite_lab/eval/mteb_runner.py`, `public_resource_profiler.py`, `scripts/summarize_mteb.py`) covering **12 official MTEB v2 tasks (14 subsets, `Tatoeba` excluded)** against **9 real-world market baselines** (`embeddinggemma-300m`, `multilingual-e5-small`, `granite-embedding-107m-multilingual`, `paraphrase-multilingual-MiniLM-L12-v2`, `bge-small-en-v1.5`, `all-MiniLM-L6-v2`, `snowflake-arctic-embed-xs`, `potion-multilingual-128M`, `static-similarity-mrl-multilingual-v1`).
+  - Unified local 1-thread (`BS=1`) CPU resource profiling (active runtime disk footprint, isolated `VmHWM` Peak RSS, pure offline cold-start median, warm `p50`/`p95`).
+  - Publication-grade Pareto Frontier vector chart (`docs/assets/mteb_public_pareto.svg`) and full per-task tables in `BENCHMARK.md §6`, `README.md`, and `docs/paper/technical_report.md`.
+  - Key external results: **`lite-embed-core-v1 (240.4 MiB)`** retains **`97.98%`** of `embeddinggemma-300m` (`77.27` vs `78.86`); **`lite-embed-edge-v1 (17.2 MiB, 34.7 MiB RAM)`** achieves **`64.55` Overall-14 / `69.37` PT / `72.80` Short-7**, outperforming its own `470 MiB` initialization backbone (`multilingual-e5-small`) on 7 of 14 subsets and `Short-7` (`72.80` vs `72.31`) at `27×` smaller disk and `28×` less RAM.
+
 ## [0.1.0] - 2026-12-24
 
 Initial public foundational release covering all three hardware tiers (`lite-core`, `lite-edge`, `lite-mcu`), universal zero-Python Rust CLI (`lite-embed`), static zero-malloc C11 ESP32 runtime, bilingual PT-BR/EN benchmark suite (`720` samples), and Technical Report.

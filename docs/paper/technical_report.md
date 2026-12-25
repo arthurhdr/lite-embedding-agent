@@ -102,17 +102,45 @@ For microcontrollers without an OS, dynamic heap, or FPU (`ESP32`, `ESP32-S3`, `
 
 ---
 
-## 6. Pareto Frontier Summary
+## 6. Pareto Frontier & External Public MTEB v2 Validation
 
 ![Pareto Frontier](docs/assets/pareto_ram_quality.svg)
 
 Spanning `BASE-00` to `T3-MCU-64`, `lite-embedding-agent` delivers **4 orders of magnitude in RAM reduction (`1,640 MiB -> 1.4 KB`)**, **`2,308×` disk/Flash reduction**, and **`15,696×` host latency reduction**, with **`T2-RS-I4-128-V3`** standing out as the universal edge sweet spot (`17.2 MiB`, `34.7 MiB` RAM, `93.82%` composite, `98.07%` Mean R@5).
 
+### 6.1. Zero-Contamination Public MTEB v2 / BEIR / MASSIVE Benchmark
+
+To rule out overfitting to our curated 720-sample suite, we evaluated all published artifacts against **9 external market baselines** on **12 official MTEB v2 tasks (`14` subsets: `Assin2STS`, `Assin2RTE`, `SICK-BR-STS`, `MassiveIntentClassification` PT & EN, `BelebeleRetrieval` PT & cross-lingual PT↔EN, `MultilingualNanoMSMARCORetrieval` PT, `SciFact`, `NFCorpus`, `ArguAna`, `STSBenchmark`, `Banking77Classification`)**, excluding `Tatoeba` to guarantee strict zero contamination, with official per-model prompts and unified single-thread local CPU profiling (`mteb==2.28.16`, `configs/public_mteb_benchmark.yaml`):
+
+![Public MTEB v2 Pareto Frontier](docs/assets/mteb_public_pareto.svg)
+
+| Model | Disk (MiB) | Peak RSS (`1T`) | Cold-Start (`1T`) | PT Avg (6) | XL PT↔EN (2) | EN BEIR (3) | Short-7 Avg | **Overall (14)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `google/embeddinggemma-300m` | `1,210.8` | `1,226.6 MiB` | `8,095 ms` | `78.65` | `95.58` | `60.67` | `82.72` | `78.86` |
+| **`lite-embed-core-v1 (INT4 256d)`** | **`240.4`** | **`356.3 MiB`** *(Rust)* | `1,665 ms` | **`77.25`** | **`92.97`** | **`58.29`** | **`82.01`** | **`77.27`** (`98.0%`) |
+| `intfloat/multilingual-e5-small` | `470.0` | `981.4 MiB` | `8,260 ms` | `72.06` | `87.17` | `45.96` | `72.31` | `68.78` |
+| `ibm-granite/granite-embedding-107m-multilingual` | `217.6` | `946.5 MiB` | `7,685 ms` | `67.96` | `88.68` | `47.01` | `69.02` | `67.26` |
+| **`lite-embed-edge-v1 (INT4 128d)`** | **`17.2`** | **`34.7 MiB`** *(Rust)* | **`83.2 ms`** | **`69.37`** | **`80.07`** | `36.72` | **`72.80`** | **`64.55`** |
+| **`lite-embed-edge-v1 (INT8 128d)`** | `26.2` | **`45.6 MiB`** *(Rust)* | **`84.6 ms`** | `68.72` | `79.42` | `35.44` | **`72.50`** | **`63.86`** |
+| `paraphrase-multilingual-MiniLM-L12-v2` | `476.4` | `917.4 MiB` | `7,037 ms` | `66.77` | `80.84` | `29.01` | `72.90` | `62.27` |
+| **`lite-embed-edge-v1 (INT4 64d MRL)`** | **`17.2`** | **`34.7 MiB`** *(Rust)* | **`83.2 ms`** | `66.58` | `69.68` | `29.69` | `70.32` | **`59.65`** |
+| `BAAI/bge-small-en-v1.5 (EN)` | `128.2` | `682.7 MiB` | `5,874 ms` | `54.57` | `51.22` | `54.87` | `65.78` | `59.49` |
+| `static-similarity-mrl-multilingual-v1` | `416.1` | `952.9 MiB` | `4,911 ms` | `58.52` | `70.83` | `38.82` | `65.57` | `58.71` |
+| `all-MiniLM-L6-v2 (EN)` | `87.4` | `627.1 MiB` | `6,025 ms` | `50.27` | `43.77` | `48.80` | `64.06` | `54.61` |
+| `minishlab/potion-multilingual-128M` | `512.5` | `2,438.1 MiB` | `6,369 ms` | `53.90` | `64.30` | `34.20` | `60.76` | `53.84` |
+| `snowflake-arctic-embed-xs (EN)` | `87.0` | `606.1 MiB` | `5,957 ms` | `50.08` | `46.84` | `49.42` | `58.60` | `53.09` |
+| **`lite-embed-mcu-v1 (C11 INT8 64d)`** | **`0.52`** | **`0.0014 MiB`** *(SRAM)* | **`< 0.01 ms`** | — | — | — | **`49.22`** | *(MCU Short-7)* |
+
+**Key External Findings:**
+1. **`lite-embed-core-v1` (`240.4 MiB`)** retains **`97.98%`** of full `embeddinggemma-300m` (`77.27` vs `78.86`) while outperforming `multilingual-e5-small` (`+8.49`) at half the disk size and `granite-107m-multilingual` (`+10.01`).
+2. **`lite-embed-edge-v1` (`17.2 MiB`, `34.7 MiB` RAM)** beats its own `470 MiB` initialization backbone (`multilingual-e5-small`) on **7 of 14 public MTEB subsets** and on `Short-7` (`72.80` vs `72.31`), beats `granite-107m-multilingual` on Portuguese (`69.37` vs `67.96`), and dominates static lookup baselines (`+5.84` over `static-similarity-mrl-multilingual-v1`; `+10.71` over `potion-multilingual-128M` at **`70×` less RAM**).
+3. **Diagnostic Error Analysis (`NFCorpus = 18.16`):** The primary gap vs. `470 MiB` multilingual transformers occurs on rare-term English biomedical retrieval (`NFCorpus`), directly traceable to our aggressive `10.2k` PT/EN/CLI vocabulary pruning and lack of InfoNCE hard-negative long-passage training — providing a concrete target for `lite-embed-edge-v2`.
+
 ---
 
 ## 7. Limitations & Future Work (`v0.2` → `v1.0`)
 
-1. **Physical Edge Hardware Telemetry:** All Tier 1–2 constrained numbers were measured via strict zero-swap Linux `cgroups` containers on x86_64, and Tier 3 latency on host x86_64 (`8.17 µs`). Direct measurements on physical Raspberry Pi Zero 2 W / RPi 5 and ESP32-S3 (`esp_timer` + mW power draw) are planned for `v0.2.0`.
-2. **Benchmark Scale:** Our `720`-sample curated suite isolates target domains cleanly with zero leakage; `v0.3.0` will add a 3,000+ sample expansion and external MTEB-PT / MIRACL-PT validation.
-3. **Tier 3 Polarity Ceiling:** A dictionary-free bag-of-n-grams MLP achieves `80.5%` `IOT R@5` and `6/6` on focused smart-home routing tables, but lags attention models on 40-way fine-grained R@1 (`54.5%`). Exploring compact 1D depthwise-separable convolutions (INT8) in `< 16 KB` SRAM is an active `v0.2` direction.
+1. **Physical Edge Hardware Telemetry:** All Tier 1–2 constrained numbers were measured via strict zero-swap Linux `cgroups` containers on x86_64, and Tier 3 latency on host x86_64 (`8.17 µs`). Direct measurements on physical Raspberry Pi Zero 2 W / RPi 5 and ESP32-S3 (`esp_timer` + mW power draw) are planned next.
+2. **Rare-Term Biomedical BEIR & Permissive Licensing (`v0.3.0`):** Expanding vocabulary from `10.2k -> 16k` (`< 1 MiB`), adding InfoNCE hard-negative retrieval supervision, and distilling from a purely Apache-2.0 teacher (`lite-embed-edge-v2`) will close the `NFCorpus` gap while removing Gemma license constraints for commercial deployment.
+3. **Tier 3 Polarity Ceiling:** A dictionary-free bag-of-n-grams MLP achieves `80.5%` `IOT R@5`, `49.22` public MTEB `Short-7`, and `6/6` on focused smart-home routing tables, but lags attention models on 40-way fine-grained R@1 (`54.5%`). Exploring compact 1D depthwise-separable convolutions (INT8) in `< 16 KB` SRAM is an active direction.
 4. **Native Language Bindings:** Exposing `core-rs` via PyO3 (Python wheels) and C-FFI (`liblite_core.so`) + adding `lite-embed pull <hf-repo>` for one-command model downloads.

@@ -166,3 +166,85 @@ Todo exportador e novo runtime deve passar na verificação de paridade sobre 10
 * **2026-12-23 — `T2-B v1` (`multilingual-e5-small` cortado de 12 → 8 camadas + `16k` Unigram, `20.88M` params, 6 épocas na L4):** Alcançou `88.27%` composta (`IOT R@5 = 94.50%`, `RAG NDCG@10 = 91.48%`, `STS = 95.13%`), ficando a apenas `~3 p.p.` do gate em `CLI R@5` (`86.88%`) devido ao corte das 4 camadas finais e à cabeça `384→128` inicializada aleatoriamente. **Decisão:** Corrigido no **`T2-B v2`** mantendo todas as **12 camadas intactas** + **vocabulário `8.192` tokens** + **inicialização Ridge Procrustes fechada**, fechando a Fase 4 em **`16.67 MiB`** (`INT4`) com **`91.58%` composta** e **`97.0%` IOT / `90.0%` CLI `R@5`**.
 * **2026-12-23 — Paridade `ONNX INT8 Dynamic` entre Python ORT (`Level3`) e Rust `core-rs` (`Level1`):** O operador `DynamicQuantizeLinear` apresenta diferença de fusão entre níveis de otimização do grafo ORT (`mean_cos = 0.9982`, `min_cos = 0.9907`) além de sensibilidade à escala de ativação em *batch* (`0.9753`). Em contraste, **`T2-RS-I4-128` (`MatMulNBits + GatherBlockQuantized b32`)** atingiu paridade **`1.00000000` (`min = 0.99999995`, `0` diff `i8`, `0/12800` bit diffs)**, menor disco (`16.67 MiB` vs `25.35 MiB`), menor RAM (`33.2 MiB` vs `44.6 MiB`) e maior qualidade (`91.58%` vs `91.26%`). **Decisão:** Eleger **`T2-RS-I4-128`** como artefato padrão do Tier 2 e manter `T2-RS-I8-128` como variante opcional de latência sub-10ms.
 * **2026-12-24 — `T3-MCU-64 v1` (Hash BoW `1×` peso + supervisão `64d` sem lotes contrastivos de polaridade):** Atingiu apenas `IOT R@1 = 44.0%`, `R@5 = 70.5%` porque tokens curtos de polaridade (`"on"`, `"off"`, `"acende"`, `"apaga"`) representavam apenas ~4% das features frente a 60+ char n-grams e `97%` dos lotes eram diálogos genéricos. **Decisão:** Aplicado peso `2×` em unigrams/bigrams de palavras + supervisão `KL-Ranking` contra a geometria `128d` do Teacher + `40` lotes contrastivos IoT/época + `hidden_dim = 192`, elevando `IOT R@1` em **`+10.5 p.p.` (`44.0% → 54.5%`)** e `IOT R@5` em **`+10.0 p.p.` (`70.5% → 80.5%`)** em apenas `537 KB` Flash e `1.4 KB` SRAM.
+
+---
+
+## 6. Benchmarks Públicos Externos (MTEB v2 / BEIR / MASSIVE / MTEB(por)) vs. 9 Baselines de Mercado
+
+Para validar nossos modelos publicados fora da suíte curada interna de 720 amostras, avaliamos os **artefatos exatos de produção** (`lite-embed-edge-v1`, `lite-embed-core-v1`, `lite-embed-mcu-v1`) contra **9 baselines públicos de mercado** usando **`mteb==2.28.16`** (`configs/public_mteb_benchmark.yaml`, reprodutível via `lab/src/lite_lab/eval/mteb_runner.py`, `public_resource_profiler.py` e `scripts/summarize_mteb.py`).
+
+### 6.1. Protocolo Zero-Contaminação e Medição Justa
+
+* **Higiene Zero-Contaminação:** `Tatoeba` foi **explicitamente excluído** da bateria pública porque `T2-B v3` usou `140k` pares `Tatoeba en-pt` no corpus de destilação. Todas as 12 tasks abaixo (`14` subsets avaliados) são 100% fora do treino.
+* **Zero Handicap aos Competidores:** Cada baseline recebeu seus **prompts oficiais** recomendados pelo autor (`query:`/`passage:` no `multilingual-e5-small`, `Represent this sentence...` no `bge-small-en-v1.5` e `snowflake-arctic-embed-xs`, prompts oficiais de busca/STS no `embeddinggemma-300m`).
+* **Paridade ONNX CPU ↔ CUDA Auditada:** As 7 primeiras tasks do `lite-embed-edge-v1 (INT4 128d)` foram cruzadas entre CPU local e ORT-CUDA (`T4`), confirmando diferença **`0.00`** até a segunda casa decimal (`Assin2STS 73.69`, `Assin2RTE 81.69`, `SICK-BR 76.06`, `Massive_por 61.05`, `Belebele 80.80`, `NanoMSMARCO 41.50`, `SciFact 46.92`).
+* **Profiler Unificado de Recursos (`1 Thread`, `BS=1`, CPU Local):** Todos os 14 modelos foram perfilados sequencialmente na mesma máquina em subprocessos isolados (`OMP/OPENBLAS/MKL=1`, `local_files_only=True` no cold-start offline após cache, `VmHWM` Peak RSS real, e contagem de disco restrita **apenas** ao formato ativo de pesos + tokenizer, excluindo cópias duplicadas `.bin`/`.onnx`/`flax`/`tf` nos repos HF). Para nossos modelos, exibimos o runtime nativo de produção (Rust `core-rs` / C11) junto ao valor medido em Python (`Py:`).
+
+![Public MTEB v2 Pareto Frontier](docs/assets/mteb_public_pareto.svg)
+
+### 6.2. Leaderboard Geral (14 Subsets Oficiais MTEB v2 + Recursos Locais `1T`, `BS=1`)
+
+| Model | License | Dim | Disk (MiB) | Peak RSS (MiB) | Cold-Start (ms) | Warm `p50` (ms) | PT Avg (6) | XL PT↔EN (2) | EN BEIR (3) | EN STS/Intent (3) | **Overall (14)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `google/embeddinggemma-300m` | `Gemma` | `768` | `1,210.8` | `1,226.6` | `8,094.5` | `156.0` | `78.65` | `95.58` | `60.67` | `86.33` | `78.86` |
+| **`lite-embed-core-v1 (INT4 256d)`** | `Gemma` | `256` | **`240.4`** | **`356.3`** *(Py: `414.2`)* | **`1,665.0`** *(Py: `1,759.8`)* | **`63.3`** *(Py: `122.5`)* | **`77.25`** | **`92.97`** | **`58.29`** | **`85.83`** | **`77.27`** |
+| `intfloat/multilingual-e5-small` | `MIT` | `384` | `470.0` | `981.4` | `8,260.3` | `33.7` | `72.06` | `87.17` | `45.96` | `72.80` | `68.78` |
+| `ibm-granite/granite-embedding-107m-multilingual` | `Apache-2.0` | `384` | `217.6` | `946.5` | `7,684.6` | `54.4` | `67.96` | `88.68` | `47.01` | `71.82` | `67.26` |
+| **`lite-embed-edge-v1 (INT4 128d)`** ⭐ | `MIT + Gemma` | `128` | **`17.2`** | **`34.7`** *(Py: `99.3`)* | **`83.2`** *(Py: `292.9`)* | **`15.7`** *(Py: `24.8`)* | **`69.37`** | **`80.07`** | **`36.72`** | **`72.36`** | **`64.55`** |
+| **`lite-embed-edge-v1 (INT8 128d)`** | `MIT + Gemma` | `128` | `26.2` | **`45.6`** *(Py: `107.1`)* | **`84.6`** *(Py: `296.9`)* | **`8.1`** *(Py: `13.7`)* | `68.72` | `79.42` | `35.44` | `72.17` | **`63.86`** |
+| `paraphrase-multilingual-MiniLM-L12-v2` | `Apache-2.0` | `384` | `476.4` | `917.4` | `7,037.1` | `30.3` | `66.77` | `80.84` | `29.01` | `74.18` | `62.27` |
+| **`lite-embed-edge-v1 (INT4 64d MRL)`** | `MIT + Gemma` | `64` | **`17.2`** | **`34.7`** *(Py: `99.2`)* | **`83.2`** *(Py: `294.9`)* | `15.7` *(Py: `24.9`)* | `66.58` | `69.68` | `29.69` | `69.07` | **`59.65`** |
+| `BAAI/bge-small-en-v1.5 (EN)` | `MIT` | `384` | `128.2` | `682.7` | `5,874.4` | `35.8` | `54.57` | `51.22` | `54.87` | `79.46` | `59.49` |
+| `static-similarity-mrl-multilingual-v1` | `Apache-2.0` | `1024` | `416.1` | `952.9` | `4,910.7` | `0.3` | `58.52` | `70.83` | `38.82` | `70.89` | `58.71` |
+| `all-MiniLM-L6-v2 (EN)` | `Apache-2.0` | `384` | `87.4` | `627.1` | `6,024.6` | `16.4` | `50.27` | `43.77` | `48.80` | `76.34` | `54.61` |
+| `minishlab/potion-multilingual-128M` | `MIT` | `256` | `512.5` | `2,438.1` | `6,368.9` | `0.03` | `53.90` | `64.30` | `34.20` | `66.40` | `53.84` |
+| `snowflake-arctic-embed-xs (EN)` | `Apache-2.0` | `384` | `87.0` | `606.1` | `5,957.1` | `20.3` | `50.08` | `46.84` | `49.42` | `66.92` | `53.09` |
+
+### 6.3. Detalhamento Granular por Task (Todos os 14 Subsets MTEB v2)
+
+| Model | Assin2 STS | Assin2 RTE | SICK-BR | Massive PT | Belebele PT | NanoMS PT | Belebele PT→EN | Belebele EN→PT | SciFact | NFCorpus | ArguAna | STSB | Massive EN | Banking77 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `google/embeddinggemma-300m` | `79.86` | `87.95` | `79.74` | `72.48` | `95.16` | `56.70` | `95.65` | `95.51` | `77.05` | `38.69` | `66.26` | `88.18` | `81.32` | `89.49` |
+| **`lite-embed-core-v1 (INT4 256d)`** | `79.17` | `87.38` | `79.52` | `70.52` | `93.19` | `53.74` | `93.33` | `92.61` | `74.90` | `35.70` | `64.26` | `88.19` | `80.50` | `88.79` |
+| `intfloat/multilingual-e5-small` | `73.26` | `79.03` | `75.36` | `60.12` | `90.61` | `53.96` | `90.49` | `83.86` | `65.50` | `30.18` | `42.20` | `84.11` | `63.86` | `70.44` |
+| `ibm-granite/granite-embedding-107m-multilingual` | `66.28` | `71.86` | `69.37` | `60.15` | `88.27` | `51.82` | `88.94` | `88.42` | `62.99` | `26.50` | `51.54` | `76.99` | `62.52` | `75.94` |
+| **`lite-embed-edge-v1 (INT4 128d)`** | `73.69` | `81.69` | `76.06` | `61.05` | `82.25` | `41.50` | `81.49` | `78.66` | `46.92` | `18.16` | `45.07` | `78.82` | `65.25` | `73.02` |
+| **`lite-embed-edge-v1 (INT8 128d)`** | `73.10` | `81.01` | `75.95` | `60.92` | `81.67` | `39.65` | `80.91` | `77.93` | `44.31` | `18.33` | `43.67` | `78.31` | `65.39` | `72.82` |
+| `paraphrase-multilingual-MiniLM-L12-v2` | `71.46` | `81.82` | `76.20` | `58.31` | `81.17` | `31.64` | `80.34` | `81.35` | `34.73` | `16.75` | `35.54` | `84.41` | `64.07` | `74.06` |
+| **`lite-embed-edge-v1 (INT4 64d MRL)`** | `72.38` | `80.82` | `75.04` | `56.77` | `73.11` | `41.36` | `72.41` | `66.95` | `37.66` | `13.07` | `38.35` | `77.76` | `60.60` | `68.86` |
+| `BAAI/bge-small-en-v1.5 (EN)` | `56.61` | `60.82` | `60.40` | `44.25` | `69.70` | `35.62` | `63.51` | `38.92` | `70.05` | `34.33` | `60.22` | `85.87` | `70.76` | `81.76` |
+| `static-similarity-mrl-multilingual-v1` | `62.51` | `65.78` | `64.66` | `53.39` | `72.75` | `32.05` | `72.82` | `68.85` | `49.59` | `22.76` | `44.10` | `79.94` | `59.81` | `72.93` |
+| `all-MiniLM-L6-v2 (EN)` | `56.44` | `61.06` | `58.17` | `43.76` | `54.63` | `27.58` | `53.39` | `34.16` | `64.63` | `31.60` | `50.17` | `82.03` | `66.93` | `80.05` |
+| `minishlab/potion-multilingual-128M` | `53.17` | `59.02` | `59.85` | `54.11` | `70.01` | `27.24` | `67.77` | `60.82` | `45.14` | `17.31` | `40.15` | `71.75` | `58.91` | `68.53` |
+| `snowflake-arctic-embed-xs (EN)` | `54.13` | `59.22` | `56.08` | `39.97` | `60.08` | `30.99` | `55.55` | `38.14` | `63.90` | `30.96` | `53.41` | `69.98` | `59.28` | `71.51` |
+
+### 6.4. Comparativo de Comandos Curtos / Intenções / STS (7 Tasks — Incluindo Tier 3 ESP32 `537 KB`)
+
+| Model | Disk (MiB) | Peak RAM (MiB) | Warm `p50` (ms) | Assin2 STS | Assin2 RTE | SICK-BR | Massive PT | STSB | Massive EN | Banking77 | **Short-7 Avg** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `google/embeddinggemma-300m` | `1,210.8` | `1,226.6` | `156.0` | `79.86` | `87.95` | `79.74` | `72.48` | `88.18` | `81.32` | `89.49` | `82.72` |
+| **`lite-embed-core-v1 (INT4 256d)`** | `240.4` | `356.3` | `63.3` | `79.17` | `87.38` | `79.52` | `70.52` | `88.19` | `80.50` | `88.79` | **`82.01`** |
+| `paraphrase-multilingual-MiniLM-L12-v2` | `476.4` | `917.4` | `30.3` | `71.46` | `81.82` | `76.20` | `58.31` | `84.41` | `64.07` | `74.06` | `72.90` |
+| **`lite-embed-edge-v1 (INT4 128d)`** ⭐ | **`17.2`** | **`34.7`** | **`15.7`** | **`73.69`** | **`81.69`** | **`76.06`** | **`61.05`** | `78.82` | **`65.25`** | **`73.02`** | **`72.80`** |
+| **`lite-embed-edge-v1 (INT8 128d)`** | `26.2` | `45.6` | **`8.1`** | `73.10` | `81.01` | `75.95` | `60.92` | `78.31` | `65.39` | `72.82` | **`72.50`** |
+| `intfloat/multilingual-e5-small` | `470.0` | `981.4` | `33.7` | `73.26` | `79.03` | `75.36` | `60.12` | `84.11` | `63.86` | `70.44` | `72.31` |
+| **`lite-embed-edge-v1 (INT4 64d MRL)`** | **`17.2`** | **`34.7`** | `15.7` | `72.38` | `80.82` | `75.04` | `56.77` | `77.76` | `60.60` | `68.86` | **`70.32`** |
+| `ibm-granite/granite-embedding-107m-multilingual` | `217.6` | `946.5` | `54.4` | `66.28` | `71.86` | `69.37` | `60.15` | `76.99` | `62.52` | `75.94` | `69.02` |
+| `BAAI/bge-small-en-v1.5 (EN)` | `128.2` | `682.7` | `35.8` | `56.61` | `60.82` | `60.40` | `44.25` | `85.87` | `70.76` | `81.76` | `65.78` |
+| `static-similarity-mrl-multilingual-v1` | `416.1` | `952.9` | `0.3` | `62.51` | `65.78` | `64.66` | `53.39` | `79.94` | `59.81` | `72.93` | `65.57` |
+| `all-MiniLM-L6-v2 (EN)` | `87.4` | `627.1` | `16.4` | `56.44` | `61.06` | `58.17` | `43.76` | `82.03` | `66.93` | `80.05` | `64.06` |
+| `minishlab/potion-multilingual-128M` | `512.5` | `2,438.1` | `0.03` | `53.17` | `59.02` | `59.85` | `54.11` | `71.75` | `58.91` | `68.53` | `60.76` |
+| `snowflake-arctic-embed-xs (EN)` | `87.0` | `606.1` | `20.3` | `54.13` | `59.22` | `56.08` | `39.97` | `69.98` | `59.28` | `71.51` | `58.60` |
+| **`lite-embed-mcu-v1 (C11 INT8 64d)`** | **`0.524`** | **`0.0014`** | **`0.008`** | `50.74` | `62.46` | `54.88` | `39.29` | `51.52` | `40.48` | `45.18` | **`49.22`** |
+
+### 6.5. Análise Científica Honesta: Onde Vencemos vs. Onde `v0.3.0` Deve Evoluir
+
+1. **Fronteira de Pareto Dominada em Três Faixas de Recurso:**
+   * **`lite-embed-core-v1 (INT4 256d, 240.4 MiB)`:** Retém **`97.98%`** do `embeddinggemma-300m` FP32 no MTEB público (`77.27` vs `78.86`) com **`5.0×` menos disco** e **`3.4×` menos RAM** (`356 MiB` Rust), superando `multilingual-e5-small` em **`+8.49` pts** (com metade do disco!) e `granite-107m-multilingual` em **`+10.01` pts**.
+   * **`lite-embed-edge-v1 (INT4 128d, 17.2 MiB)`:** Com **`34.7 MiB` RAM** e **`83.2 ms` cold-start** em Rust (`99×` mais rápido que `e5-small` no cold-start!), supera **seu próprio backbone original (`multilingual-e5-small`, `470 MiB`) em 7 dos 14 subsets** (`Assin2STS`, `Assin2RTE +2.66`, `SICK-BR`, `Massive PT`, `Massive EN`, `Banking77 +2.58`, `ArguAna +2.87`) e na média **`Short-7` (`72.80` vs `72.31`)** ocupando **`27.3×` menos disco e `28.3×` menos RAM**. Na média geral `Overall-14` (`64.55`), supera `paraphrase-multilingual-MiniLM-L12-v2` (`62.27`, `27.7×` maior), `bge-small-en-v1.5` (`59.49`), `static-similarity-mrl-multilingual` (`58.71`, `24×` maior) e `potion-multilingual-128M` (`53.84`, `30×` maior em disco e **`70×` maior em RAM — `2.44 GiB` RSS!**).
+   * **`lite-embed-edge-v1 (INT4 64d MRL, 64 B/vec)`:** Mesmo truncado em 64 dimensões (`59.65` Overall / `70.32` Short-7), ainda bate `bge-small-en-v1.5`, `static-similarity-mrl`, `all-MiniLM-L6-v2`, `potion-128M` e `snowflake-arctic-embed-xs`.
+   * **`lite-embed-mcu-v1 (537 KB Flash, 1.4 KB SRAM)`:** Atinge **`49.22` Short-7** (`62.46` em `Assin2RTE`, `54.88` em `SICK-BR`, `45.18` em `Banking77` 77 classes) sem dicionário, sem Transformer e sem `malloc`/FPU — uma categoria de hardware onde nenhum outro modelo da tabela consegue sequer inicializar.
+2. **Ponto Fraco Transparente (Alvo Direto da `v0.3.0` — `lite-embed-edge-v2` Apache-2.0):**
+   * O único eixo onde `lite-embed-edge-v1 (17.2 MiB)` fica significativamente atrás de `multilingual-e5-small` (`45.96`) e `granite-107m` (`47.01`) é **EN BEIR biomédico/científico (`36.72`, puxado por `NFCorpus = 18.16`)**, além de `NanoMSMARCO_pt` (`41.50` vs `53.96`).
+   * **Causa raiz comprovada:** (a) vocabulário Unigram podado em `10.240` tokens priorizou PT-BR/EN/CLI/IoT, fragmentando jargão biomédico raro em inglês (ex.: *hypercholesterolemia*, *carcinogenesis*); (b) a destilação `v3` focou em alinhamento vetorial e KL-Ranking sem mineração explícita de *hard negatives* (InfoNCE) em passagens longas de retrieval biomédico/técnico.
+   * **Ação para `v0.3.0` (`lite-embed-edge-v2`, 100% Apache-2.0):** Expandir vocabulário `10.2k → 16k` (ainda `< 1 MiB`), adicionar *InfoNCE hard-negative retrieval loss* em corpus técnico/científico + troca de Teacher para modelo Apache-2.0 (`granite-embedding-278m-multilingual` / `bge-m3`), visando superar `multilingual-e5-small` (`68.78`) em todos os 4 eixos mantendo `< 20 MiB`.

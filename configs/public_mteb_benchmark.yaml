@@ -1,0 +1,235 @@
+experiment_id: "PUBLIC-MTEB-V02"
+tier: 0
+description: "Official external MTEB v2 / BEIR / MASSIVE / MTEB(por) public benchmark comparing lite-embedding-agent Tiers 1-3 against 9 real market baselines (zero contamination, official prompts, unified local CPU resource profiling)"
+
+seed: 42
+output_dir: "artifacts/mteb_v02"
+
+# 12 official MTEB v2 tasks (Tatoeba excluded for strict zero-contamination hygiene)
+tasks:
+  # --- Portuguese (MTEB(por) + Cross-lingual PT<->EN) ---
+  - name: "Assin2STS"
+    languages: null
+    group: "pt_sts"
+  - name: "Assin2RTE"
+    languages: null
+    group: "pt_pair"
+  - name: "SICK-BR-STS"
+    languages: null
+    group: "pt_sts"
+  - name: "MassiveIntentClassification"
+    languages: ["por"]
+    group: "pt_intent"
+  - name: "BelebeleRetrieval"
+    languages: ["por"]
+    # Evaluates por_Latn-por_Latn (PT) AND por_Latn-eng_Latn / eng_Latn-por_Latn (Cross-lingual!)
+    group: "pt_and_xling_retrieval"
+  - name: "MultilingualNanoMSMARCORetrieval"
+    languages: ["por"]
+    group: "pt_retrieval"
+
+  # --- English (BEIR + STS + Voice/Fine-Grained Intent) ---
+  - name: "SciFact"
+    languages: null
+    group: "en_beir"
+  - name: "NFCorpus"
+    languages: null
+    group: "en_beir"
+  - name: "ArguAna"
+    languages: null
+    group: "en_beir"
+  - name: "STSBenchmark"
+    languages: null
+    group: "en_sts"
+  - name: "MassiveIntentClassification"
+    languages: ["eng"]
+    group: "en_intent"
+  - name: "Banking77Classification"
+    languages: null
+    group: "en_intent"
+
+# Models evaluated (with exact official prompts per model — zero handicapping of baselines!)
+models:
+  # --- Our Published Models (evaluated locally on exact production ONNX / C11 artifacts) ---
+  - slug: "lite-embed-edge-v1-int4-128d"
+    display_name: "lite-embed-edge-v1 (INT4 128d)"
+    backend: "onnx"
+    model_path: "artifacts/models/tier2_v3_int4"
+    target_dim: 128
+    batch_size: 64
+    license: "MIT + Gemma"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v1-int4-64d"
+    display_name: "lite-embed-edge-v1 (INT4 64d MRL)"
+    backend: "onnx"
+    model_path: "artifacts/models/tier2_v3_int4"
+    target_dim: 64
+    batch_size: 64
+    license: "MIT + Gemma"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v1-int8-128d"
+    display_name: "lite-embed-edge-v1 (INT8 128d)"
+    backend: "onnx"
+    model_path: "artifacts/models/tier2_v3_int8"
+    target_dim: 128
+    batch_size: 64
+    license: "MIT + Gemma"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-core-v1-int4-256d"
+    display_name: "lite-embed-core-v1 (INT4 256d)"
+    backend: "onnx"
+    model_path: "artifacts/models/embeddinggemma_int4"
+    target_dim: 256
+    batch_size: 32
+    license: "Gemma"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-mcu-v1-64d"
+    display_name: "lite-embed-mcu-v1 (C11 INT8 64d)"
+    backend: "mcu"
+    model_path: "artifacts/models/tier3_mcu_esp32/lite_mcu_weights.bin"
+    target_dim: 64
+    batch_size: 256
+    license: "Apache-2.0 + Gemma"
+    exec_location: "local_cpu"
+    # MCU targets short utterances/intents & STS (still evaluated cleanly on short/intent tasks)
+    task_filter:
+      - "Assin2STS"
+      - "Assin2RTE"
+      - "SICK-BR-STS"
+      - "MassiveIntentClassification"
+      - "STSBenchmark"
+      - "Banking77Classification"
+
+  # --- 9 Real Market Baselines (Quality on Colab GPU; CPU resources profiled locally!) ---
+  - slug: "base-embeddinggemma-300m"
+    display_name: "google/embeddinggemma-300m"
+    backend: "sentence_transformers"
+    model_id: "google/embeddinggemma-300m"
+    prompts:
+      query: "task: search result | query: "
+      document: "title: none | text: "
+      default: "task: sentence similarity | query: "
+    max_seq_length: 256
+    batch_size: 64
+    license: "Gemma"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-multilingual-e5-small"
+    display_name: "intfloat/multilingual-e5-small"
+    backend: "sentence_transformers"
+    model_id: "intfloat/multilingual-e5-small"
+    prompts:
+      query: "query: "
+      document: "passage: "
+      default: "query: "
+    max_seq_length: 256
+    batch_size: 128
+    license: "MIT"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-granite-107m-multilingual"
+    display_name: "ibm-granite/granite-embedding-107m-multilingual"
+    backend: "sentence_transformers"
+    model_id: "ibm-granite/granite-embedding-107m-multilingual"
+    prompts:
+      query: ""
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 128
+    license: "Apache-2.0"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-paraphrase-multilingual-minilm"
+    display_name: "paraphrase-multilingual-MiniLM-L12-v2"
+    backend: "sentence_transformers"
+    model_id: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    prompts:
+      query: ""
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 128
+    license: "Apache-2.0"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-all-minilm-l6-v2"
+    display_name: "all-MiniLM-L6-v2 (EN)"
+    backend: "sentence_transformers"
+    model_id: "sentence-transformers/all-MiniLM-L6-v2"
+    prompts:
+      query: ""
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 128
+    license: "Apache-2.0"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-snowflake-arctic-embed-xs"
+    display_name: "snowflake-arctic-embed-xs (EN)"
+    backend: "sentence_transformers"
+    model_id: "Snowflake/snowflake-arctic-embed-xs"
+    prompts:
+      query: "Represent this sentence for searching relevant passages: "
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 128
+    license: "Apache-2.0"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-bge-small-en-v1-5"
+    display_name: "BAAI/bge-small-en-v1.5 (EN)"
+    backend: "sentence_transformers"
+    model_id: "BAAI/bge-small-en-v1.5"
+    prompts:
+      query: "Represent this sentence for searching relevant passages: "
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 128
+    license: "MIT"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-potion-multilingual-128m"
+    display_name: "minishlab/potion-multilingual-128M (Static)"
+    backend: "model2vec"
+    model_id: "minishlab/potion-multilingual-128M"
+    prompts:
+      query: ""
+      document: ""
+      default: ""
+    batch_size: 512
+    license: "MIT"
+    exec_location: "colab_gpu"
+
+  - slug: "baseline-static-similarity-mrl-multilingual"
+    display_name: "static-similarity-mrl-multilingual-v1 (Static)"
+    backend: "sentence_transformers"
+    model_id: "sentence-transformers/static-similarity-mrl-multilingual-v1"
+    prompts:
+      query: ""
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 512
+    license: "Apache-2.0"
+    exec_location: "colab_gpu"
+
+resource_profiling:
+  threads: 1
+  cold_start_runs: 3
+  warmup_runs: 5
+  latency_runs: 30
+  probe_texts:
+    - "apagar as luzes do escritório agora por favor"
+    - "Turn off all ceiling lights in the home office immediately"
+    - "listar os vinte maiores diretórios dentro de /var ordenados por tamanho"
+    - "Find which process is currently listening on TCP port 8080"
+    - "Qual é a diferença entre quantização INT4 block-wise e INT8 dinâmica em CPU?"
+    - "Re-apply L2 normalization after slicing Matryoshka embedding dimensions"

@@ -75,6 +75,14 @@ impl EngineConfig {
 }
 
 /// Discover `libonnxruntime` shared library path cleanly without hidden panics.
+///
+/// Search priority:
+/// 1. Explicit `--ort-lib <path>`
+/// 2. `ORT_DYLIB_PATH` environment variable
+/// 3. Managed cache `<cache_root>/lib/` (installed via `lite-embed pull --with-ort`)
+/// 4. Next to the current executable (portable release bundle layout)
+/// 5. Active Python virtualenv / Conda (`VIRTUAL_ENV` / `CONDA_PREFIX`)
+/// 6. Standard OS library directories (`/usr/lib`, `/usr/local/lib`, `/opt/homebrew/lib`)
 pub fn resolve_ort_dylib_path(explicit: Option<&Path>) -> Result<PathBuf, CoreError> {
     if let Some(path) = explicit {
         if path.is_file() {
@@ -97,39 +105,114 @@ pub fn resolve_ort_dylib_path(explicit: Option<&Path>) -> Result<PathBuf, CoreEr
         )));
     }
 
-    // Check next to current executable first (portable release bundle layout)
+    let dylib_names = [
+        "libonnxruntime.so",
+        "libonnxruntime.dylib",
+        "onnxruntime.dll",
+    ];
+
+    // 3. Managed cache directory (`lite-embed pull --with-ort`)
+    let managed_lib = crate::hub::managed_ort_lib_dir(None);
+    if let Some(found) = find_ort_in_dir(&managed_lib, &dylib_names) {
+        return Ok(found);
+    }
+
+    // 4. Next to current executable (portable release bundle layout)
     if let Ok(exe) = env::current_exe() {
         if let Some(parent) = exe.parent() {
-            for name in [
-                "libonnxruntime.so",
-                "libonnxruntime.dylib",
-                "onnxruntime.dll",
-            ] {
-                let candidate = parent.join(name);
-                if candidate.is_file() {
-                    return Ok(candidate);
-                }
+            if let Some(found) = find_ort_in_dir(parent, &dylib_names) {
+                return Ok(found);
             }
         }
     }
 
-    // Standard Linux system library directories
-    for sys_path in [
-        "/usr/lib/libonnxruntime.so",
-        "/usr/local/lib/libonnxruntime.so",
-        "/usr/lib/x86_64-linux-gnu/libonnxruntime.so",
-        "/usr/lib/aarch64-linux-gnu/libonnxruntime.so",
+    // 5. Active Python virtual environment / Conda prefix (convenience for local devs)
+    for env_key in ["VIRTUAL_ENV", "CONDA_PREFIX"] {
+        if let Ok(prefix) = env::var(env_key) {
+            if let Some(found) = find_ort_in_python_env(Path::new(prefix.trim()), &dylib_names) {
+                return Ok(found);
+            }
+        }
+    }
+
+    // 6. Standard OS system library directories
+    for sys_dir in [
+        "/usr/lib",
+        "/usr/local/lib",
+        "/usr/lib/x86_64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu",
+        "/opt/homebrew/lib",
     ] {
-        let p = Path::new(sys_path);
-        if p.is_file() {
-            return Ok(p.to_path_buf());
+        if let Some(found) = find_ort_in_dir(Path::new(sys_dir), &dylib_names) {
+            return Ok(found);
         }
     }
 
     Err(CoreError::OrtLibraryNotFound(
-        "could not locate libonnxruntime shared library; set ORT_DYLIB_PATH or pass --ort-lib"
+        "could not locate libonnxruntime shared library; run `lite-embed pull --with-ort`, \
+         set ORT_DYLIB_PATH, or pass --ort-lib"
             .to_owned(),
     ))
+}
+
+fn find_ort_in_dir(dir: &Path, names: &[&str]) -> Option<PathBuf> {
+    if !dir.is_dir() {
+        return None;
+    }
+    for name in names {
+        let exact = dir.join(name);
+        if exact.is_file() {
+            return Some(exact);
+        }
+    }
+    // Fallback for versioned shared libs (e.g. `libonnxruntime.so.1.32.0` or `libonnxruntime.1.32.0.dylib`)
+    let entries = std::fs::read_dir(dir).ok()?;
+    let mut versioned: Vec<PathBuf> = entries
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.is_file()
+                && p.file_name()
+                    .and_then(|s| s.to_str())
+                    .map(|f| {
+                        f.starts_with("libonnxruntime.so.")
+                            || (f.starts_with("libonnxruntime.") && f.ends_with(".dylib"))
+                    })
+                    .unwrap_or(false)
+        })
+        .collect();
+    versioned.sort();
+    versioned.pop()
+}
+
+fn find_ort_in_python_env(prefix: &Path, names: &[&str]) -> Option<PathBuf> {
+    // Windows layout: <venv>/Lib/site-packages/onnxruntime/capi
+    let win_capi = prefix
+        .join("Lib")
+        .join("site-packages")
+        .join("onnxruntime")
+        .join("capi");
+    if let Some(found) = find_ort_in_dir(&win_capi, names) {
+        return Some(found);
+    }
+    // POSIX layout: <venv>/lib/python3.*/site-packages/onnxruntime/capi
+    let lib_dir = prefix.join("lib");
+    let entries = std::fs::read_dir(lib_dir).ok()?;
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p.is_dir()
+            && p.file_name()
+                .and_then(|s| s.to_str())
+                .map(|s| s.starts_with("python"))
+                .unwrap_or(false)
+        {
+            let capi = p.join("site-packages").join("onnxruntime").join("capi");
+            if let Some(found) = find_ort_in_dir(&capi, names) {
+                return Some(found);
+            }
+        }
+    }
+    None
 }
 
 fn get_or_init_ort_env(dylib_path: &Path) -> Result<&'static Environment, CoreError> {
@@ -346,5 +429,43 @@ impl EmbeddingRuntime for OnnxEngine {
             self.default_prompt.as_deref(),
             self.batch_size,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn finds_versioned_and_python_venv_ort_dylib() -> Result<(), CoreError> {
+        let tmp = env::temp_dir().join(format!("lite_embed_ort_disc_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let capi = tmp
+            .join("lib")
+            .join("python3.12")
+            .join("site-packages")
+            .join("onnxruntime")
+            .join("capi");
+        fs::create_dir_all(&capi).map_err(|source| CoreError::Io {
+            path: capi.clone(),
+            source,
+        })?;
+        let dylib = capi.join("libonnxruntime.so.1.32.0");
+        fs::write(&dylib, b"ELF").map_err(|source| CoreError::Io {
+            path: dylib.clone(),
+            source,
+        })?;
+
+        let names = [
+            "libonnxruntime.so",
+            "libonnxruntime.dylib",
+            "onnxruntime.dll",
+        ];
+        let found = find_ort_in_python_env(&tmp, &names);
+        assert_eq!(found, Some(dylib));
+
+        let _ = fs::remove_dir_all(&tmp);
+        Ok(())
     }
 }

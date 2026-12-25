@@ -69,28 +69,28 @@ To validate generalization beyond our curated 720-sample suite, we evaluated our
 ## Quickstart (3 Ways to Run Offline)
 
 ### 1. Zero-Python Rust CLI (`lite-embed`) — Linux, macOS, Windows, Raspberry Pi
-Download the precompiled binary from [GitHub Releases](https://github.com/arthurhdr/lite-embedding-agent/releases) (or build with `cd runtime/core-rs && cargo build --release`) and pull the `17.2 MiB` Tier 2 bundle from Hugging Face:
+Download the precompiled binary from [GitHub Releases](https://github.com/arthurhdr/lite-embedding-agent/releases) (or build with `cd runtime/core-rs && cargo build --release`):
 
 ```bash
-# Download Tier 2 Edge INT4 model (17.2 MiB total)
-hf download arthurhdr/lite-embed-edge-v1 --include "int4/*" --local-dir ./models/edge
+# 1. Pull Tier 2 Edge INT4 (17.2 MiB) + official ONNX Runtime with SHA-256 verification
+lite-embed pull edge-int4 --with-ort
 
-# Encode text -> strict JSON on stdout (diagnostics on stderr, Unix-pipe safe)
-lite-embed encode \
-  --model-dir ./models/edge/int4 \
-  --dim 128 --format i8 \
-  "apagar as luzes do escritório agora"
+# Inspect locally cached models & auto-detected ONNX Runtime library
+lite-embed models
+
+# 2. Encode text -> strict JSON on stdout (zero --model-dir / --ort-lib needed, Unix-pipe safe)
+lite-embed encode --model edge-int4 --dim 128 --format i8 "apagar as luzes do escritório agora"
 
 # Offline cross-lingual semantic intent routing (PT-BR query -> EN canonical intents)
 lite-embed route \
-  --model-dir ./models/edge/int4 \
+  --model edge-int4 \
   --dim 128 --top-k 3 \
   --intents data/benchmarks/iot_intents_corpus.jsonl \
   "apagar as luzes do escritório agora"
 
 # Semantic Unix pipe filter (keep log lines semantically matching a query)
 cat /var/log/app.log | lite-embed route \
-  --model-dir ./models/edge/int4 \
+  --model edge-int4 \
   --match "disk permission denied error" --threshold 0.55
 ```
 

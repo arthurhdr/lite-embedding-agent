@@ -89,6 +89,31 @@ Part of the [**lite-embedding-agent**](https://github.com/arthurhdr/lite-embeddi
 
 Evaluated on [`{ns}/lite-embed-bench-pt-en`](https://huggingface.co/datasets/{ns}/lite-embed-bench-pt-en) (`720` samples, zero overlap with training data).
 
+## External Public Benchmark (MTEB v2 / BEIR / MASSIVE vs. 9 Market Baselines)
+
+Evaluated on **12 official MTEB v2 tasks (`14` subsets, `Tatoeba` excluded for strict zero contamination)** using official per-model prompts and unified local 1-thread CPU resource profiling (`mteb==2.28.16`):
+
+![Public MTEB v2 Pareto Frontier](assets/mteb_public_pareto.svg)
+
+| Model | License | Disk | Peak RSS (`1T`) | Cold-Start (`1T`) | Warm `p50` | PT Avg (6) | XL PT↔EN (2) | EN BEIR (3) | Short-7 Avg | **Overall (14)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `google/embeddinggemma-300m` | `Gemma` | `1,210.8 MiB` | `1,226.6 MiB` | `8,095 ms` | `156.0 ms` | `78.65` | `95.58` | `60.67` | `82.72` | `78.86` |
+| [`{ns}/lite-embed-core-v1`](https://huggingface.co/{ns}/lite-embed-core-v1) (`INT4 256d`) | `Gemma` | `240.4 MiB` | `356.3 MiB` *(Rust)* | `1,665 ms` | `63.3 ms` | `77.25` | `92.97` | `58.29` | `82.01` | `77.27` |
+| `intfloat/multilingual-e5-small` | `MIT` | `470.0 MiB` | `981.4 MiB` | `8,260 ms` | `33.7 ms` | `72.06` | `87.17` | `45.96` | `72.31` | `68.78` |
+| `ibm-granite/granite-embedding-107m-multilingual` | `Apache-2.0` | `217.6 MiB` | `946.5 MiB` | `7,685 ms` | `54.4 ms` | `67.96` | `88.68` | `47.01` | `69.02` | `67.26` |
+| **`lite-embed-edge-v1 (INT4 128d)`** ⭐ | `MIT + Gemma` | **`17.2 MiB`** | **`34.7 MiB`** *(Rust)* | **`83.2 ms`** | `15.7 ms` | **`69.37`** | **`80.07`** | `36.72` | **`72.80`** | **`64.55`** |
+| **`lite-embed-edge-v1 (INT8 128d)`** | `MIT + Gemma` | `26.2 MiB` | **`45.6 MiB`** *(Rust)* | **`84.6 ms`** | **`8.1 ms`** | `68.72` | `79.42` | `35.44` | **`72.50`** | **`63.86`** |
+| `paraphrase-multilingual-MiniLM-L12-v2` | `Apache-2.0` | `476.4 MiB` | `917.4 MiB` | `7,037 ms` | `30.3 ms` | `66.77` | `80.84` | `29.01` | `72.90` | `62.27` |
+| **`lite-embed-edge-v1 (INT4 64d MRL)`** | `MIT + Gemma` | **`17.2 MiB`** | **`34.7 MiB`** *(Rust)* | **`83.2 ms`** | `15.7 ms` | `66.58` | `69.68` | `29.69` | `70.32` | **`59.65`** |
+| `BAAI/bge-small-en-v1.5 (EN)` | `MIT` | `128.2 MiB` | `682.7 MiB` | `5,874 ms` | `35.8 ms` | `54.57` | `51.22` | `54.87` | `65.78` | `59.49` |
+| `static-similarity-mrl-multilingual-v1` | `Apache-2.0` | `416.1 MiB` | `952.9 MiB` | `4,911 ms` | `0.3 ms` | `58.52` | `70.83` | `38.82` | `65.57` | `58.71` |
+| `all-MiniLM-L6-v2 (EN)` | `Apache-2.0` | `87.4 MiB` | `627.1 MiB` | `6,025 ms` | `16.4 ms` | `50.27` | `43.77` | `48.80` | `64.06` | `54.61` |
+| `minishlab/potion-multilingual-128M` | `MIT` | `512.5 MiB` | `2,438.1 MiB` | `6,369 ms` | `0.03 ms` | `53.90` | `64.30` | `34.20` | `60.76` | `53.84` |
+| `snowflake-arctic-embed-xs (EN)` | `Apache-2.0` | `87.0 MiB` | `606.1 MiB` | `5,957 ms` | `20.3 ms` | `50.08` | `46.84` | `49.42` | `58.60` | `53.09` |
+
+- **Key Takeaways:** At `17.2 MiB` disk and `34.7 MiB` RAM, `lite-embed-edge-v1 (INT4 128d)` outperforms its own `470 MiB` initialization backbone (`multilingual-e5-small`) on **7 of 14 public MTEB subsets** and on `Short-7` (`72.80` vs. `72.31`) at `27×` smaller disk, `28×` less RAM, and `99×` faster cold-start; beats `granite-107m-multilingual` on Portuguese (`69.37` vs. `67.96`); and outperforms static lookup baselines (`+5.84` vs. `static-similarity-mrl-multilingual-v1`, `+10.71` vs. `potion-multilingual-128M` at `70×` less RAM).
+- **Known Limitation:** Trails `470 MiB` multilingual transformers on rare-term English biomedical BEIR (`NFCorpus = 18.16`) due to `10.2k` PT/EN/CLI vocabulary pruning. Full 14-subset per-task breakdown in [`BENCHMARK.md §6`](https://github.com/arthurhdr/lite-embedding-agent/blob/main/BENCHMARK.md).
+
 ## Quickstart
 
 ### Rust Zero-Python CLI (`lite-embed`)
@@ -169,6 +194,7 @@ Part of the [**lite-embedding-agent**](https://github.com/arthurhdr/lite-embeddi
 | **Vector Size** | **`64 B` (`INT8`) / `8 B` (`1-bit`)** | `48×` / `384×` index compression vs. `768d FP32` |
 | **Bit-Exact Parity (`100` probes)** | **`Max Abs Diff == 0`** | Verified under GCC 16 & Clang `-fsanitize=address,undefined` (`0` bit mismatches) |
 | **`IOT-INTENT` (`40` intents)** | **`R@5 = 80.50%`**, `R@3 = 75.5%`, `R@1 = 54.5%` | `6/6` cross-lingual PT-BR→EN smart-home routing in ESP-IDF demo |
+| **External Public MTEB v2 (`Short-7`)** | **`49.22`** *(avg across 7 official tasks)* | `Assin2RTE 62.46`, `SICK-BR 54.88`, `STSB 51.52`, `Assin2STS 50.74`, `Banking77 45.18`, `Massive EN 40.48`, `Massive PT 39.29` |
 
 ## Files Included
 - `lite_mcu_weights.bin`: Immutable 64-byte header + INT8 weight blob (`LMCU` v1 format).
@@ -231,6 +257,7 @@ Part of the [**lite-embedding-agent**](https://github.com/arthurhdr/lite-embeddi
 | **`T1-RS-I4-256` (Memory Winner)** | `int4/` | **`240.4 MiB`** (`5.0×`) | **`356.3 MiB`** | `90.9 ms` | **`256 B`** (`12×`) | **`98.59%`** | **`99.62%`** |
 | **`T1-RS-I8-256` (Speed Winner)** | `int8/` | `335.2 MiB` (`3.6×`) | **`356.1 MiB`** | **`59.6 ms`** | **`256 B`** (`12×`) | `98.50%` | `99.83%` |
 
+- **External Public MTEB v2 (`12` official tasks / `14` subsets, zero contamination):** **`77.27` Overall-14 (`97.98%` retention vs. `google/embeddinggemma-300m` FP32 `78.86`)** — `PT Avg = 77.25`, `Cross-lingual PT↔EN = 92.97`, `EN BEIR = 58.29`, `Short-7 = 82.01` (`+8.49` over `multilingual-e5-small` at half the disk size, `+10.01` over `granite-107m-multilingual`). See [`BENCHMARK.md §6`](https://github.com/arthurhdr/lite-embedding-agent/blob/main/BENCHMARK.md).
 - **Python ORT ↔ Rust `core-rs` Parity (`int4/`):** `mean_cos = 1.00000000`, `min_cos = 0.99999995`, `i8_max_abs_diff = 0`, `0 / 25,600` bit diffs across 100 probes.
 - For tighter RAM (`64 MB`) and sub-100ms cold-start, see Tier 2 **[`{ns}/lite-embed-edge-v1`](https://huggingface.co/{ns}/lite-embed-edge-v1)** (`17.2 MiB`).
 
@@ -309,7 +336,7 @@ def _upload_common_notices(api: HfApi, repo_id: str, repo_type: str) -> None:
             )
 
 
-def publish_all(*, dry_run: bool = False) -> None:
+def publish_all(*, dry_run: bool = False, cards_only: bool = False) -> None:
     token = _load_hf_token()
     api = HfApi(token=token)
     who = api.whoami()
@@ -343,20 +370,28 @@ def publish_all(*, dry_run: bool = False) -> None:
         repo_type="model",
         commit_message="Add Pareto Frontier SVG chart",
     )
+    api.upload_file(
+        path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
+        path_in_repo="assets/mteb_public_pareto.svg",
+        repo_id=edge_id,
+        repo_type="model",
+        commit_message="Add external public MTEB v2 Pareto Frontier SVG chart",
+    )
     _upload_common_notices(api, edge_id, "model")
-    for sub, local_dir in (
-        ("int4", REPO_ROOT / "artifacts/models/tier2_v3_int4"),
-        ("int8", REPO_ROOT / "artifacts/models/tier2_v3_int8"),
-        ("fp32", REPO_ROOT / "artifacts/models/tier2_v3_fp32"),
-    ):
-        print(f"[publish_hf] Uploading {edge_id}/{sub}...", file=sys.stderr, flush=True)
-        api.upload_folder(
-            folder_path=str(local_dir),
-            path_in_repo=sub,
-            repo_id=edge_id,
-            repo_type="model",
-            commit_message=f"Upload T2-B v3 {sub} ONNX bundle",
-        )
+    if not cards_only:
+        for sub, local_dir in (
+            ("int4", REPO_ROOT / "artifacts/models/tier2_v3_int4"),
+            ("int8", REPO_ROOT / "artifacts/models/tier2_v3_int8"),
+            ("fp32", REPO_ROOT / "artifacts/models/tier2_v3_fp32"),
+        ):
+            print(f"[publish_hf] Uploading {edge_id}/{sub}...", file=sys.stderr, flush=True)
+            api.upload_folder(
+                folder_path=str(local_dir),
+                path_in_repo=sub,
+                repo_id=edge_id,
+                repo_type="model",
+                commit_message=f"Upload T2-B v3 {sub} ONNX bundle",
+            )
 
     # 2. Tier 3 MCU (`lite-embed-mcu-v1`)
     mcu_id = f"{ns}/lite-embed-mcu-v1"
@@ -366,16 +401,17 @@ def publish_all(*, dry_run: bool = False) -> None:
         path_in_repo="README.md",
         repo_id=mcu_id,
         repo_type="model",
-        commit_message="Upload Tier 3 MCU v1 Model Card",
+        commit_message="Update Tier 3 MCU v1 Model Card with public MTEB v2 Short-7 metrics",
     )
     _upload_common_notices(api, mcu_id, "model")
-    print(f"[publish_hf] Uploading {mcu_id}...", file=sys.stderr, flush=True)
-    api.upload_folder(
-        folder_path=str(REPO_ROOT / "artifacts/models/tier3_mcu_esp32"),
-        repo_id=mcu_id,
-        repo_type="model",
-        commit_message="Upload T3-MCU-64 static C11 weights, header, and 100-probe golden file",
-    )
+    if not cards_only:
+        print(f"[publish_hf] Uploading {mcu_id}...", file=sys.stderr, flush=True)
+        api.upload_folder(
+            folder_path=str(REPO_ROOT / "artifacts/models/tier3_mcu_esp32"),
+            repo_id=mcu_id,
+            repo_type="model",
+            commit_message="Upload T3-MCU-64 static C11 weights, header, and 100-probe golden file",
+        )
 
     # 3. Tier 1 Core (`lite-embed-core-v1`)
     core_id = f"{ns}/lite-embed-core-v1"
@@ -385,21 +421,29 @@ def publish_all(*, dry_run: bool = False) -> None:
         path_in_repo="README.md",
         repo_id=core_id,
         repo_type="model",
-        commit_message="Upload Tier 1 Core v1 Model Card",
+        commit_message="Update Tier 1 Core v1 Model Card with public MTEB v2 metrics",
+    )
+    api.upload_file(
+        path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
+        path_in_repo="assets/mteb_public_pareto.svg",
+        repo_id=core_id,
+        repo_type="model",
+        commit_message="Add external public MTEB v2 Pareto Frontier SVG chart",
     )
     _upload_common_notices(api, core_id, "model")
-    for sub, local_dir in (
-        ("int4", REPO_ROOT / "artifacts/models/embeddinggemma_int4"),
-        ("int8", REPO_ROOT / "artifacts/models/embeddinggemma_int8_dyn"),
-    ):
-        print(f"[publish_hf] Uploading {core_id}/{sub}...", file=sys.stderr, flush=True)
-        api.upload_folder(
-            folder_path=str(local_dir),
-            path_in_repo=sub,
-            repo_id=core_id,
-            repo_type="model",
-            commit_message=f"Upload Tier 1 {sub} ONNX bundle",
-        )
+    if not cards_only:
+        for sub, local_dir in (
+            ("int4", REPO_ROOT / "artifacts/models/embeddinggemma_int4"),
+            ("int8", REPO_ROOT / "artifacts/models/embeddinggemma_int8_dyn"),
+        ):
+            print(f"[publish_hf] Uploading {core_id}/{sub}...", file=sys.stderr, flush=True)
+            api.upload_folder(
+                folder_path=str(local_dir),
+                path_in_repo=sub,
+                repo_id=core_id,
+                repo_type="model",
+                commit_message=f"Upload Tier 1 {sub} ONNX bundle",
+            )
 
     # 4. Benchmark Dataset (`lite-embed-bench-pt-en`)
     ds_id = f"{ns}/lite-embed-bench-pt-en"
@@ -411,13 +455,14 @@ def publish_all(*, dry_run: bool = False) -> None:
         repo_type="dataset",
         commit_message="Upload lite-embed-bench-pt-en Dataset Card",
     )
-    print(f"[publish_hf] Uploading dataset {ds_id}...", file=sys.stderr, flush=True)
-    api.upload_folder(
-        folder_path=str(REPO_ROOT / "data/benchmarks"),
-        repo_id=ds_id,
-        repo_type="dataset",
-        commit_message="Upload 720-sample bilingual benchmark suite and SHA256 manifest",
-    )
+    if not cards_only:
+        print(f"[publish_hf] Uploading dataset {ds_id}...", file=sys.stderr, flush=True)
+        api.upload_folder(
+            folder_path=str(REPO_ROOT / "data/benchmarks"),
+            repo_id=ds_id,
+            repo_type="dataset",
+            commit_message="Upload 720-sample bilingual benchmark suite and SHA256 manifest",
+        )
 
     # 5. Create / update unified Hugging Face Collection
     try:
@@ -453,8 +498,13 @@ def main() -> int:
         description="Publish lite-embedding-agent artifacts to HF Hub."
     )
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--cards-only",
+        action="store_true",
+        help="Refresh README.md cards and SVG charts without re-uploading weight folders.",
+    )
     args = parser.parse_args()
-    publish_all(dry_run=args.dry_run)
+    publish_all(dry_run=args.dry_run, cards_only=args.cards_only)
     return 0
 
 

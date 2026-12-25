@@ -13,6 +13,11 @@ use std::time::Instant;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde::{Deserialize, Serialize};
 
+use crate::engine::resolve_ort_dylib_path;
+use crate::hub::{
+    list_models, pull_model, pull_ort_runtime, resolve_cache_root, resolve_model_dir,
+    ModelStatusEntry, OrtPullReport, PullOptions, PullReport,
+};
 use crate::{
     EngineConfig, EngineOptLevel, FlatIndex, IndexEntry, IndexMode, OnnxEngine, SearchHit,
 };
@@ -73,9 +78,13 @@ impl From<CliOptLevel> for EngineOptLevel {
 
 #[derive(Debug, Args)]
 struct ModelArgs {
+    /// Cached model alias (e.g. `edge-int4`, `core-int4`) or local directory path.
+    #[arg(long, conflicts_with = "model_dir")]
+    model: Option<String>,
+
     /// Path to exported ONNX model directory containing model_manifest.json.
     #[arg(long)]
-    model_dir: PathBuf,
+    model_dir: Option<PathBuf>,
 
     /// Optional explicit path to libonnxruntime.so (overrides ORT_DYLIB_PATH).
     #[arg(long)]
@@ -92,6 +101,31 @@ struct ModelArgs {
 
 #[derive(Debug, Subcommand)]
 enum Commands {
+    /// Download a model from Hugging Face Hub into local cache with SHA-256 verification.
+    Pull {
+        /// Built-in alias (`edge-int4`, `edge-int8`, `core-int4`, `core-int8`) or `<owner>/<repo>[:<subdir>]`.
+        target: Option<String>,
+
+        /// Hugging Face revision (branch, tag, or commit SHA).
+        #[arg(long, default_value = "main")]
+        revision: String,
+
+        /// Re-download even if already cached locally.
+        #[arg(long, default_value_t = false)]
+        force: bool,
+
+        /// Also download and install official Microsoft ONNX Runtime shared library into cache.
+        #[arg(long, default_value_t = false)]
+        with_ort: bool,
+
+        /// Download only the ONNX Runtime shared library without pulling a model.
+        #[arg(long, default_value_t = false)]
+        ort_only: bool,
+    },
+
+    /// List built-in aliases, locally cached models, and detected ONNX Runtime library path.
+    Models,
+
     /// Encode input texts into L2-normalized FP32, INT8, or 1-bit vectors.
     Encode {
         #[command(flatten)]
@@ -300,6 +334,19 @@ struct RouteDecision {
 }
 
 #[derive(Serialize)]
+struct PullCommandResponse {
+    model: Option<PullReport>,
+    ort_runtime: Option<OrtPullReport>,
+}
+
+#[derive(Serialize)]
+struct ModelsCommandResponse {
+    cache_root: String,
+    ort_dylib_detected: Option<String>,
+    models: Vec<ModelStatusEntry>,
+}
+
+#[derive(Serialize)]
 struct BenchReport {
     model_id: String,
     quantization: String,
@@ -329,7 +376,19 @@ fn build_engine(
     default_prompt: Option<String>,
     batch_size: usize,
 ) -> Result<OnnxEngine, String> {
-    let mut cfg = EngineConfig::new(args.model_dir.clone());
+    let model_dir = match (&args.model_dir, &args.model) {
+        (Some(dir), _) => dir.clone(),
+        (None, Some(alias_or_path)) => {
+            resolve_model_dir(alias_or_path, None).map_err(|err| err.to_string())?
+        }
+        (None, None) => {
+            return Err(
+                "missing model: pass `--model <alias>` (e.g. `edge-int4`) or `--model-dir <path>`"
+                    .to_owned(),
+            );
+        }
+    };
+    let mut cfg = EngineConfig::new(model_dir);
     cfg.num_threads = args.threads;
     cfg.ort_dylib_path = args.ort_lib.clone();
     cfg.default_prompt = default_prompt;
@@ -487,6 +546,61 @@ fn round2(val: f64) -> f64 {
 pub fn run() -> Result<(), String> {
     let cli = Cli::parse();
     match cli.command {
+        Commands::Pull {
+            target,
+            revision,
+            force,
+            with_ort,
+            ort_only,
+        } => {
+            if ort_only {
+                let ort_report =
+                    pull_ort_runtime(None, force, None).map_err(|err| err.to_string())?;
+                write_json_line(&PullCommandResponse {
+                    model: None,
+                    ort_runtime: Some(ort_report),
+                })?;
+                return Ok(());
+            }
+
+            let target_name = target.ok_or_else(|| {
+                "missing model target: specify an alias (e.g. `edge-int4`, `core-int4`), \
+                 `<owner>/<repo>[:<subdir>]`, or `--ort-only`"
+                    .to_owned()
+            })?;
+
+            let opts = PullOptions {
+                revision,
+                force,
+                ..PullOptions::default()
+            };
+            let model_report = pull_model(&target_name, &opts).map_err(|err| err.to_string())?;
+            let ort_report = if with_ort {
+                Some(pull_ort_runtime(None, force, None).map_err(|err| err.to_string())?)
+            } else {
+                None
+            };
+            write_json_line(&PullCommandResponse {
+                model: Some(model_report),
+                ort_runtime: ort_report,
+            })?;
+            Ok(())
+        }
+
+        Commands::Models => {
+            let cache_root = resolve_cache_root(None);
+            let ort_detected = resolve_ort_dylib_path(None)
+                .ok()
+                .map(|p| p.display().to_string());
+            let models = list_models(None);
+            write_json_line(&ModelsCommandResponse {
+                cache_root: cache_root.display().to_string(),
+                ort_dylib_detected: ort_detected,
+                models,
+            })?;
+            Ok(())
+        }
+
         Commands::Encode {
             model,
             dim,

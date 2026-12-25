@@ -12,6 +12,12 @@ and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Unified local 1-thread (`BS=1`) CPU resource profiling (active runtime disk footprint, isolated `VmHWM` Peak RSS, pure offline cold-start median, warm `p50`/`p95`).
   - Publication-grade Pareto Frontier vector chart (`docs/assets/mteb_public_pareto.svg`) and full per-task tables in `BENCHMARK.md §6`, `README.md`, and `docs/paper/technical_report.md`.
   - Key external results: **`lite-embed-core-v1 (240.4 MiB)`** retains **`97.98%`** of `embeddinggemma-300m` (`77.27` vs `78.86`); **`lite-embed-edge-v1 (17.2 MiB, 34.7 MiB RAM)`** achieves **`64.55` Overall-14 / `69.37` PT / `72.80` Short-7**, outperforming its own `470 MiB` initialization backbone (`multilingual-e5-small`) on 7 of 14 subsets and `Short-7` (`72.80` vs `72.31`) at `27×` smaller disk and `28×` less RAM.
+- **Zero-Friction CLI Ergonomics (`v0.2-A`, `runtime/core-rs/`):**
+  - Added `lite-embed pull <alias|owner/repo[:subdir]>` (`edge-int4`, `edge-int8`, `edge-fp32`, `core-int4`, `core-int8`) with pure-Rust HTTPS (`ureq` + `rustls`), atomic `.part` writes, local XDG cache (`~/.cache/lite-embed/`), and mandatory `model_manifest.json` SHA-256 verification.
+  - Added `--with-ort` / `--ort-only` bootstrapper fetching official Microsoft ONNX Runtime (`v1.32.0`) archives with pinned SHA-256 verification, plus 6-layer `libonnxruntime` auto-discovery (managed cache, executable dir, `VIRTUAL_ENV`/`CONDA_PREFIX`, OS system dirs).
+  - Added `lite-embed models` registry inspection and `--model <alias>` support across `encode`, `index`, `query`, `route`, and `bench` (preserving backward-compatible `--model-dir`).
+- **Fixed:**
+  - Resolved CI `mypy --strict` `disallow_subclassing_any` failure in `lite_lab.eval.mteb_runner` when optional `[bench]` extra (`mteb`) is not installed.
 
 ## [0.1.0] - 2026-12-24
 

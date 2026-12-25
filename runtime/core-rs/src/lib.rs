@@ -5,6 +5,7 @@
 
 pub mod cli;
 pub mod engine;
+pub mod hub;
 pub mod index;
 pub mod manifest;
 pub mod tokenizer;
@@ -58,6 +59,22 @@ pub enum CoreError {
 
     #[error("ONNX Runtime shared library not found: {0}")]
     OrtLibraryNotFound(String),
+
+    #[error("model '{name}' not found locally; run `lite-embed pull {name}` or pass --model-dir")]
+    ModelNotCached { name: String },
+
+    #[error("HTTP download failed for {url}: {reason}")]
+    Http { url: String, reason: String },
+
+    #[error("SHA-256 mismatch for {file}: expected {expected}, got {actual}")]
+    ChecksumMismatch {
+        file: String,
+        expected: String,
+        actual: String,
+    },
+
+    #[error("archive extraction error: {0}")]
+    Archive(String),
 
     #[error("tokenizer error: {0}")]
     Tokenizer(String),

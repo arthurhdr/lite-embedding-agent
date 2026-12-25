@@ -116,6 +116,8 @@ Este roadmap organiza o desenvolvimento do `lite-embedding-agent` de forma incre
 ---
 
 ### Evolução Contínua Pós-`v0.1.0` (`v0.2.0` → `v1.0.0`)
-* **`v0.2.0` (Hardware Físico & Ergonomia):** Telemetria em hardware real (Raspberry Pi Zero 2 W / RPi 5 / ESP32-S3 com latência e consumo em mW), `lite-embed pull <hf-repo>` nativo e bindings PyO3 / C-FFI.
-* **`v0.3.0` (Benchmark Estendido & Índice Híbrido):** Expansão da suíte para `3.000+` amostras + avaliação externa MTEB-PT/MIRACL-PT, QAT INT4 nativo e integração persistente `sqlite-vec` + FTS5.
-* **`v1.0.0` (Produção Congelada):** API estável de longa duração (`core-rs` + `mcu-esp32`), 1D-CNN INT8 embarcada no Tier 3 e relatório técnico revisado.
+* **`v0.2.0` (Benchmark Público, Ergonomia & SDK — Em Andamento):**
+  * [x] Benchmark público externo zero-contaminação **MTEB v2 / BEIR / MASSIVE / MTEB(por)** (12 tasks / 14 subsets, `Tatoeba` excluído) contra **9 baselines reais de mercado** + profiler unificado `1T BS=1` (`BENCHMARK.md §6`, `docs/assets/mteb_public_pareto.svg`, Model Cards HF atualizados).
+  * [ ] Ergonomia zero-fricção (`lite-embed pull <model>` com aliases + verificação SHA256 de manifesto + cache `~/.cache/lite-embed/`), bindings Python nativos (**PyO3 / `maturin`** — `pip install lite-embed` sem PyTorch!) e servidor HTTP local ultra-leve (`lite-embed serve`, OpenAI-compatible `/v1/embeddings` em `~35 MiB` RAM).
+* **`v0.3.0` (`lite-embed-edge-v2` Apache-2.0 & Índice Híbrido):** Novo modelo Tier 2 **100% Apache-2.0** (Teacher Apache-2.0 + vocabulário `16k` `< 1 MiB` + *InfoNCE hard-negative retrieval* para fechar o gap em BEIR biomédico `NFCorpus` e superar `multilingual-e5-small` nos 4 eixos em `< 20 MiB`), QAT INT4 nativo, telemetria em hardware físico (RPi / ESP32-S3 mW) e índice persistente `sqlite-vec` + FTS5.
+* **`v1.0.0` (Produção Congelada):** API estável de longa duração (`core-rs` + `mcu-esp32` + Python SDK + OpenAI-compat server), 1D-CNN INT8 embarcada no Tier 3 e artigo técnico revisado.

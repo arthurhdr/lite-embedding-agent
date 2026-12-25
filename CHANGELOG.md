@@ -4,7 +4,7 @@ All notable changes to `lite-embedding-agent` are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-25
 
 ### Added
 - **External Public MTEB v2 / BEIR / MASSIVE / MTEB(por) Benchmark (`configs/public_mteb_benchmark.yaml`):**

@@ -1,6 +1,6 @@
 [package]
 name = "py-lite-embed"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Zero-PyTorch native Rust Python bindings for lite-embedding-agent (PyO3 ABI3)"
 license = "Apache-2.0"

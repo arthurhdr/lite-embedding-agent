@@ -102,7 +102,7 @@ class LiteEdgeGemmaStudent(nn.Module):
 
 
 class LiteEdgeE5Student(nn.Module):
-    """Full-pipeline Tier 2 E5-Small Student: Pruned Backbone -> Masked Mean Pool -> 128d -> L2."""
+    """Full-pipeline Tier 2 E5-Small Student: Pruned Backbone -> Masked Mean Pool -> proj -> L2."""
 
     def __init__(
         self,
@@ -126,6 +126,32 @@ class LiteEdgeE5Student(nn.Module):
         proj: Tensor = self.proj_head(pooled)  # [B, D]
         norms = torch.linalg.vector_norm(proj, ord=2, dim=1, keepdim=True)  # [B, 1]
         return proj / torch.clamp(norms, min=self.l2_eps)
+
+
+class LiteEdgeE5Native384Student(nn.Module):
+    """Pure 12-layer XLM-RoBERTa (`384d` native, zero `2_Dense`) -> Masked Mean Pool -> L2."""
+
+    def __init__(
+        self,
+        backbone: nn.Module,
+        *,
+        output_dim: int = 384,
+        l2_eps: float = 1e-12,
+    ) -> None:
+        super().__init__()
+        self.backbone = backbone
+        self.output_dim = output_dim
+        self.l2_eps = float(l2_eps)
+
+    def forward(self, input_ids: Tensor, attention_mask: Tensor) -> Tensor:
+        out = self.backbone(input_ids=input_ids, attention_mask=attention_mask)
+        hidden: Tensor = out.last_hidden_state  # [B, L, 384]
+        mask = attention_mask.unsqueeze(-1).to(dtype=hidden.dtype)  # [B, L, 1]
+        pooled = torch.sum(hidden * mask, dim=1) / torch.clamp(
+            mask.sum(dim=1), min=1e-9
+        )  # [B, 384]
+        norms = torch.linalg.vector_norm(pooled, ord=2, dim=1, keepdim=True)  # [B, 1]
+        return pooled / torch.clamp(norms, min=self.l2_eps)
 
 
 def load_student_from_checkpoint(checkpoint_path: Path) -> tuple[nn.Module, dict[str, Any]]:
@@ -155,7 +181,7 @@ def load_student_from_checkpoint(checkpoint_path: Path) -> tuple[nn.Module, dict
             "output_dim": output_dim,
             "l2_eps": l2_eps,
         }
-    elif arch == "e5_small_pruned_16k":
+    elif arch in ("e5_small_pruned_16k", "e5_small_pruned_16k_384d"):
         from transformers import AutoConfig, AutoModel
 
         model_type = str(cfg_dict.pop("model_type", "bert"))
@@ -163,17 +189,28 @@ def load_student_from_checkpoint(checkpoint_path: Path) -> tuple[nn.Module, dict
         e5_cfg: Any = AutoConfig.for_model(model_type, **cfg_dict)
         e5_cfg._attn_implementation = "eager"
         backbone: nn.Module = AutoModel.from_config(e5_cfg)  # type: ignore[no-untyped-call]
-        model = LiteEdgeE5Student(
-            backbone,
-            hidden_size=int(e5_cfg.hidden_size),
-            output_dim=output_dim,
-            l2_eps=l2_eps,
-        )
+        if arch == "e5_small_pruned_16k_384d":
+            model = LiteEdgeE5Native384Student(
+                backbone,
+                output_dim=output_dim,
+                l2_eps=l2_eps,
+            )
+        else:
+            model = LiteEdgeE5Student(
+                backbone,
+                hidden_size=int(e5_cfg.hidden_size),
+                output_dim=output_dim,
+                l2_eps=l2_eps,
+            )
         teacher_id = str(ckpt.get("teacher_model_id", "google/embeddinggemma-300m"))
         default_lic = (
-            "MIT"
-            if "bge-m3" in teacher_id.lower()
-            else "MIT (student backbone) / Gemma Terms of Use (teacher distillation)"
+            "Apache-2.0"
+            if "qwen" in teacher_id.lower()
+            else (
+                "MIT"
+                if "bge-m3" in teacher_id.lower()
+                else "MIT (student backbone) / Gemma Terms of Use (teacher distillation)"
+            )
         )
         mrl_dims = list(ckpt.get("mrl_dims", [64, output_dim]))
         meta = {
@@ -439,7 +476,7 @@ def export_tier2_pipeline(
     copied_fp32 = _copy_tokenizer_bundle(tokenizer_dir, fp32_out)
     fp32_manifest = _write_manifest(
         output_dir=fp32_out,
-        model_id=f"lite-embed-t2-{meta['arch']}-128d-fp32",
+        model_id=f"lite-embed-t2-{meta['arch']}-{meta['output_dim']}d-fp32",
         meta=meta,
         quantization="fp32",
         opset_version=opset_version,
@@ -496,7 +533,7 @@ def export_tier2_pipeline(
     copied_int8 = _copy_tokenizer_bundle(fp32_out, int8_out)
     int8_manifest = _write_manifest(
         output_dir=int8_out,
-        model_id=f"lite-embed-t2-{meta['arch']}-128d-int8",
+        model_id=f"lite-embed-t2-{meta['arch']}-{meta['output_dim']}d-int8",
         meta=meta,
         quantization="int8_dynamic",
         opset_version=opset_version,
@@ -547,7 +584,7 @@ def export_tier2_pipeline(
         copied_int4 = _copy_tokenizer_bundle(fp32_out, int4_out)
         int4_manifest = _write_manifest(
             output_dir=int4_out,
-            model_id=f"lite-embed-t2-{meta['arch']}-128d-int4",
+            model_id=f"lite-embed-t2-{meta['arch']}-{meta['output_dim']}d-int4",
             meta=meta,
             quantization="int4_nbits_b32",
             opset_version=opset_version,
@@ -566,6 +603,106 @@ def export_tier2_pipeline(
     return result
 
 
+def export_hf_sentence_transformer_dir(
+    *,
+    checkpoint_path: Path,
+    tokenizer_dir: Path,
+    hf_out: Path,
+    max_seq_length: int = 256,
+) -> dict[str, Any]:
+    """Save a standard HF + SentenceTransformers directory (ready for `llama.cpp` GGUF conversion).
+
+    Writes `model.safetensors`, `config.json` (`architectures: ["XLMRobertaModel"]`),
+    `modules.json`, `1_Pooling/config.json`, `sentence_bert_config.json`, plus the dual
+    tokenizer bundle (`sentencepiece.bpe.model` + `tokenizer.json`).
+    """
+    from safetensors.torch import save_file
+
+    pt_model, meta = load_student_from_checkpoint(checkpoint_path)
+    if not isinstance(pt_model, LiteEdgeE5Native384Student):
+        raise ValueError(
+            "Standard zero-Dense HF/GGUF export requires `e5_small_pruned_16k_384d` checkpoint"
+        )
+
+    hf_out.mkdir(parents=True, exist_ok=True)
+    bb: Any = pt_model.backbone
+    bb.config.architectures = ["XLMRobertaModel"]
+    bb.config.model_type = "xlm-roberta"
+    bb.config.save_pretrained(str(hf_out))
+
+    # Save backbone weights in safetensors (strip `backbone.` prefix naturally)
+    sd = {k: v.detach().cpu().contiguous() for k, v in bb.state_dict().items()}
+    st_path = hf_out / "model.safetensors"
+    save_file(sd, str(st_path))
+
+    # Standard SentenceTransformers `modules.json` (Transformer -> Mean Pooling -> L2 Normalize)
+    modules = [
+        {
+            "idx": 0,
+            "name": "0",
+            "path": "",
+            "type": "sentence_transformers.models.Transformer",
+        },
+        {
+            "idx": 1,
+            "name": "1",
+            "path": "1_Pooling",
+            "type": "sentence_transformers.models.Pooling",
+        },
+        {
+            "idx": 2,
+            "name": "2",
+            "path": "2_Normalize",
+            "type": "sentence_transformers.models.Normalize",
+        },
+    ]
+    (hf_out / "modules.json").write_text(json.dumps(modules, indent=2) + "\n", encoding="utf-8")
+    (hf_out / "sentence_bert_config.json").write_text(
+        json.dumps({"max_seq_length": max_seq_length, "do_lower_case": False}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    pooling_dir = hf_out / "1_Pooling"
+    pooling_dir.mkdir(parents=True, exist_ok=True)
+    (pooling_dir / "config.json").write_text(
+        json.dumps(
+            {
+                "word_embedding_dimension": int(meta["output_dim"]),
+                "pooling_mode_cls_token": False,
+                "pooling_mode_mean_tokens": True,
+                "pooling_mode_max_tokens": False,
+                "pooling_mode_mean_sqrt_len_tokens": False,
+                "pooling_mode_weightedmean_tokens": False,
+                "pooling_mode_lasttoken": False,
+                "include_prompt": True,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (hf_out / "2_Normalize").mkdir(parents=True, exist_ok=True)
+
+    # Copy all tokenizer files including `sentencepiece.bpe.model`
+    for fname in (
+        "tokenizer.json",
+        "sentencepiece.bpe.model",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "config_sentence_transformers.json",
+    ):
+        src = tokenizer_dir / fname
+        if src.is_file():
+            shutil.copyfile(src.resolve(), hf_out / fname)
+
+    return {
+        "hf_dir": str(hf_out),
+        "safetensors_sha256": sha256_file(st_path),
+        "safetensors_mb": round(st_path.stat().st_size / (1024.0 * 1024.0), 2),
+        "has_sentencepiece": (hf_out / "sentencepiece.bpe.model").is_file(),
+        "output_dim": int(meta["output_dim"]),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Export Tier 2 Student checkpoint to FP32 & INT8 ONNX with parity check."
@@ -575,6 +712,11 @@ def main() -> int:
     parser.add_argument("--fp32-out", default="artifacts/models/tier2_student_fp32")
     parser.add_argument("--int8-out", default="artifacts/models/tier2_student_int8")
     parser.add_argument("--int4-out", default=None, help="Optional INT4 output directory.")
+    parser.add_argument(
+        "--hf-out",
+        default=None,
+        help="Optional HF/SentenceTransformers output dir (input for llama.cpp GGUF export).",
+    )
     parser.add_argument("--opset", type=int, default=18)
     parser.add_argument("--max-seq-length", type=int, default=256)
     parser.add_argument("--skip-parity", action="store_true")
@@ -590,6 +732,13 @@ def main() -> int:
         max_seq_length=args.max_seq_length,
         verify_parity=not args.skip_parity,
     )
+    if args.hf_out:
+        summary["hf_export"] = export_hf_sentence_transformer_dir(
+            checkpoint_path=Path(args.checkpoint).resolve(),
+            tokenizer_dir=Path(args.tokenizer_dir).resolve(),
+            hf_out=Path(args.hf_out).resolve(),
+            max_seq_length=args.max_seq_length,
+        )
     print(json.dumps(summary, indent=2, ensure_ascii=False), file=sys.stdout, flush=True)
     return 0
 

@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/arthurhdr/lite-embedding-agent"
 url: "https://huggingface.co/arthurhdr"
 license: Apache-2.0
-version: "0.2.0"
-date-released: "2026-12-25"
+version: "0.3.0"
+date-released: "2026-12-26"
 keywords:
   - embeddings
   - edge-ai

@@ -4,6 +4,28 @@ All notable changes to `lite-embedding-agent` are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-27
+
+### Added
+- **100% Apache-2.0 Flagship Tier 2 Model — `lite-embed-edge-v2` (ONNX + SentenceTransformers) & Dedicated [`lite-embed-edge-v2-GGUF`](https://huggingface.co/arthurhdr/lite-embed-edge-v2-GGUF) (`configs/tier2_distill_v5_edge_v2_ensemble_qat.yaml`, `lab/src/lite_lab/distillation/colab_train_edge_v2_ensemble.py`):**
+  - **Adaptive Multi-Teacher Ensemble (100% Permissive):** Combined `BAAI/bge-m3` (`1024d`, MIT) + `Qwen/Qwen3-Embedding-0.6B` (`1024d`, Apache-2.0) with empirically calibrated domain weights (`0.35/0.65` Retrieval/BEIR/Sci/Code, `0.60/0.40` STS/NLI/Intent, `0.45/0.55` global `PCA-384`) over `1.0M` zero-contamination PT-BR/EN pairs (`Checkpoint A`: `FP32 MTEB-14 = 69.23`, internal `94.89%`).
+  - **Cross-Encoder Hard-Negative Refinement + WiSE-FT (`0.80·A + 0.20·B`):** Mined & reranker-scored `165,858` `1+7` hard-negative groups (`hotchpotch/mmarco-hard-negatives-reranker-score` + ANN-mined PubMed/SciQ/StackExchange/IoT scored by Apache-2.0 `BAAI/bge-reranker-v2-m3`), merged via linear **WiSE-FT (`alpha = 0.80`)** — preserving isotropic global BEIR calibration while retaining hard-negative gains (`FP32 MTEB-14 = 69.38`, `BEIR-3 = 47.01`, `XL-2 = 87.82`).
+  - **Pure Multi-Scale Block-32 INT4 QAT (`lab/src/lite_lab/compression/qat_int4.py`):** Zero-drift self-distillation (`FakeQuantBlock4BitSTE`, `block_size=32`) over `180k` balanced texts across all 4 Matryoshka scales (`[384, 256, 128, 64]`), empirically recovering `+0.21` MTEB-14 (`+1.01` `NanoMSMARCO_pt`, `+0.58` `XL-2`, `+0.74%` internal `128d`) over PTQ INT4.
+  - **Pure Native `384d` `XLMRobertaModel` + Dual-Synced Pruned Tokenizer (`lab/src/lite_lab/tokenizer/spm_pruner.py`):** Removed custom `2_Dense` projection layer and added a pure-Python protobuf wire-format SentencePiece pruner generating bit-exact `tokenizer.json` (`16,384`) + `sentencepiece.bpe.model` (`16,382`, Fairseq offset synced) verified at **100% token-ID parity** across Python `tokenizers`, Rust `core-rs`, and C++ `llama.cpp`.
+  - **Native GGUF Export & Audit Pipeline (`lab/src/lite_lab/exporters/export_tier2_gguf.py`):** Produces `F16` (`54.08 MiB`, `mean_cos = 0.9982`), `Q8_0` (`29.47 MiB`, `mean_cos = 0.9979`), **`Q4_K_M` (`22.22 MiB`, `mean_cos = 0.9945`)**, and `Q4_0` (`19.35 MiB`, `mean_cos = 0.9773`), audited live against ONNX FP32 via `llama-server --embedding` and published to dedicated repo [`arthurhdr/lite-embed-edge-v2-GGUF`](https://huggingface.co/arthurhdr/lite-embed-edge-v2-GGUF) (one-command `ollama pull hf.co/arthurhdr/lite-embed-edge-v2-GGUF:Q4_K_M`).
+  - **External Public MTEB v2 (`12` tasks / `14` subsets, exact production artifacts):**
+    - **`GGUF Q4_K_M (22.2 MiB)`:** **`68.97` Overall-14** — **beats full `470.0 MiB` `intfloat/multilingual-e5-small` (`68.78`) by `+0.19` at `21.2×` smaller disk size!** (`PT-6 = 71.70`, `XL-2 = 87.27`, `EN BEIR-3 = 46.09`, `Short-7 = 72.80`).
+    - **`ONNX INT4 (18.6 MiB)`:** **`68.69` Overall-14 (`384d`) / `68.65` (`256d`) / `67.67` (`128d`, beats `218 MiB` `granite-107m`!) / `63.91` (`64d`, beats `476 MiB` `paraphrase-mMiniLM`!)** — `99.87%` of `470 MiB` `e5-small` in `25.2×` less disk (`NanoMSMARCO_pt = 54.88` [`+13.38` vs `edge-v1`!], `SciFact = 61.33`, `ArguAna = 50.01`).
+    - **`ONNX INT8 (28.6 MiB)`:** **`68.49` Overall-14** at **`8.12 ms` warm `p50`** (`123 qps` on `1 vCPU`).
+  - **Zero-Swap `64 MB` Docker & 4-Way Parity Audits:** `edge-v2-int4` (`18.62 MiB`) peaks at **`40.02 MiB` `cgroup memory.peak`**, **`94.1 ms` cold-start**, **`15.5 ms` p50** (`edge-v2-int8`: `49.33 MiB`, **`8.12 ms` p50**); Python ORT ↔ Rust `core-rs` 100-probe parity **`1.00000000` (`min 0.99999995`, `0/38,400` bit diffs, `i8 diff = 0`)**; internal 720-sample retention **`95.48%` FP32 / `94.70%` INT8 / `94.30%` INT4 (`256d: 94.46%`, `128d: 94.09%`)**.
+  - Published [`arthurhdr/lite-embed-edge-v2`](https://huggingface.co/arthurhdr/lite-embed-edge-v2) (`int4/`, `int8/`, `fp32/` + root `SentenceTransformers` Safetensors) and [`arthurhdr/lite-embed-edge-v2-GGUF`](https://huggingface.co/arthurhdr/lite-embed-edge-v2-GGUF) to Hugging Face Hub and linked both into the official Collection.
+- **Built-In Hub Registry Upgrade (`runtime/core-rs/src/hub.rs`):**
+  - Updated default `edge-int4`, `edge-int8`, and `edge-fp32` aliases to point to Apache-2.0 `384d` `arthurhdr/lite-embed-edge-v2` (with explicit `edge-v2-int4` / `edge-v2-int8` pins), while preserving `edge-v1-int4` and `edge-v1-int8` for full backward reproducibility.
+
+### Fixed
+- **Release Workflow Linux Wheels (`.github/workflows/release.yml`):** Moved `manylinux: "2_28"` into `PyO3/maturin-action@v1`'s `with:` input so Linux `abi3-py39` wheels build inside the official manylinux Docker container instead of failing `glibc 2.34` audit on `ubuntu-24.04`.
+- **Exporter Metadata Propagation (`lab/src/lite_lab/exporters/export_tier2_onnx.py`):** Dynamically propagates checkpoint `license`, `teacher_model_id`, `mrl_dims`, and output dimensionality into `model_manifest.json`.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

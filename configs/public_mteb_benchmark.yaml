@@ -51,6 +51,51 @@ tasks:
 # Models evaluated (with exact official prompts per model — zero handicapping of baselines!)
 models:
   # --- Our Published Models (evaluated locally on exact production ONNX / C11 artifacts) ---
+  - slug: "lite-embed-edge-v2-int4-384d"
+    display_name: "lite-embed-edge-v2 (INT4 384d, Apache-2.0)"
+    backend: "onnx"
+    model_path: "artifacts/models/edge_v2_int4"
+    target_dim: 384
+    batch_size: 64
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-int4-256d"
+    display_name: "lite-embed-edge-v2 (INT4 256d MRL, Apache-2.0)"
+    backend: "onnx"
+    model_path: "artifacts/models/edge_v2_int4"
+    target_dim: 256
+    batch_size: 64
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-int4-128d"
+    display_name: "lite-embed-edge-v2 (INT4 128d MRL, Apache-2.0)"
+    backend: "onnx"
+    model_path: "artifacts/models/edge_v2_int4"
+    target_dim: 128
+    batch_size: 64
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-int4-64d"
+    display_name: "lite-embed-edge-v2 (INT4 64d MRL, Apache-2.0)"
+    backend: "onnx"
+    model_path: "artifacts/models/edge_v2_int4"
+    target_dim: 64
+    batch_size: 64
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-int8-384d"
+    display_name: "lite-embed-edge-v2 (INT8 384d, Apache-2.0)"
+    backend: "onnx"
+    model_path: "artifacts/models/edge_v2_int8"
+    target_dim: 384
+    batch_size: 64
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
   - slug: "lite-embed-edge-v1-int4-128d"
     display_name: "lite-embed-edge-v1 (INT4 128d)"
     backend: "onnx"
@@ -103,6 +148,33 @@ models:
       - "MassiveIntentClassification"
       - "STSBenchmark"
       - "Banking77Classification"
+
+  # --- Open Permissive Teachers (Evaluated on Colab GPU for Multi-Teacher Calibration) ---
+  - slug: "teacher-bge-m3"
+    display_name: "BAAI/bge-m3 (MIT Teacher)"
+    backend: "sentence_transformers"
+    model_id: "BAAI/bge-m3"
+    prompts:
+      query: ""
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 64
+    license: "MIT"
+    exec_location: "colab_gpu"
+
+  - slug: "teacher-qwen3-embedding-0-6b"
+    display_name: "Qwen/Qwen3-Embedding-0.6B (Apache-2.0 Teacher)"
+    backend: "sentence_transformers"
+    model_id: "Qwen/Qwen3-Embedding-0.6B"
+    prompts:
+      query: "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+      document: ""
+      default: ""
+    max_seq_length: 256
+    batch_size: 64
+    license: "Apache-2.0"
+    exec_location: "colab_gpu"
 
   # --- 9 Real Market Baselines (Quality on Colab GPU; CPU resources profiled locally!) ---
   - slug: "base-embeddinggemma-300m"

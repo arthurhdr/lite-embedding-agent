@@ -22,6 +22,42 @@ MONO_STACK = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
 
 # Measured zero-Python native runtime footprints from BENCHMARK.md (1T, BS=1, cgroups / ESP32)
 NATIVE_RUNTIME_NOTES: dict[str, dict[str, Any]] = {
+    "lite-embed-edge-v2-int4-384d": {
+        "rss_mb": 40.0,
+        "cold_ms": 94.1,
+        "p50_ms": 15.5,
+        "runtime_tag": "Rust `core-rs` (64M cap)",
+    },
+    "lite-embed-edge-v2-int4-256d": {
+        "rss_mb": 40.0,
+        "cold_ms": 94.1,
+        "p50_ms": 15.5,
+        "runtime_tag": "Rust `core-rs` (64M cap)",
+    },
+    "lite-embed-edge-v2-int4-128d": {
+        "rss_mb": 40.0,
+        "cold_ms": 94.1,
+        "p50_ms": 15.5,
+        "runtime_tag": "Rust `core-rs` (64M cap)",
+    },
+    "lite-embed-edge-v2-int4-64d": {
+        "rss_mb": 40.0,
+        "cold_ms": 94.1,
+        "p50_ms": 15.5,
+        "runtime_tag": "Rust `core-rs` (64M cap)",
+    },
+    "lite-embed-edge-v2-int8-384d": {
+        "rss_mb": 49.3,
+        "cold_ms": 93.6,
+        "p50_ms": 8.1,
+        "runtime_tag": "Rust `core-rs` (64M cap)",
+    },
+    "lite-embed-edge-v2-gguf-q4km-384d": {
+        "rss_mb": 64.9,
+        "cold_ms": 146.5,
+        "p50_ms": 16.7,
+        "runtime_tag": "llama.cpp server (Q4_K_M)",
+    },
     "lite-embed-edge-v1-int4-128d": {
         "rss_mb": 34.7,
         "cold_ms": 83.2,
@@ -164,29 +200,53 @@ def generate_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
 
     # Custom label placement (dx, dy, anchor, short_label) tuned for zero overlaps
     label_cfg: dict[str, tuple[int, int, str, str, str, int]] = {
-        "lite-embed-edge-v1-int4-128d": (
-            14,
-            -10,
+        "lite-embed-edge-v2-gguf-q4km-384d": (
+            15,
+            -16,
             "start",
-            "lite-embed-edge-v1 (INT4 128d)",
-            "#3fb950",
+            "lite-embed-edge-v2 (GGUF Q4_K_M 384d)",
+            "#00e5ff",
             10,
         ),
-        "lite-embed-edge-v1-int4-64d": (
-            14,
-            12,
+        "lite-embed-edge-v2-int4-384d": (
+            15,
+            5,
             "start",
-            "lite-embed-edge-v1 (INT4 64d)",
-            "#56d364",
-            7,
+            "lite-embed-edge-v2 (ONNX INT4 384d, Apache-2.0)",
+            "#00e676",
+            11,
         ),
-        "lite-embed-edge-v1-int8-128d": (
+        "lite-embed-edge-v2-int4-128d": (
             14,
             18,
             "start",
-            "lite-embed-edge-v1 (INT8 128d)",
+            "edge-v2 (INT4 128d MRL)",
+            "#3fb950",
+            7,
+        ),
+        "lite-embed-edge-v1-int4-128d": (
+            14,
+            0,
+            "start",
+            "edge-v1 (INT4 128d)",
+            "#56d364",
+            7,
+        ),
+        "lite-embed-edge-v1-int4-64d": (
+            14,
+            14,
+            "start",
+            "edge-v1 (INT4 64d)",
+            "#56d364",
+            6,
+        ),
+        "lite-embed-edge-v1-int8-128d": (
+            12,
+            16,
+            "start",
+            "edge-v1 (INT8 128d)",
             "#a371f7",
-            8,
+            6,
         ),
         "lite-embed-core-v1-int4-256d": (
             -14,
@@ -206,25 +266,25 @@ def generate_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
         ),
         "baseline-multilingual-e5-small": (
             12,
-            4,
+            -6,
             "start",
             "multilingual-e5-small",
             "#d29922",
             7,
         ),
         "baseline-granite-107m-multilingual": (
-            -12,
-            -10,
-            "end",
+            12,
+            14,
+            "start",
             "granite-107m-multilingual",
             "#d29922",
             7,
         ),
         "baseline-paraphrase-multilingual-minilm": (
-            -12,
-            -18,
-            "end",
-            "paraphrase-multilingual-MiniLM",
+            10,
+            4,
+            "start",
+            "paraphrase-mMiniLM",
             "#8b949e",
             6,
         ),

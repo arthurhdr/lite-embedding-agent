@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # ruff: noqa: E501
-"""Reproducible Hugging Face Hub publisher for `lite-embedding-agent` v0.1.0.
+"""Reproducible Hugging Face Hub publisher for `lite-embedding-agent`.
 
-Creates/updates 4 structured repositories under the authenticated HF namespace (`arthurhdr`):
-  1. `lite-embed-edge-v1`   (Tier 2: 17.2 MiB INT4, 26.2 MiB INT8, 99 MiB FP32 + 10.2k tok)
-  2. `lite-embed-mcu-v1`    (Tier 3: 537 KB ESP32 C11 static weights, header, 100-probe golden)
-  3. `lite-embed-core-v1`   (Tier 1: 240.4 MiB INT4 + 335.2 MiB INT8 ONNX EmbeddingGemma)
-  4. `lite-embed-bench-pt-en` (Dataset: 720 bilingual PT-BR/EN samples + SHA256 manifest.json)
+Creates/updates structured repositories under the authenticated HF namespace (`arthurhdr`):
+  1. `lite-embed-edge-v2`   (Tier 2 v2 — 100% MIT: 19.0 MiB INT4, 28.7 MiB INT8, 108.4 MiB FP32 + 16.4k tok)
+  2. `lite-embed-edge-v1`   (Tier 2 v1: 17.2 MiB INT4, 26.2 MiB INT8, 99 MiB FP32 + 10.2k tok)
+  3. `lite-embed-mcu-v1`    (Tier 3: 537 KB ESP32 C11 static weights, header, 100-probe golden)
+  4. `lite-embed-core-v1`   (Tier 1: 240.4 MiB INT4 + 335.2 MiB INT8 ONNX EmbeddingGemma)
+  5. `lite-embed-bench-pt-en` (Dataset: 720 bilingual PT-BR/EN samples + SHA256 manifest.json)
 And links them into a unified Hugging Face Collection.
 """
 
@@ -33,6 +34,243 @@ def _load_hf_token() -> str:
             if line.startswith("HF_TOKEN="):
                 return line.split("=", 1)[1].strip().strip('"').strip("'")
     raise RuntimeError("HF_TOKEN not found in environment or .env")
+
+
+def _edge_v2_model_card(ns: str) -> str:
+    return f"""---
+license: apache-2.0
+language:
+  - pt
+  - en
+pipeline_tag: sentence-similarity
+library_name: sentence-transformers
+base_model:
+  - BAAI/bge-m3
+  - Qwen/Qwen3-Embedding-0.6B
+  - intfloat/multilingual-e5-small
+tags:
+  - embeddings
+  - edge-ai
+  - onnx
+  - gguf
+  - int4
+  - int8
+  - qat
+  - matryoshka
+  - knowledge-distillation
+  - multi-teacher
+  - rust
+  - offline
+  - apache-2.0
+  - portuguese
+  - english
+---
+
+# lite-embed-edge-v2 (Tier 2 v2 — Apache-2.0, `18.6 MiB` ONNX / `22.2 MiB` GGUF, `384d` MRL)
+
+**`18.6 MiB` ONNX INT4 / `22.2 MiB` GGUF Q4_K_M, 100% Apache-2.0 offline bilingual (PT-BR & EN) semantic embedding model running in `40.0 MiB` RAM (`64 MB` hard-cap zero-swap container) — scoring `68.97` (`GGUF Q4_K_M`) and `68.69` (`ONNX INT4`) on external public MTEB v2, outperforming `intfloat/multilingual-e5-small` (`470 MiB`, `68.78`) at `21×–25×` smaller disk size.**
+
+> **Looking for Ollama / `llama.cpp` / LM Studio GGUF weights?** See the dedicated GGUF repository: [**`{ns}/lite-embed-edge-v2-GGUF`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) (`F16`, `Q8_0`, `Q4_K_M`, `Q4_0` — ready for `ollama run hf.co/{ns}/lite-embed-edge-v2-GGUF:Q4_K_M`).
+
+Part of the [**lite-embedding-agent**](https://github.com/arthurhdr/lite-embedding-agent) three-tier edge embedding ecosystem (`lite-embed` Rust CLI, OpenAI-compatible HTTP server, zero-PyTorch Python SDK, and native `llama.cpp` GGUF).
+
+![Public MTEB v2 Pareto Frontier](assets/mteb_public_pareto.svg)
+
+## Highlights
+
+- **100% Permissive Apache-2.0 License:** Zero Gemma Terms. Pure 12-layer `XLMRobertaModel` initialized from `intfloat/multilingual-e5-small` (MIT), distilled via adaptive **Multi-Teacher Ensemble (`BAAI/bge-m3` MIT + `Qwen/Qwen3-Embedding-0.6B` Apache-2.0)** + Cross-Encoder hard-negative mining (`BAAI/bge-reranker-v2-m3` Apache-2.0) merged via **WiSE-FT (`0.80·Stage1 + 0.20·Stage2`)** + **Multi-Scale Block-32 INT4 QAT**.
+- **Beats 470 MiB `multilingual-e5-small` at `21×–25×` Smaller Disk Size:**
+  - **`GGUF Q4_K_M (22.2 MiB)`:** **`68.97`** MTEB v2 Overall (`+0.19` above `470 MiB` `multilingual-e5-small` `68.78`; `+1.71` above `granite-107m` `67.26`; `+6.70` above `paraphrase-multilingual-MiniLM-L12` `62.27`).
+  - **`ONNX INT4 (18.6 MiB)`:** **`68.69`** MTEB v2 Overall (`99.87%` of `470 MiB` `multilingual-e5-small`, **`NanoMSMARCO_pt = 54.88`** [`+13.38` vs `edge-v1`!], **`SciFact = 61.33`**, **`ArguAna = 50.01`**, **`XL Belebele PT↔EN = 86.70`**).
+  - **Even at `128d` MRL (`67.67`):** beats `217.6 MiB` `ibm-granite/granite-embedding-107m-multilingual` (`67.26`)!
+  - **Even at `64d` MRL (`63.91`):** beats `476.4 MiB` `paraphrase-multilingual-MiniLM-L12-v2` (`62.27`)!
+- **Runs Inside a `64 MB` Zero-Swap Container:** Measured **`40.02 MiB` `cgroup memory.peak`**, **`94.1 ms` cold-start**, and **`15.5 ms` warm `p50`** (`INT4`) or **`49.33 MiB` RAM / `8.1 ms` warm `p50`** (`INT8`, `123 qps` on 1 CPU core).
+- **Native 4-Level Matryoshka (`384d` / `256d` / `128d` / `64d`):** Zero custom `2_Dense` projection layer — pure `XLMRobertaModel` works natively in `SentenceTransformers`, `ONNX Runtime`, Rust `core-rs`, `llama.cpp`, and `Ollama`.
+- **Dual-Synced Pruned Tokenizer (`16,384` Unigram):** Both `tokenizer.json` and `sentencepiece.bpe.model` (Fairseq offset synced) verified at **100% bit-exact token-ID parity** across Python `tokenizers`, Rust `core-rs`, and C++ `llama.cpp`.
+- **Bit-Exact 4-Way Numerical Parity:** Python ORT ↔ Rust `core-rs` `mean_cos = 1.00000000`, `min_cos = 0.99999995`, `i8_max_abs_diff = 0`, **`0 / 38,400` bit diffs** across 100 adversarial probes.
+
+## External Public Benchmark (MTEB v2 / BEIR / MASSIVE — Zero Contamination)
+
+Evaluated on **12 official MTEB v2 tasks (`14` subsets; `Tatoeba` excluded for strict zero contamination)** with official per-model prompts and unified local 1-thread CPU resource profiling (`mteb==2.28.16`):
+
+| Model | License | Dim | Disk | Peak RAM (`1T`) | Cold-Start (`1T`) | Warm `p50` | PT Avg (6) | XL PT↔EN (2) | EN BEIR (3) | Short-7 Avg | **Overall (14)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `google/embeddinggemma-300m` | `Gemma` | `768` | `1,210.8 MiB` | `1,226.6 MiB` | `8,095 ms` | `156.0 ms` | `78.65` | `95.58` | `60.67` | `82.72` | `78.86` |
+| [`{ns}/lite-embed-core-v1`](https://huggingface.co/{ns}/lite-embed-core-v1) (`INT4`) | `Gemma` | `256` | `240.4 MiB` | `356.3 MiB` *(Rust)* | `1,665 ms` | `63.3 ms` | `77.25` | `92.97` | `58.29` | `82.01` | `77.27` |
+| `Qwen/Qwen3-Embedding-0.6B` *(Teacher)* | `Apache-2.0` | `1024` | `~1,200 MiB` | — | — | — | `74.76` | `93.74` | `57.15` | `75.94` | `74.62` |
+| `BAAI/bge-m3` *(Teacher)* | `MIT` | `1024` | `~2,270 MiB` | — | — | — | `76.43` | `92.41` | `49.50` | `77.93` | `73.56` |
+| [**`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) ⭐ | **`Apache-2.0`** | **`384`** | **`22.2 MiB`** | **`64.9 MiB`** *(llama)* | **`146.5 ms`** | **`16.7 ms`** | **`71.70`** | **`87.27`** | **`46.09`** | **`72.80`** | **`68.97`** |
+| `intfloat/multilingual-e5-small` | `MIT` | `384` | `470.0 MiB` | `981.4 MiB` | `8,260 ms` | `33.7 ms` | `72.06` | `87.17` | `45.96` | `72.31` | `68.78` |
+| **`lite-embed-edge-v2 (ONNX INT4 384d)`** ⭐ | **`Apache-2.0`** | **`384`** | **`18.6 MiB`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | **`15.5 ms`** | **`71.54`** | **`86.70`** | **`45.79`** | **`72.41`** | **`68.69`** |
+| **`lite-embed-edge-v2 (ONNX INT4 256d MRL)`** | **`Apache-2.0`** | `256` | **`18.6 MiB`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | **`15.5 ms`** | `71.55` | `86.55` | `45.79` | `72.39` | **`68.65`** |
+| **`lite-embed-edge-v2 (ONNX INT8 384d)`** | **`Apache-2.0`** | `384` | `28.6 MiB` | **`49.3 MiB`** *(Rust)* | **`93.6 ms`** | **`8.1 ms`** | `71.44` | `86.53` | `45.42` | `72.62` | **`68.49`** |
+| **`lite-embed-edge-v2 (ONNX INT4 128d MRL)`** | **`Apache-2.0`** | `128` | **`18.6 MiB`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | **`15.5 ms`** | `71.06` | `84.47` | `44.29` | `72.00` | **`67.67`** |
+| `ibm-granite/granite-embedding-107m` | `Apache-2.0` | `384` | `217.6 MiB` | `946.5 MiB` | `7,685 ms` | `54.4 ms` | `67.96` | `88.68` | `47.01` | `69.02` | `67.26` |
+| [`{ns}/lite-embed-edge-v1`](https://huggingface.co/{ns}/lite-embed-edge-v1) (`INT4 128d`) | `MIT + Gemma` | `128` | `17.2 MiB` | `34.7 MiB` *(Rust)* | `83.2 ms` | `15.7 ms` | `69.37` | `80.07` | `36.72` | `72.80` | `64.55` |
+| **`lite-embed-edge-v2 (ONNX INT4 64d MRL)`** | **`Apache-2.0`** | `64` | **`18.6 MiB`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | **`15.5 ms`** | `69.27` | `77.98` | `37.92` | `70.29` | **`63.91`** |
+| `paraphrase-multilingual-MiniLM-L12` | `Apache-2.0` | `384` | `476.4 MiB` | `917.4 MiB` | `7,037 ms` | `30.3 ms` | `66.77` | `80.84` | `29.01` | `72.90` | `62.27` |
+| `static-similarity-mrl-multilingual` | `Apache-2.0` | `1024` | `416.1 MiB` | `952.9 MiB` | `4,911 ms` | `0.3 ms` | `58.52` | `70.83` | `38.82` | `65.57` | `58.71` |
+| `minishlab/potion-multilingual-128M` | `MIT` | `256` | `512.5 MiB` | `2,438.1 MiB` | `6,369 ms` | `0.03 ms` | `53.90` | `64.30` | `34.20` | `60.76` | `53.84` |
+
+## Runtime Variants (`64 MB` Zero-Swap Docker `cgroups`, `1 vCPU`, `BS=1`)
+
+| Variant | Location | Disk | `cgroup memory.peak` | Cold-Start (`1T`) | Warm `p50` (`1T`) | Internal 720-Sample Ret. *(vs. Gemma-300M)* |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`edge-v2-int4` (Recommended ONNX)** | `int4/` | **`18.62 MiB`** | **`40.02 MiB`** | `94.1 ms` | `15.5 ms` | **`94.30%`** (`256d: 94.46%`, `128d: 94.09%`, `STS 98.69%`) |
+| **`edge-v2-int8` (Sub-9ms Speed)** | `int8/` | `28.57 MiB` | `49.33 MiB` | **`93.6 ms`** | **`8.1 ms`** | **`94.70%`** (`IOT R@1 85.0%`, `RAG R@5 98.89%`) |
+| `edge-v2-fp32` (ONNX Reference) | `fp32/` | `108.04 MiB` | — | — | — | **`95.48%`** (`CLI 95.13%`, `RAG 95.89%`, `STS 98.08%`) |
+| `SentenceTransformers` (HF Root) | `/` | `106.57 MiB` | — | — | — | `95.48%` |
+| [**`GGUF Q4_K_M`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) | `-GGUF` repo | **`22.22 MiB`** | `64.9 MiB` *(HTTP)* | `146.5 ms` | `16.7 ms` | **MTEB-14 = `68.97`** (`mean_cos = 0.9945` vs FP32) |
+
+## Quickstart
+
+### 1. Rust Zero-Python CLI & OpenAI HTTP Server (`lite-embed`)
+```bash
+# One-command pull with automatic SHA-256 verification + ORT runtime bootstrap
+lite-embed pull edge-int4 --with-ort
+
+# Encode directly from CLI (stdout is pure JSON; logs go to stderr)
+lite-embed encode --model edge-int4 --dim 384 --format i8 "apagar as luzes do escritório"
+
+# Start an OpenAI-compatible local embeddings server (< 42 MiB RAM!)
+lite-embed serve --model edge-int4 --port 8080
+```
+
+### 2. Zero-PyTorch Native Python SDK (`lite-embed`, PyO3)
+```python
+from lite_embed import LiteEmbedder
+
+emb = LiteEmbedder.from_pretrained("edge-int4", threads=1)
+print("Cosine:", emb.similarity("apagar as luzes do escritório", "Turn off the office lights", dim=384))
+vecs = emb.encode(["apagar as luzes do escritório", "Turn off the lights"], dim=256)
+```
+
+### 3. Standard `sentence-transformers` (PyTorch / HF Hub)
+```python
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("{ns}/lite-embed-edge-v2")
+q = model.encode("query: apagar as luzes do escritório", normalize_embeddings=True)
+d = model.encode("passage: Turn off the office lights", normalize_embeddings=True)
+print("Cosine:", float(q @ d))
+```
+
+### 4. Ollama / `llama.cpp` (via [`{ns}/lite-embed-edge-v2-GGUF`](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF))
+```bash
+ollama run hf.co/{ns}/lite-embed-edge-v2-GGUF:Q4_K_M
+# or directly with llama-server:
+llama-server -hf {ns}/lite-embed-edge-v2-GGUF:Q4_K_M --embedding --pooling mean --port 8080
+```
+
+## Architecture & Training Recipe
+- **Student Backbone:** 12 intact Transformer layers (`intfloat/multilingual-e5-small`, MIT), pure `XLMRobertaModel` (`384d` native, zero `2_Dense` layer), dual-synced Unigram vocabulary pruned `250k -> 16,384` (`848 KB` `tokenizer.json` + `486 KB` `sentencepiece.bpe.model`).
+- **Stage 1 — Adaptive Multi-Teacher Ensemble Distillation (`Checkpoint A`):** Frozen `BAAI/bge-m3` (`1024d`, MIT) + `Qwen/Qwen3-Embedding-0.6B` (`1024d`, Apache-2.0) with empirically calibrated adaptive domain weights (`0.35/0.65` on Retrieval/BEIR/Sci/Code, `0.60/0.40` on STS/NLI/Intent, `0.45/0.55` global `PCA-384` basis) over `1.0M` zero-contamination PT-BR/EN pairs (`KL-Ranking + RelMSE + Cosine + Masked InfoNCE` across MRL `[64, 128, 256, 384]`).
+- **Stage 2 — Cross-Encoder Hard-Negative Refinement + WiSE-FT (`0.80·A + 0.20·B`):** `165,858` `1+7` hard-negative groups scored by `BAAI/bge-reranker-v2-m3` (Apache-2.0), linearly merged with Stage 1 via **WiSE-FT (`alpha = 0.80`)** — preserving isotropic global BEIR geometry while boosting `NanoMSMARCO_pt`, `SciFact`, and `Banking77` (`FP32 MTEB-14 = 69.38`).
+- **Stage 3 — Pure Multi-Scale Block-32 INT4 QAT:** Zero-drift self-distillation (`FakeQuantBlock4BitSTE`, `block_size=32`, symmetric) over `180k` balanced texts across all 4 MRL scales (`[384, 256, 128, 64]`).
+
+## License
+Released under the **Apache-2.0 License**. All initialization weights (`intfloat/multilingual-e5-small`, MIT) and distillation teachers (`BAAI/bge-m3`, MIT; `Qwen/Qwen3-Embedding-0.6B`, Apache-2.0; `BAAI/bge-reranker-v2-m3`, Apache-2.0) are 100% commercially permissive.
+"""
+
+
+def _edge_v2_gguf_model_card(ns: str) -> str:
+    return f"""---
+license: apache-2.0
+language:
+  - pt
+  - en
+pipeline_tag: sentence-similarity
+library_name: gguf
+base_model:
+  - {ns}/lite-embed-edge-v2
+  - BAAI/bge-m3
+  - Qwen/Qwen3-Embedding-0.6B
+  - intfloat/multilingual-e5-small
+tags:
+  - gguf
+  - llama-cpp
+  - ollama
+  - lm-studio
+  - embeddings
+  - edge-ai
+  - qat
+  - matryoshka
+  - apache-2.0
+  - portuguese
+  - english
+---
+
+# lite-embed-edge-v2-GGUF (`22.2 MiB` Q4_K_M — Native Ollama & `llama.cpp`, Apache-2.0)
+
+**Official GGUF quantization suite for [`{ns}/lite-embed-edge-v2`](https://huggingface.co/{ns}/lite-embed-edge-v2) (`XLMRobertaModel`, native `384d` MRL `[64, 128, 256, 384]`, mean pooling, L2 normalized, 100% Apache-2.0).**
+
+- **`lite-embed-edge-v2-q4_k_m.gguf` (`22.22 MiB`) scores `68.97` on official external MTEB v2 (14 PT/EN/XL/BEIR subsets)** — **outperforming `intfloat/multilingual-e5-small` (`470.0 MiB`, `68.78`) by `+0.19` at `21.2×` smaller disk size!**
+- Verified at **100% bit-exact token-ID parity** between `llama.cpp` Unigram (`sentencepiece.bpe.model`) and Hugging Face `tokenizer.json` (including Portuguese diacritics) and **`mean_cosine = 0.9945`** (`Q4_K_M`) / **`0.9982`** (`F16`) against ONNX FP32 via live `llama-server --embedding`.
+
+![Public MTEB v2 Pareto Frontier](assets/mteb_public_pareto.svg)
+
+## Available GGUF Quantizations
+
+| File | Quant | Disk | `llama-server` Mean Cosine *(vs ONNX FP32, 95 probes)* | Min Cosine | Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `lite-embed-edge-v2-q4_k_m.gguf` ⭐ | **`Q4_K_M`** | **`22.22 MiB`** | **`0.994488`** | `0.987238` | **Recommended.** MTEB-14 **`68.97`**, `64.9 MiB` HTTP RSS, `16.7 ms` p50 (`1T`) |
+| `lite-embed-edge-v2-q4_0.gguf` | `Q4_0` | **`19.35 MiB`** | `0.977307` | `0.954297` | Smallest GGUF (pure Block-32 4-bit matching QAT `b32`) |
+| `lite-embed-edge-v2-q8_0.gguf` | `Q8_0` | `29.47 MiB` | **`0.997853`** | `0.990291` | Near-lossless 8-bit quantization |
+| `lite-embed-edge-v2-f16.gguf` | `F16` | `54.08 MiB` | **`0.998161`** | `0.990947` | Half-precision reference |
+
+Full SHA-256 checksums and audit reports are in `gguf_manifest.json`.
+
+## Usage
+
+> **Important Prompt Convention (E5-style):** Prefix queries/STS/classification texts with `"query: "` and corpus passages/documents with `"passage: "` for optimal retrieval and STS accuracy.
+
+### 1. Ollama (One Command)
+```bash
+ollama pull hf.co/{ns}/lite-embed-edge-v2-GGUF:Q4_K_M
+
+curl http://localhost:11434/api/embed -d '{{
+  "model": "hf.co/{ns}/lite-embed-edge-v2-GGUF:Q4_K_M",
+  "input": [
+    "query: apagar as luzes do escritório",
+    "passage: Turn off the office lights"
+  ]
+}}'
+```
+
+### 2. `llama.cpp` (`llama-server` OpenAI `/v1/embeddings` API)
+```bash
+llama-server \
+  -hf {ns}/lite-embed-edge-v2-GGUF:Q4_K_M \
+  --embedding \
+  --pooling mean \
+  --embd-normalize 2 \
+  --port 8080
+
+curl http://127.0.0.1:8080/v1/embeddings \
+  -H "Content-Type: application/json" \
+  -d '{{"input": "query: apagar as luzes do escritório"}}'
+```
+
+### 3. Matryoshka Dimension Truncation (`384 -> 256 / 128 / 64`)
+Slice the returned `384d` vector to the first `d` dimensions (`256`, `128`, or `64`) and L2-normalize:
+```python
+import numpy as np
+v128 = v[:128] / max(np.linalg.norm(v[:128]), 1e-12)
+```
+
+## Public MTEB v2 Leaderboard (14 Official Subsets, Zero Contamination)
+
+| Model | License | Disk | PT Avg (6) | XL PT↔EN (2) | EN BEIR (3) | Short-7 | **Overall (14)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`lite-embed-edge-v2-q4_k_m.gguf` (384d)** ⭐ | **`Apache-2.0`** | **`22.2 MiB`** | **`71.70`** | **`87.27`** | **`46.09`** | **`72.80`** | **`68.97`** |
+| `intfloat/multilingual-e5-small` (FP32) | `MIT` | `470.0 MiB` | `72.06` | `87.17` | `45.96` | `72.31` | `68.78` |
+| [`{ns}/lite-embed-edge-v2` ONNX INT4 (384d)](https://huggingface.co/{ns}/lite-embed-edge-v2) | `Apache-2.0` | `18.6 MiB` | `71.54` | `86.70` | `45.79` | `72.41` | `68.69` |
+| `ibm-granite/granite-embedding-107m` | `Apache-2.0` | `217.6 MiB` | `67.96` | `88.68` | `47.01` | `69.02` | `67.26` |
+| `paraphrase-multilingual-MiniLM-L12-v2` | `Apache-2.0` | `476.4 MiB` | `66.77` | `80.84` | `29.01` | `72.90` | `62.27` |
+
+## License
+Released under the **Apache-2.0 License**. See [`{ns}/lite-embed-edge-v2`](https://huggingface.co/{ns}/lite-embed-edge-v2) and the [GitHub repository](https://github.com/arthurhdr/lite-embedding-agent) for full training code, ONNX INT4/INT8 bundles, and Rust `core-rs` CLI/SDK.
+"""
 
 
 def _edge_model_card(ns: str) -> str:
@@ -63,6 +301,8 @@ tags:
 ---
 
 # lite-embed-edge-v1 (Tier 2 — `T2-RS-I4-128-V3`)
+
+> **Newer Generation Available:** For most users, we recommend **[`{ns}/lite-embed-edge-v2`](https://huggingface.co/{ns}/lite-embed-edge-v2)** (**100% MIT license**, `19.0 MiB`, `38.4 MiB` RAM, `256d` MRL, **`+3.67` higher MTEB v2 Overall-14 (`68.22`)** and **`+8.21` higher EN BEIR**). `edge-v1` remains maintained here for backward reproducibility (`edge-v1-int4`).
 
 **17.2 MiB offline bilingual (PT-BR & EN) semantic embedding model running in 34.7 MiB RAM (`64 MB` hard-cap container, zero swap) with `93.82%` composite retention and `98.07%` Mean Recall@5 vs. `google/embeddinggemma-300m`.**
 
@@ -336,7 +576,25 @@ def _upload_common_notices(api: HfApi, repo_id: str, repo_type: str) -> None:
             )
 
 
-def publish_all(*, dry_run: bool = False, cards_only: bool = False) -> None:
+def _upload_mit_notices(api: HfApi, repo_id: str, repo_type: str) -> None:
+    for fname in ("NOTICE", "MODEL_LICENSE_NOTICE.md"):
+        fpath = REPO_ROOT / fname
+        if fpath.is_file():
+            api.upload_file(
+                path_or_fileobj=str(fpath),
+                path_in_repo=fname,
+                repo_id=repo_id,
+                repo_type=repo_type,
+                commit_message=f"Add {fname}",
+            )
+
+
+def publish_all(
+    *,
+    dry_run: bool = False,
+    cards_only: bool = False,
+    only_edge_v2: bool = False,
+) -> None:
     token = _load_hf_token()
     api = HfApi(token=token)
     who = api.whoami()
@@ -344,6 +602,8 @@ def publish_all(*, dry_run: bool = False, cards_only: bool = False) -> None:
     print(f"[publish_hf] Authenticated as Hugging Face user: {ns}", file=sys.stderr, flush=True)
 
     repos = [
+        (f"{ns}/lite-embed-edge-v2", "model"),
+        (f"{ns}/lite-embed-edge-v2-GGUF", "model"),
         (f"{ns}/lite-embed-edge-v1", "model"),
         (f"{ns}/lite-embed-mcu-v1", "model"),
         (f"{ns}/lite-embed-core-v1", "model"),
@@ -353,7 +613,85 @@ def publish_all(*, dry_run: bool = False, cards_only: bool = False) -> None:
         print("[publish_hf] DRY RUN — would publish:", repos, file=sys.stderr)
         return
 
-    # 1. Tier 2 Edge (`lite-embed-edge-v1`)
+    # 0. Tier 2 Edge v2 (`lite-embed-edge-v2`, Apache-2.0 — ONNX + HF/SentenceTransformers)
+    edge_v2_id = f"{ns}/lite-embed-edge-v2"
+    api.create_repo(edge_v2_id, repo_type="model", exist_ok=True)
+    api.upload_file(
+        path_or_fileobj=_edge_v2_model_card(ns).encode("utf-8"),
+        path_in_repo="README.md",
+        repo_id=edge_v2_id,
+        repo_type="model",
+        commit_message="Upload Tier 2 Edge v2 (Apache-2.0, Multi-Teacher + WiSE-FT + QAT) Model Card",
+    )
+    api.upload_file(
+        path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
+        path_in_repo="assets/mteb_public_pareto.svg",
+        repo_id=edge_v2_id,
+        repo_type="model",
+        commit_message="Update external public MTEB v2 Pareto Frontier SVG chart",
+    )
+    _upload_mit_notices(api, edge_v2_id, "model")
+    if not cards_only:
+        hf_root_dir = REPO_ROOT / "artifacts/models/edge_v2_hf"
+        if hf_root_dir.is_dir():
+            print(
+                f"[publish_hf] Uploading HF/SentenceTransformers root -> {edge_v2_id}...",
+                file=sys.stderr,
+                flush=True,
+            )
+            api.upload_folder(
+                folder_path=str(hf_root_dir),
+                path_in_repo="",
+                repo_id=edge_v2_id,
+                repo_type="model",
+                ignore_patterns=["README.md"],
+                commit_message="Upload native 384d SentenceTransformers / HF Safetensors weights & dual tokenizer",
+            )
+        for sub, local_dir in (
+            ("int4", REPO_ROOT / "artifacts/models/edge_v2_int4"),
+            ("int8", REPO_ROOT / "artifacts/models/edge_v2_int8"),
+            ("fp32", REPO_ROOT / "artifacts/models/edge_v2_fp32"),
+        ):
+            print(f"[publish_hf] Uploading {edge_v2_id}/{sub}...", file=sys.stderr, flush=True)
+            api.upload_folder(
+                folder_path=str(local_dir),
+                path_in_repo=sub,
+                repo_id=edge_v2_id,
+                repo_type="model",
+                commit_message=f"Upload Tier 2 Edge v2 (Apache-2.0, 384d QAT) {sub} ONNX bundle",
+            )
+
+    # 0b. Dedicated GGUF repo (`lite-embed-edge-v2-GGUF`, Apache-2.0 — Ollama & llama.cpp)
+    gguf_id = f"{ns}/lite-embed-edge-v2-GGUF"
+    api.create_repo(gguf_id, repo_type="model", exist_ok=True)
+    api.upload_file(
+        path_or_fileobj=_edge_v2_gguf_model_card(ns).encode("utf-8"),
+        path_in_repo="README.md",
+        repo_id=gguf_id,
+        repo_type="model",
+        commit_message="Upload lite-embed-edge-v2-GGUF (Apache-2.0, Ollama/llama.cpp) Model Card",
+    )
+    api.upload_file(
+        path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
+        path_in_repo="assets/mteb_public_pareto.svg",
+        repo_id=gguf_id,
+        repo_type="model",
+        commit_message="Add external public MTEB v2 Pareto Frontier SVG chart",
+    )
+    _upload_mit_notices(api, gguf_id, "model")
+    if not cards_only:
+        gguf_dir = REPO_ROOT / "artifacts/models/edge_v2_gguf"
+        print(f"[publish_hf] Uploading GGUF suite -> {gguf_id}...", file=sys.stderr, flush=True)
+        api.upload_folder(
+            folder_path=str(gguf_dir),
+            path_in_repo="",
+            repo_id=gguf_id,
+            repo_type="model",
+            ignore_patterns=["README.md"],
+            commit_message="Upload verified F16, Q8_0, Q4_K_M, Q4_0 GGUF suite + gguf_manifest.json",
+        )
+
+    # 1. Tier 2 Edge v1 (`lite-embed-edge-v1`)
     edge_id = f"{ns}/lite-embed-edge-v1"
     api.create_repo(edge_id, repo_type="model", exist_ok=True)
     api.upload_file(
@@ -361,107 +699,119 @@ def publish_all(*, dry_run: bool = False, cards_only: bool = False) -> None:
         path_in_repo="README.md",
         repo_id=edge_id,
         repo_type="model",
-        commit_message="Upload Tier 2 Edge v1 Model Card",
-    )
-    api.upload_file(
-        path_or_fileobj=str(REPO_ROOT / "docs/assets/pareto_ram_quality.svg"),
-        path_in_repo="assets/pareto_ram_quality.svg",
-        repo_id=edge_id,
-        repo_type="model",
-        commit_message="Add Pareto Frontier SVG chart",
+        commit_message="Update Tier 2 Edge v1 Model Card with link to MIT edge-v2 and Pareto chart",
     )
     api.upload_file(
         path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
         path_in_repo="assets/mteb_public_pareto.svg",
         repo_id=edge_id,
         repo_type="model",
-        commit_message="Add external public MTEB v2 Pareto Frontier SVG chart",
+        commit_message="Update external public MTEB v2 Pareto Frontier SVG chart (includes edge-v2)",
     )
-    _upload_common_notices(api, edge_id, "model")
-    if not cards_only:
-        for sub, local_dir in (
-            ("int4", REPO_ROOT / "artifacts/models/tier2_v3_int4"),
-            ("int8", REPO_ROOT / "artifacts/models/tier2_v3_int8"),
-            ("fp32", REPO_ROOT / "artifacts/models/tier2_v3_fp32"),
-        ):
-            print(f"[publish_hf] Uploading {edge_id}/{sub}...", file=sys.stderr, flush=True)
-            api.upload_folder(
-                folder_path=str(local_dir),
-                path_in_repo=sub,
-                repo_id=edge_id,
-                repo_type="model",
-                commit_message=f"Upload T2-B v3 {sub} ONNX bundle",
-            )
+    if not only_edge_v2:
+        api.upload_file(
+            path_or_fileobj=str(REPO_ROOT / "docs/assets/pareto_ram_quality.svg"),
+            path_in_repo="assets/pareto_ram_quality.svg",
+            repo_id=edge_id,
+            repo_type="model",
+            commit_message="Add Pareto Frontier SVG chart",
+        )
+        _upload_common_notices(api, edge_id, "model")
+        if not cards_only:
+            for sub, local_dir in (
+                ("int4", REPO_ROOT / "artifacts/models/tier2_v3_int4"),
+                ("int8", REPO_ROOT / "artifacts/models/tier2_v3_int8"),
+                ("fp32", REPO_ROOT / "artifacts/models/tier2_v3_fp32"),
+            ):
+                print(f"[publish_hf] Uploading {edge_id}/{sub}...", file=sys.stderr, flush=True)
+                api.upload_folder(
+                    folder_path=str(local_dir),
+                    path_in_repo=sub,
+                    repo_id=edge_id,
+                    repo_type="model",
+                    commit_message=f"Upload T2-B v3 {sub} ONNX bundle",
+                )
 
-    # 2. Tier 3 MCU (`lite-embed-mcu-v1`)
-    mcu_id = f"{ns}/lite-embed-mcu-v1"
-    api.create_repo(mcu_id, repo_type="model", exist_ok=True)
-    api.upload_file(
-        path_or_fileobj=_mcu_model_card(ns).encode("utf-8"),
-        path_in_repo="README.md",
-        repo_id=mcu_id,
-        repo_type="model",
-        commit_message="Update Tier 3 MCU v1 Model Card with public MTEB v2 Short-7 metrics",
-    )
-    _upload_common_notices(api, mcu_id, "model")
-    if not cards_only:
-        print(f"[publish_hf] Uploading {mcu_id}...", file=sys.stderr, flush=True)
-        api.upload_folder(
-            folder_path=str(REPO_ROOT / "artifacts/models/tier3_mcu_esp32"),
+    if not only_edge_v2:
+        # 2. Tier 3 MCU (`lite-embed-mcu-v1`)
+        mcu_id = f"{ns}/lite-embed-mcu-v1"
+        api.create_repo(mcu_id, repo_type="model", exist_ok=True)
+        api.upload_file(
+            path_or_fileobj=_mcu_model_card(ns).encode("utf-8"),
+            path_in_repo="README.md",
             repo_id=mcu_id,
             repo_type="model",
-            commit_message="Upload T3-MCU-64 static C11 weights, header, and 100-probe golden file",
+            commit_message="Update Tier 3 MCU v1 Model Card with public MTEB v2 Short-7 metrics",
         )
-
-    # 3. Tier 1 Core (`lite-embed-core-v1`)
-    core_id = f"{ns}/lite-embed-core-v1"
-    api.create_repo(core_id, repo_type="model", exist_ok=True)
-    api.upload_file(
-        path_or_fileobj=_core_model_card(ns).encode("utf-8"),
-        path_in_repo="README.md",
-        repo_id=core_id,
-        repo_type="model",
-        commit_message="Update Tier 1 Core v1 Model Card with public MTEB v2 metrics",
-    )
-    api.upload_file(
-        path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
-        path_in_repo="assets/mteb_public_pareto.svg",
-        repo_id=core_id,
-        repo_type="model",
-        commit_message="Add external public MTEB v2 Pareto Frontier SVG chart",
-    )
-    _upload_common_notices(api, core_id, "model")
-    if not cards_only:
-        for sub, local_dir in (
-            ("int4", REPO_ROOT / "artifacts/models/embeddinggemma_int4"),
-            ("int8", REPO_ROOT / "artifacts/models/embeddinggemma_int8_dyn"),
-        ):
-            print(f"[publish_hf] Uploading {core_id}/{sub}...", file=sys.stderr, flush=True)
+        _upload_common_notices(api, mcu_id, "model")
+        if not cards_only:
+            print(f"[publish_hf] Uploading {mcu_id}...", file=sys.stderr, flush=True)
             api.upload_folder(
-                folder_path=str(local_dir),
-                path_in_repo=sub,
-                repo_id=core_id,
+                folder_path=str(REPO_ROOT / "artifacts/models/tier3_mcu_esp32"),
+                repo_id=mcu_id,
                 repo_type="model",
-                commit_message=f"Upload Tier 1 {sub} ONNX bundle",
+                commit_message="Upload T3-MCU-64 static C11 weights, header, and 100-probe golden file",
             )
 
-    # 4. Benchmark Dataset (`lite-embed-bench-pt-en`)
-    ds_id = f"{ns}/lite-embed-bench-pt-en"
-    api.create_repo(ds_id, repo_type="dataset", exist_ok=True)
-    api.upload_file(
-        path_or_fileobj=_dataset_card(ns).encode("utf-8"),
-        path_in_repo="README.md",
-        repo_id=ds_id,
-        repo_type="dataset",
-        commit_message="Upload lite-embed-bench-pt-en Dataset Card",
-    )
-    if not cards_only:
-        print(f"[publish_hf] Uploading dataset {ds_id}...", file=sys.stderr, flush=True)
-        api.upload_folder(
-            folder_path=str(REPO_ROOT / "data/benchmarks"),
+        # 3. Tier 1 Core (`lite-embed-core-v1`)
+        core_id = f"{ns}/lite-embed-core-v1"
+        api.create_repo(core_id, repo_type="model", exist_ok=True)
+        api.upload_file(
+            path_or_fileobj=_core_model_card(ns).encode("utf-8"),
+            path_in_repo="README.md",
+            repo_id=core_id,
+            repo_type="model",
+            commit_message="Update Tier 1 Core v1 Model Card with public MTEB v2 metrics",
+        )
+        api.upload_file(
+            path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
+            path_in_repo="assets/mteb_public_pareto.svg",
+            repo_id=core_id,
+            repo_type="model",
+            commit_message="Add external public MTEB v2 Pareto Frontier SVG chart",
+        )
+        _upload_common_notices(api, core_id, "model")
+        if not cards_only:
+            for sub, local_dir in (
+                ("int4", REPO_ROOT / "artifacts/models/embeddinggemma_int4"),
+                ("int8", REPO_ROOT / "artifacts/models/embeddinggemma_int8_dyn"),
+            ):
+                print(f"[publish_hf] Uploading {core_id}/{sub}...", file=sys.stderr, flush=True)
+                api.upload_folder(
+                    folder_path=str(local_dir),
+                    path_in_repo=sub,
+                    repo_id=core_id,
+                    repo_type="model",
+                    commit_message=f"Upload Tier 1 {sub} ONNX bundle",
+                )
+
+        # 4. Benchmark Dataset (`lite-embed-bench-pt-en`)
+        ds_id = f"{ns}/lite-embed-bench-pt-en"
+        api.create_repo(ds_id, repo_type="dataset", exist_ok=True)
+        api.upload_file(
+            path_or_fileobj=_dataset_card(ns).encode("utf-8"),
+            path_in_repo="README.md",
             repo_id=ds_id,
             repo_type="dataset",
-            commit_message="Upload 720-sample bilingual benchmark suite and SHA256 manifest",
+            commit_message="Upload lite-embed-bench-pt-en Dataset Card",
+        )
+        if not cards_only:
+            print(f"[publish_hf] Uploading dataset {ds_id}...", file=sys.stderr, flush=True)
+            api.upload_folder(
+                folder_path=str(REPO_ROOT / "data/benchmarks"),
+                repo_id=ds_id,
+                repo_type="dataset",
+                commit_message="Upload 720-sample bilingual benchmark suite and SHA256 manifest",
+            )
+    else:
+        # Also refresh Pareto SVG on core-v1
+        core_id = f"{ns}/lite-embed-core-v1"
+        api.upload_file(
+            path_or_fileobj=str(REPO_ROOT / "docs/assets/mteb_public_pareto.svg"),
+            path_in_repo="assets/mteb_public_pareto.svg",
+            repo_id=core_id,
+            repo_type="model",
+            commit_message="Update external public MTEB v2 Pareto Frontier SVG chart (includes edge-v2)",
         )
 
     # 5. Create / update unified Hugging Face Collection
@@ -470,7 +820,7 @@ def publish_all(*, dry_run: bool = False, cards_only: bool = False) -> None:
             title="Lite Embedding Agent v0.1",
             namespace=ns,
             description=(
-                "Three-tier offline PT-BR/EN semantic embeddings (1.6 GB -> 17 MB Edge -> "
+                "Three-tier offline PT-BR/EN semantic embeddings (1.6 GB -> 19 MB MIT Edge v2 -> "
                 "537 KB ESP32) and SHA256-locked benchmark suite."
             ),
             exists_ok=True,
@@ -490,7 +840,7 @@ def publish_all(*, dry_run: bool = False, cards_only: bool = False) -> None:
     except Exception as exc:
         print(f"[publish_hf] WARNING: Collection step skipped ({exc})", file=sys.stderr, flush=True)
 
-    print("[publish_hf] ALL 4 REPOSITORIES PUBLISHED SUCCESSFULLY!", file=sys.stderr, flush=True)
+    print("[publish_hf] PUBLICATION COMPLETED SUCCESSFULLY!", file=sys.stderr, flush=True)
 
 
 def main() -> int:
@@ -503,8 +853,13 @@ def main() -> int:
         action="store_true",
         help="Refresh README.md cards and SVG charts without re-uploading weight folders.",
     )
+    parser.add_argument(
+        "--only-edge-v2",
+        action="store_true",
+        help="Upload lite-embed-edge-v2 weights/card, update v1/core charts, and sync HF Collection.",
+    )
     args = parser.parse_args()
-    publish_all(dry_run=args.dry_run, cards_only=args.cards_only)
+    publish_all(dry_run=args.dry_run, cards_only=args.cards_only, only_edge_v2=args.only_edge_v2)
     return 0
 
 

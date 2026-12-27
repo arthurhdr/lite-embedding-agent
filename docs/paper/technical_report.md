@@ -1,7 +1,7 @@
 # From 1.6 GB to 1.4 KB SRAM: A Three-Tier Systems & Distillation Blueprint for Offline Bilingual Semantic Embeddings
 
 **Author:** Arthur Hugo da Rosa (`arthurhdr`)  
-**Version:** Technical Report `v0.1.0` — December 2026  
+**Version:** Technical Report `v0.3.0` — December 2026  
 **Code:** <https://github.com/arthurhdr/lite-embedding-agent>  
 **Models & Dataset:** <https://huggingface.co/arthurhdr>
 
@@ -118,12 +118,20 @@ To rule out overfitting to our curated 720-sample suite, we evaluated all publis
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `google/embeddinggemma-300m` | `1,210.8` | `1,226.6 MiB` | `8,095 ms` | `78.65` | `95.58` | `60.67` | `82.72` | `78.86` |
 | **`lite-embed-core-v1 (INT4 256d)`** | **`240.4`** | **`356.3 MiB`** *(Rust)* | `1,665 ms` | **`77.25`** | **`92.97`** | **`58.29`** | **`82.01`** | **`77.27`** (`98.0%`) |
+| `Qwen/Qwen3-Embedding-0.6B` *(Teacher)* | `~1,200` | — | — | `74.76` | `93.74` | `57.15` | `75.94` | `74.62` |
+| `BAAI/bge-m3` *(Teacher)* | `~2,270` | — | — | `76.43` | `92.41` | `49.50` | `77.93` | `73.56` |
+| **`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`** ⭐ | **`22.2`** | **`64.9 MiB`** *(llama)* | **`146.5 ms`** | **`71.70`** | **`87.27`** | **`46.09`** | **`72.80`** | **`68.97`** |
 | `intfloat/multilingual-e5-small` | `470.0` | `981.4 MiB` | `8,260 ms` | `72.06` | `87.17` | `45.96` | `72.31` | `68.78` |
+| **`lite-embed-edge-v2 (ONNX INT4 384d)`** ⭐ | **`18.6`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | **`71.54`** | **`86.70`** | **`45.79`** | **`72.41`** | **`68.69`** |
+| **`lite-embed-edge-v2 (ONNX INT4 256d MRL)`** | **`18.6`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | `71.55` | `86.55` | `45.79` | `72.39` | **`68.65`** |
+| **`lite-embed-edge-v2 (ONNX INT8 384d)`** | `28.6` | **`49.3 MiB`** *(Rust)* | **`93.6 ms`** | `71.44` | `86.53` | `45.42` | `72.62` | **`68.49`** |
+| **`lite-embed-edge-v2 (ONNX INT4 128d MRL)`** | **`18.6`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | `71.06` | `84.47` | `44.29` | `72.00` | **`67.67`** |
 | `ibm-granite/granite-embedding-107m-multilingual` | `217.6` | `946.5 MiB` | `7,685 ms` | `67.96` | `88.68` | `47.01` | `69.02` | `67.26` |
-| **`lite-embed-edge-v1 (INT4 128d)`** | **`17.2`** | **`34.7 MiB`** *(Rust)* | **`83.2 ms`** | **`69.37`** | **`80.07`** | `36.72` | **`72.80`** | **`64.55`** |
-| **`lite-embed-edge-v1 (INT8 128d)`** | `26.2` | **`45.6 MiB`** *(Rust)* | **`84.6 ms`** | `68.72` | `79.42` | `35.44` | **`72.50`** | **`63.86`** |
+| **`lite-embed-edge-v1 (INT4 128d)`** | `17.2` | `34.7 MiB` *(Rust)* | `83.2 ms` | `69.37` | `80.07` | `36.72` | `72.80` | `64.55` |
+| **`lite-embed-edge-v2 (ONNX INT4 64d MRL)`** | **`18.6`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | `69.27` | `77.98` | `37.92` | `70.29` | **`63.91`** |
+| **`lite-embed-edge-v1 (INT8 128d)`** | `26.2` | `45.6 MiB` *(Rust)* | `84.6 ms` | `68.72` | `79.42` | `35.44` | `72.50` | `63.86` |
 | `paraphrase-multilingual-MiniLM-L12-v2` | `476.4` | `917.4 MiB` | `7,037 ms` | `66.77` | `80.84` | `29.01` | `72.90` | `62.27` |
-| **`lite-embed-edge-v1 (INT4 64d MRL)`** | **`17.2`** | **`34.7 MiB`** *(Rust)* | **`83.2 ms`** | `66.58` | `69.68` | `29.69` | `70.32` | **`59.65`** |
+| **`lite-embed-edge-v1 (INT4 64d MRL)`** | `17.2` | `34.7 MiB` *(Rust)* | `83.2 ms` | `66.58` | `69.68` | `29.69` | `70.32` | `59.65` |
 | `BAAI/bge-small-en-v1.5 (EN)` | `128.2` | `682.7 MiB` | `5,874 ms` | `54.57` | `51.22` | `54.87` | `65.78` | `59.49` |
 | `static-similarity-mrl-multilingual-v1` | `416.1` | `952.9 MiB` | `4,911 ms` | `58.52` | `70.83` | `38.82` | `65.57` | `58.71` |
 | `all-MiniLM-L6-v2 (EN)` | `87.4` | `627.1 MiB` | `6,025 ms` | `50.27` | `43.77` | `48.80` | `64.06` | `54.61` |
@@ -131,16 +139,18 @@ To rule out overfitting to our curated 720-sample suite, we evaluated all publis
 | `snowflake-arctic-embed-xs (EN)` | `87.0` | `606.1 MiB` | `5,957 ms` | `50.08` | `46.84` | `49.42` | `58.60` | `53.09` |
 | **`lite-embed-mcu-v1 (C11 INT8 64d)`** | **`0.52`** | **`0.0014 MiB`** *(SRAM)* | **`< 0.01 ms`** | — | — | — | **`49.22`** | *(MCU Short-7)* |
 
-**Key External Findings:**
+**Key External Findings & Empirical `edge-v1 -> edge-v2` Validation (`v0.3.0`):**
 1. **`lite-embed-core-v1` (`240.4 MiB`)** retains **`97.98%`** of full `embeddinggemma-300m` (`77.27` vs `78.86`) while outperforming `multilingual-e5-small` (`+8.49`) at half the disk size and `granite-107m-multilingual` (`+10.01`).
-2. **`lite-embed-edge-v1` (`17.2 MiB`, `34.7 MiB` RAM)** beats its own `470 MiB` initialization backbone (`multilingual-e5-small`) on **7 of 14 public MTEB subsets** and on `Short-7` (`72.80` vs `72.31`), beats `granite-107m-multilingual` on Portuguese (`69.37` vs `67.96`), and dominates static lookup baselines (`+5.84` over `static-similarity-mrl-multilingual-v1`; `+10.71` over `potion-multilingual-128M` at **`70×` less RAM**).
-3. **Diagnostic Error Analysis (`NFCorpus = 18.16`):** The primary gap vs. `470 MiB` multilingual transformers occurs on rare-term English biomedical retrieval (`NFCorpus`), directly traceable to our aggressive `10.2k` PT/EN/CLI vocabulary pruning and lack of InfoNCE hard-negative long-passage training — providing a concrete target for `lite-embed-edge-v2`.
+2. **Hypothesis-Driven `edge-v2` (Apache-2.0, Adaptive Multi-Teacher + WiSE-FT + Block-32 QAT INT4 + Native GGUF):** Combining `BAAI/bge-m3` (MIT) + `Qwen/Qwen3-Embedding-0.6B` (Apache-2.0) with empirically calibrated adaptive domain weights, Cross-Encoder hard-negative mining (`BAAI/bge-reranker-v2-m3`) merged via **WiSE-FT (`0.80A + 0.20B`, FP32 `69.38`)**, and zero-drift **Multi-Scale Block-32 INT4 QAT** on a pure `384d` `XLMRobertaModel` with dual-synced `16,384` Unigram (`tokenizer.json` + `sentencepiece.bpe.model`):
+   - **`lite-embed-edge-v2-q4_k_m.gguf` (`22.2 MiB`)** scores **`68.97` Overall-14**, **outperforming full `470 MiB` `intfloat/multilingual-e5-small` (`68.78`) by `+0.19` at `21.2×` smaller disk size** with `0.9945` cosine parity (`llama-server`) and 100% bit-exact token IDs.
+   - **`lite-embed-edge-v2` ONNX INT4 (`18.6 MiB`, `40.0 MiB` RAM)** scores **`68.69` (`384d`) / `68.65` (`256d`) / `67.67` (`128d`, beating `218 MiB` `granite-107m`!) / `63.91` (`64d`, beating `476 MiB` `paraphrase-mMiniLM`!)**, lifting `NanoMSMARCO_pt` by **`+13.38` (`41.50 -> 54.88`)** and `SciFact` by **`+14.41` (`46.92 -> 61.33`)** over `edge-v1`, with **`1.00000000` (`0/38,400` bit diffs)** Python-to-Rust parity.
+3. **Ecosystem & Zero-PyTorch Runtime (`v0.2`–`v0.3`):** `core-rs` now ships built-in Hugging Face Hub pulling (`lite-embed pull edge-int4 --with-ort` with SHA-256 verification), an OpenAI-compatible HTTP server (`lite-embed serve`, `41.7 MiB` RAM in `64 MB` Docker), a native PyO3 `abi3-py39` Python SDK (`lite-embed`, zero Python deps, `75.9 MiB` RSS, `12.7 ms` p50), and dedicated GGUF weights (`arthurhdr/lite-embed-edge-v2-GGUF`) for Ollama and `llama.cpp`.
 
 ---
 
-## 7. Limitations & Future Work (`v0.2` → `v1.0`)
+## 7. Limitations & Future Work (`v0.4` → `v1.0`)
 
 1. **Physical Edge Hardware Telemetry:** All Tier 1–2 constrained numbers were measured via strict zero-swap Linux `cgroups` containers on x86_64, and Tier 3 latency on host x86_64 (`8.17 µs`). Direct measurements on physical Raspberry Pi Zero 2 W / RPi 5 and ESP32-S3 (`esp_timer` + mW power draw) are planned next.
-2. **Rare-Term Biomedical BEIR & Permissive Licensing (`v0.3.0`):** Expanding vocabulary from `10.2k -> 16k` (`< 1 MiB`), adding InfoNCE hard-negative retrieval supervision, and distilling from a purely Apache-2.0 teacher (`lite-embed-edge-v2`) will close the `NFCorpus` gap while removing Gemma license constraints for commercial deployment.
+2. **Global In-Batch Negatives in Hard-Negative Stage 2:** Our Stage 2 ablation revealed that pure local `1+7` `Listwise KL + MarginMSE` without global in-batch InfoNCE causes narrow-cone anisotropy on out-of-domain BEIR (`Checkpoint B` alone dropped to `20.03` BEIR-3 before WiSE-FT `0.80A+0.20B` restored and surpassed Stage 1 at `47.01`). Future Stage 2 runs will jointly include global in-batch contrastive denominators.
 3. **Tier 3 Polarity Ceiling:** A dictionary-free bag-of-n-grams MLP achieves `80.5%` `IOT R@5`, `49.22` public MTEB `Short-7`, and `6/6` on focused smart-home routing tables, but lags attention models on 40-way fine-grained R@1 (`54.5%`). Exploring compact 1D depthwise-separable convolutions (INT8) in `< 16 KB` SRAM is an active direction.
-4. **Native Language Bindings:** Exposing `core-rs` via PyO3 (Python wheels) and C-FFI (`liblite_core.so`) + adding `lite-embed pull <hf-repo>` for one-command model downloads.
+4. **Hybrid Persistent Index (`sqlite-vec` + FTS5):** Integrating persistent disk-backed hybrid BM25 + INT8/1-bit vector search directly into `lite-embed`.

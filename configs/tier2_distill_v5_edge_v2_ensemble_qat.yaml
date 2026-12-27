@@ -1,0 +1,150 @@
+experiment_id: "T2-DIST-384-V5-EDGE-V2-ENSEMBLE-QAT"
+tier: 2
+license: "Apache-2.0"
+description: >-
+  v0.3.0 flagship lite-embed-edge-v2 (100% Apache-2.0, GGUF + ONNX native):
+  Multi-Teacher Ensemble (BAAI/bge-m3 MIT + Qwen/Qwen3-Embedding-0.6B Apache-2.0,
+  adaptive domain weights) -> 12L intact multilingual-e5-small (384d native MRL
+  [64, 128, 256, 384], zero 2_Dense, dual 16.4k Unigram tokenizer.json +
+  sentencepiece.bpe.model) -> Stage 2 Hard-Negative Cross-Encoder (BAAI/bge-reranker-v2-m3)
+  -> Stage 2.5 Native QAT INT4 Block-32 STE.
+
+seed: 42
+
+tokenizer:
+  target_vocab_size: 16384
+  domain_boost_factor: 25
+
+teachers:
+  bge_m3:
+    model_id: "BAAI/bge-m3"
+    license: "MIT"
+    full_dim: 1024
+    max_seq_length: 256
+    encode_batch_size: 128
+    prompts:
+      query: ""
+      document: ""
+  qwen3_06b:
+    model_id: "Qwen/Qwen3-Embedding-0.6B"
+    license: "Apache-2.0"
+    full_dim: 1024
+    max_seq_length: 256
+    encode_batch_size: 96
+    prompts:
+      query: "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+      document: ""
+  ensemble:
+    # Calibrated empirically in Stage 0 (MTEB v2 14-subset comparison)
+    pca_dim: 384
+    pca_fit_samples: 60000
+    pca_weights:
+      bge_m3: 0.45
+      qwen3_06b: 0.55
+    domain_weights:
+      retrieval:
+        bge_m3: 0.35
+        qwen3_06b: 0.65
+      nli_sts_intent:
+        bge_m3: 0.60
+        qwen3_06b: 0.40
+
+reranker:
+  model_id: "BAAI/bge-reranker-v2-m3"
+  license: "Apache-2.0"
+  max_seq_length: 256
+  batch_size: 64
+  num_hard_negatives: 7
+  false_negative_margin: 0.5
+
+stage1_corpus:
+  target_total_pairs: 1400000
+  val_pairs: 3000
+  # Zero contamination: Tatoeba, ASSIN2, SICK-BR, MASSIVE, Belebele, SciFact, NFCorpus,
+  # ArguAna, STSB, Banking77, NanoMSMARCO eval and all 1,025 internal benchmark strings excluded.
+  caps:
+    mmarco_pt: 220000
+    msmarco_en: 140000
+    pubmed_biomed: 130000
+    specter_sciq_sci: 110000
+    pt_nli_entailment: 120000
+    pt_nli_contradiction: 40000
+    pt_en_nli_xling: 60000
+    all_nli_en: 90000
+    wikimatrix_en_pt: 140000
+    talks_en_pt: 90000
+    natural_questions: 70000
+    stackexchange_tech: 100000
+    codesearchnet: 90000
+    wiki_pt: 70000
+    wiki_en: 40000
+    curated_polarity_upsample: 22
+
+stage1_train:
+  arch: "e5_small_pruned_16k_384d"
+  base_model_id: "intfloat/multilingual-e5-small"
+  keep_layers: 12
+  output_dim: 384
+  mrl_dims: [64, 128, 256, 384]
+  max_seq_length: 256
+  l2_eps: 1.0e-12
+  epochs: 3
+  pair_batch_size: 96
+  lr_backbone: 1.0e-4
+  lr_embeddings: 2.0e-4
+  weight_decay: 1.0e-2
+  warmup_ratio: 0.06
+  kl_temperature: 0.05
+  infonce_temperature: 0.04
+  w_cosine: 1.0
+  w_kl_rank: 2.2
+  w_rel_mse: 2.0
+  w_infonce: 1.0
+  w_mrl256: 0.50
+  w_mrl128: 0.40
+  w_mrl64: 0.30
+  procrustes_samples: 20000
+
+stage2_hard_neg:
+  mmarco_pt_groups: 90000
+  mmarco_en_groups: 60000
+  mined_pubmed_groups: 25000
+  mined_sci_groups: 20000
+  mined_tech_code_groups: 20000
+  mined_iot_cli_polarity_groups: 12000
+  sts_nli_guard_pairs: 55000
+  epochs: 1.5
+  group_batch_size: 12        # 12 queries x (1 pos + 7 hard negs) = 108 texts/step
+  guard_batch_size: 64        # interleaved every 3 steps to protect STS/NLI/Intent
+  guard_every_n_steps: 3
+  lr: 2.0e-5
+  weight_decay: 1.0e-2
+  warmup_ratio: 0.08
+  listwise_ce_temp: 1.0       # Cross-Encoder logit temperature
+  listwise_student_temp: 0.05 # Cosine similarity temperature
+  w_listwise_kl: 2.0
+  w_margin_mse: 1.5
+  w_guard_kl: 2.0
+  w_guard_cos: 1.0
+  mrl_weights:
+    384: 1.0
+    256: 0.45
+    128: 0.35
+    64: 0.25
+
+stage3_qat_int4:
+  block_size: 32
+  symmetric: true
+  quantize_embeddings: true
+  epochs: 0.75
+  group_batch_size: 12
+  guard_batch_size: 64
+  guard_every_n_steps: 2
+  lr_linear: 6.0e-6
+  lr_embed: 2.0e-6
+  weight_decay: 0.0
+  warmup_ratio: 0.10
+  w_self_distill_cos: 2.0
+  w_self_distill_kl: 2.0
+  w_listwise_kl: 1.5
+  w_margin_mse: 1.0

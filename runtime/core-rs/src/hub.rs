@@ -37,30 +37,67 @@ pub struct ModelAlias {
 pub const BUILTIN_ALIASES: &[ModelAlias] = &[
     ModelAlias {
         alias: "edge-int4",
+        repo_id: "arthurhdr/lite-embed-edge-v2",
+        subdir: "int4",
+        tier: 2,
+        default_dim: 384,
+        approx_disk_mb: 18.6,
+        description:
+            "Recommended Tier 2 Edge v2 (Apache-2.0, 18.6 MiB, QAT INT4, 384d/256d/128d/64d MRL)",
+    },
+    ModelAlias {
+        alias: "edge-v2-int4",
+        repo_id: "arthurhdr/lite-embed-edge-v2",
+        subdir: "int4",
+        tier: 2,
+        default_dim: 384,
+        approx_disk_mb: 18.6,
+        description: "Tier 2 Edge v2 INT4 explicit pin (Apache-2.0, 18.6 MiB, 384d MRL)",
+    },
+    ModelAlias {
+        alias: "edge-int8",
+        repo_id: "arthurhdr/lite-embed-edge-v2",
+        subdir: "int8",
+        tier: 2,
+        default_dim: 384,
+        approx_disk_mb: 28.6,
+        description: "Tier 2 Edge v2 Speed (Apache-2.0, 28.6 MiB, sub-10ms p50, 384d MRL)",
+    },
+    ModelAlias {
+        alias: "edge-v2-int8",
+        repo_id: "arthurhdr/lite-embed-edge-v2",
+        subdir: "int8",
+        tier: 2,
+        default_dim: 384,
+        approx_disk_mb: 28.6,
+        description: "Tier 2 Edge v2 INT8 explicit pin (Apache-2.0, 28.6 MiB, 384d MRL)",
+    },
+    ModelAlias {
+        alias: "edge-fp32",
+        repo_id: "arthurhdr/lite-embed-edge-v2",
+        subdir: "fp32",
+        tier: 2,
+        default_dim: 384,
+        approx_disk_mb: 108.0,
+        description: "Tier 2 Edge v2 FP32 reference (Apache-2.0, 108.0 MiB, 384d)",
+    },
+    ModelAlias {
+        alias: "edge-v1-int4",
         repo_id: "arthurhdr/lite-embed-edge-v1",
         subdir: "int4",
         tier: 2,
         default_dim: 128,
         approx_disk_mb: 17.2,
-        description: "Recommended Tier 2 Edge (17.2 MiB, 34.7 MiB RAM, 128d/64d MRL)",
+        description: "Legacy Tier 2 Edge v1 INT4 (17.2 MiB, 34.7 MiB RAM, 128d/64d)",
     },
     ModelAlias {
-        alias: "edge-int8",
+        alias: "edge-v1-int8",
         repo_id: "arthurhdr/lite-embed-edge-v1",
         subdir: "int8",
         tier: 2,
         default_dim: 128,
         approx_disk_mb: 26.2,
-        description: "Tier 2 Edge Speed (26.2 MiB, 8.1 ms p50, 128d)",
-    },
-    ModelAlias {
-        alias: "edge-fp32",
-        repo_id: "arthurhdr/lite-embed-edge-v1",
-        subdir: "fp32",
-        tier: 2,
-        default_dim: 128,
-        approx_disk_mb: 99.0,
-        description: "Tier 2 Edge FP32 reference (99.0 MiB, 128d)",
+        description: "Legacy Tier 2 Edge v1 INT8 (26.2 MiB, 8.1 ms p50, 128d)",
     },
     ModelAlias {
         alias: "core-int4",
@@ -906,9 +943,14 @@ mod tests {
     #[test]
     fn parses_builtin_and_custom_specs() -> Result<(), CoreError> {
         let edge = parse_model_spec("edge-int4")?;
-        assert_eq!(edge.repo_id, "arthurhdr/lite-embed-edge-v1");
+        assert_eq!(edge.repo_id, "arthurhdr/lite-embed-edge-v2");
         assert_eq!(edge.subdir.as_deref(), Some("int4"));
         assert_eq!(edge.cache_key, "edge-int4");
+
+        let edge_v1 = parse_model_spec("edge-v1-int4")?;
+        assert_eq!(edge_v1.repo_id, "arthurhdr/lite-embed-edge-v1");
+        assert_eq!(edge_v1.subdir.as_deref(), Some("int4"));
+        assert_eq!(edge_v1.cache_key, "edge-v1-int4");
 
         let custom = parse_model_spec("org/my-model:onnx/int4")?;
         assert_eq!(custom.repo_id, "org/my-model");
@@ -948,19 +990,19 @@ mod tests {
 
         let mut routes = HashMap::new();
         routes.insert(
-            "/arthurhdr/lite-embed-edge-v1/resolve/main/int4/model_manifest.json".to_owned(),
+            "/arthurhdr/lite-embed-edge-v2/resolve/main/int4/model_manifest.json".to_owned(),
             manifest_json,
         );
         routes.insert(
-            "/arthurhdr/lite-embed-edge-v1/resolve/main/int4/model.onnx".to_owned(),
+            "/arthurhdr/lite-embed-edge-v2/resolve/main/int4/model.onnx".to_owned(),
             fake_onnx,
         );
         routes.insert(
-            "/arthurhdr/lite-embed-edge-v1/resolve/main/int4/tokenizer.json".to_owned(),
+            "/arthurhdr/lite-embed-edge-v2/resolve/main/int4/tokenizer.json".to_owned(),
             b"{}".to_vec(),
         );
         routes.insert(
-            "/arthurhdr/lite-embed-edge-v1/resolve/main/int4/model.onnx.data".to_owned(),
+            "/arthurhdr/lite-embed-edge-v2/resolve/main/int4/model.onnx.data".to_owned(),
             b"EXTERNAL_WEIGHTS".to_vec(),
         );
 

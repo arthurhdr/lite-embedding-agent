@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "lite-embed"
-version = "0.2.0"
+version = "0.3.0"
 description = "Ultra-light offline bilingual (PT-BR & EN) semantic embeddings in Python — powered by Rust + ONNX Runtime, zero PyTorch required"
 readme = "README.md"
 license = { text = "Apache-2.0" }

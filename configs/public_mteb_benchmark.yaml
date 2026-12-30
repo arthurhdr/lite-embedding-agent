@@ -96,6 +96,147 @@ models:
     license: "Apache-2.0"
     exec_location: "local_cpu"
 
+  # --- Native GGUF Suite (`arthurhdr/lite-embed-edge-v2-GGUF`, llama-server --embedding) ---
+  - slug: "lite-embed-edge-v2-gguf-q4km-384d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_K_M 384d, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_k_m.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 384
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q4km-256d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_K_M 256d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_k_m.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 256
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q4km-128d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_K_M 128d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_k_m.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 128
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q4km-64d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_K_M 64d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_k_m.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 64
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q4_0-384d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_0 384d, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 384
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q4_0-256d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_0 256d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 256
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q4_0-128d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_0 128d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 128
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q4_0-64d"
+    display_name: "lite-embed-edge-v2 (GGUF Q4_0 64d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q4_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 64
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q8_0-384d"
+    display_name: "lite-embed-edge-v2 (GGUF Q8_0 384d, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q8_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 384
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q8_0-256d"
+    display_name: "lite-embed-edge-v2 (GGUF Q8_0 256d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q8_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 256
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q8_0-128d"
+    display_name: "lite-embed-edge-v2 (GGUF Q8_0 128d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q8_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 128
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-q8_0-64d"
+    display_name: "lite-embed-edge-v2 (GGUF Q8_0 64d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-q8_0.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 64
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-f16-384d"
+    display_name: "lite-embed-edge-v2 (GGUF F16 384d, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-f16.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 384
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
+  - slug: "lite-embed-edge-v2-gguf-f16-128d"
+    display_name: "lite-embed-edge-v2 (GGUF F16 128d MRL, Apache-2.0)"
+    backend: "gguf_llama_cpp"
+    model_path: "artifacts/models/edge_v2_gguf/lite-embed-edge-v2-f16.gguf"
+    tokenizer_path: "artifacts/models/edge_v2_hf/tokenizer.json"
+    target_dim: 128
+    batch_size: 12
+    license: "Apache-2.0"
+    exec_location: "local_cpu"
+
   - slug: "lite-embed-edge-v1-int4-128d"
     display_name: "lite-embed-edge-v1 (INT4 128d)"
     backend: "onnx"

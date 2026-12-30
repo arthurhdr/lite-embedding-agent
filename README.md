@@ -16,7 +16,7 @@
 | :---: | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Base** | `google/embeddinggemma-300m` | `Gemma` | Python PyTorch FP32 | `1,210.8 MiB` | `1,639.5 MiB` | `7,911.4 ms` | `128.3 ms` | `3,072 B` | `100.0%` | `78.86` |
 | **Tier 1** | **[`lite-embed-core-v1`](https://huggingface.co/arthurhdr/lite-embed-core-v1)** (`INT4 256d`) | `Gemma` | Rust `core-rs` (`0` Py) | `240.4 MiB` | `356.3 MiB` (`512M` cap) | `1,496.6 ms` | `90.9 ms` | `256 B` (`12×`) | **`98.59%`** | **`77.27`** (`98.0%`) |
-| **Tier 2 GGUF** ⭐ | **[`lite-embed-edge-v2-GGUF`](https://huggingface.co/arthurhdr/lite-embed-edge-v2-GGUF)** (`Q4_K_M 384d`) | **`Apache-2.0`** | **Ollama / `llama.cpp`** | **`22.2 MiB`** | `64.9 MiB` *(HTTP)* | `146.5 ms` | `16.7 ms` | `384–64 B` | — | **`68.97`** *(> e5-small!)* |
+| **Tier 2 GGUF** ⭐ | **[`lite-embed-edge-v2-GGUF`](https://huggingface.co/arthurhdr/lite-embed-edge-v2-GGUF)** (`Q4_K_M 384d`) | **`Apache-2.0`** | **Ollama / `llama.cpp`** | **`22.2 MiB`** | `65.2 MiB` *(HTTP)* | `146.5 ms` | `24.5 ms` *(Q4_0: 18.7)* | `384–64 B` | **`95.08%`** *(Q4_0: 95.2%)* | **`68.97`** *(128d: 68.05!)* |
 | **Tier 2 ONNX** ⭐ | **[`lite-embed-edge-v2`](https://huggingface.co/arthurhdr/lite-embed-edge-v2)** (`INT4 384d`) | **`Apache-2.0`** | Rust `core-rs` (`0` Py) | **`18.6 MiB`** | **`40.0 MiB`** (`64M` cap!) | **`94.1 ms`** | **`15.5 ms`** | `384–64 B` | **`94.30%`** *(256d: 94.5%)* | **`68.69`** (`99.9%` e5!) |
 | **Tier 2 Speed** | **[`lite-embed-edge-v2`](https://huggingface.co/arthurhdr/lite-embed-edge-v2)** (`INT8 384d`) | **`Apache-2.0`** | Rust `core-rs` (`0` Py) | `28.6 MiB` | `49.3 MiB` (`64M` cap!) | **`93.6 ms`** | **`8.1 ms`** | `384–64 B` | **`94.70%`** | **`68.49`** |
 | **Tier 2 v1** | [`lite-embed-edge-v1`](https://huggingface.co/arthurhdr/lite-embed-edge-v1) (`INT4 128d`) | `MIT+Gemma` | Rust `core-rs` (`0` Py) | `17.2 MiB` | `34.7 MiB` (`64M` cap!) | `83.2 ms` | `15.7 ms` | `128 B` (`24×`) | `93.82%` | `64.55` |
@@ -54,7 +54,7 @@ To validate generalization beyond our curated 720-sample suite, we evaluated our
 | **`lite-embed-core-v1 (INT4 256d)`** | `Gemma` | **`240.4 MiB`** | **`356.3 MiB`** *(Rust)* | `1,665 ms` | `63.3 ms` | **`77.25`** | **`92.97`** | **`58.29`** | **`82.01`** | **`77.27`** (`98.0%`) |
 | `Qwen/Qwen3-Embedding-0.6B` *(Teacher)* | `Apache-2.0` | `~1,200 MiB` | — | — | — | `74.76` | `93.74` | `57.15` | `75.94` | `74.62` |
 | `BAAI/bge-m3` *(Teacher)* | `MIT` | `~2,270 MiB` | — | — | — | `76.43` | `92.41` | `49.50` | `77.93` | `73.56` |
-| [**`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`**](https://huggingface.co/arthurhdr/lite-embed-edge-v2-GGUF) ⭐ | **`Apache-2.0`** | **`22.2 MiB`** | **`64.9 MiB`** *(llama)* | **`146.5 ms`** | **`16.7 ms`** | **`71.70`** | **`87.27`** | **`46.09`** | **`72.80`** | **`68.97`** |
+| [**`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`**](https://huggingface.co/arthurhdr/lite-embed-edge-v2-GGUF) ⭐ | **`Apache-2.0`** | **`22.2 MiB`** | **`65.2 MiB`** *(llama)* | **`146.5 ms`** | `24.5 ms` | **`71.70`** | **`87.27`** | **`46.09`** | **`72.80`** | **`68.97`** *(F16: 69.04, Q8: 69.01, Q4_0: 68.74)* |
 | `intfloat/multilingual-e5-small` | `MIT` | `470.0 MiB` | `981.4 MiB` | `8,260 ms` | `33.7 ms` | `72.06` | `87.17` | `45.96` | `72.31` | `68.78` |
 | **`lite-embed-edge-v2 (ONNX INT4 384d)`** ⭐ | **`Apache-2.0`** | **`18.6 MiB`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | **`15.5 ms`** | **`71.54`** | **`86.70`** | **`45.79`** | **`72.41`** | **`68.69`** |
 | **`lite-embed-edge-v2 (ONNX INT4 256d MRL)`** | **`Apache-2.0`** | **`18.6 MiB`** | **`40.0 MiB`** *(Rust)* | **`94.1 ms`** | **`15.5 ms`** | `71.55` | `86.55` | `45.79` | `72.39` | **`68.65`** |
@@ -72,7 +72,7 @@ To validate generalization beyond our curated 720-sample suite, we evaluated our
 | **`lite-embed-mcu-v1 (C11 INT8 64d)`** | `Apache-2.0 + Gemma` | **`0.52 MiB`** | **`0.0014 MiB`** *(SRAM)* | **`< 0.01 ms`** | **`0.008 ms`** | — | — | — | **`49.22`** | *(MCU Short-7)* |
 
 - **Highlights (`v0.3.0` Leap — Adaptive Multi-Teacher + WiSE-FT + Block-32 INT4 QAT + Native GGUF):**
-  - **`lite-embed-edge-v2-q4_k_m.gguf` (`22.2 MiB`, Apache-2.0)** scores **`68.97` Overall-14**, **outperforming `470.0 MiB` `intfloat/multilingual-e5-small` (`68.78`) by `+0.19` at `21.2×` smaller disk size** (beating it on `XL PT↔EN`, `EN BEIR`, and `Short-7`)!
+  - **All 4 GGUF quantizations measured end-to-end on MTEB-14:** `F16` (`54.1 MiB`) = **`69.04`**, `Q8_0` (`29.5 MiB`) = **`69.01`**, **`Q4_K_M` (`22.2 MiB`) = `68.97`** (`256d: 68.85` still beating `470 MiB` `multilingual-e5-small` `68.78`, **`128d: 68.05`**, `64d: 64.13`), and **`Q4_0` (`19.4 MiB`, pure Block-32 QAT match) = `68.74`** (`NanoMSMARCO_pt = 55.48`, `18.7 ms` `1T` p50, `95.22%` internal retention)!
   - **`lite-embed-edge-v2` ONNX INT4 (`18.6 MiB`, `40.0 MiB` RAM)** scores **`68.69` (`384d`) / `68.65` (`256d`) / `67.67` (`128d`, beating `218 MiB` `granite-107m`!) / `63.91` (`64d`, beating `476 MiB` `paraphrase-mMiniLM`!)**, with **`NanoMSMARCO_pt = 54.88` (`+13.38` vs `edge-v1`)**, **`SciFact = 61.33`**, and **`ArguAna = 50.01`**. See [BENCHMARK.md §6](BENCHMARK.md#6-benchmarks-públicos-externos-mteb-v2--beir--massive--mtebpor-vs-9-baselines-de-mercado).
 
 ---

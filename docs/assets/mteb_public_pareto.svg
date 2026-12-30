@@ -41,7 +41,7 @@
   <rect x="78" y="80" width="846" height="378" fill="none" stroke="#30363d" stroke-width="1.2"/>
   <text x="501.0" y="516" fill="#c9d1d9" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600">Active Runtime Disk Footprint (MiB, Log Scale — Single Weight Format + Tokenizer)</text>
   <text x="22" y="269.0" fill="#c9d1d9" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600" transform="rotate(-90 22 269.0)">Official MTEB v2 Average (14 Subsets: PT + XL + BEIR + EN)</text>
-  <polyline points="166.6,286.1 179.5,249.3 179.5,237.7 179.5,237.2 208.4,233.9 597.2,135.9 861.2,117.1" fill="none" stroke="#3fb950" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.85"/>
+  <polyline points="166.6,286.1 179.5,249.3 179.5,237.7 179.5,237.2 185.8,236.6 208.4,235.3 208.4,233.9 254.5,233.4 353.6,233.1 597.2,135.9 861.2,117.1" fill="none" stroke="#3fb950" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.85"/>
   <circle cx="861.2" cy="117.1" r="9" fill="#8b949e" stroke="#0d1117" stroke-width="1.2"/>
   <text x="847.2" y="133.1" fill="#c9d1d9" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="500">embeddinggemma-300m (FP32) <tspan fill="#8b949e" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">(1211M, 78.9)</tspan></text>
   <circle cx="432.0" cy="403.5" r="6" fill="#8b949e" stroke="#0d1117" stroke-width="1.2"/>

@@ -120,7 +120,10 @@ Evaluated on **12 official MTEB v2 tasks (`14` subsets; `Tatoeba` excluded for s
 | **`edge-v2-int8` (Sub-9ms Speed)** | `int8/` | `28.57 MiB` | `49.33 MiB` | **`93.6 ms`** | **`8.1 ms`** | **`94.70%`** (`IOT R@1 85.0%`, `RAG R@5 98.89%`) |
 | `edge-v2-fp32` (ONNX Reference) | `fp32/` | `108.04 MiB` | — | — | — | **`95.48%`** (`CLI 95.13%`, `RAG 95.89%`, `STS 98.08%`) |
 | `SentenceTransformers` (HF Root) | `/` | `106.57 MiB` | — | — | — | `95.48%` |
-| [**`GGUF Q4_K_M`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) | `-GGUF` repo | **`22.22 MiB`** | `64.9 MiB` *(HTTP)* | `146.5 ms` | `16.7 ms` | **MTEB-14 = `68.97`** (`mean_cos = 0.9945` vs FP32) |
+| [**`GGUF Q4_K_M`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) | `-GGUF` repo | **`22.22 MiB`** | `65.2 MiB` *(HTTP)* | `146.5 ms` | `24.5 ms` | **`95.08%`** (`128d: 94.69%`), **MTEB-14 = `68.97`** (`128d: 68.05`) |
+| [**`GGUF Q4_0`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) | `-GGUF` repo | **`19.35 MiB`** | `70.7 MiB` *(HTTP)* | `387.8 ms` | **`18.7 ms`** | **`95.22%`** (`128d: 94.17%`), **MTEB-14 = `68.74`** (`128d: 67.64`) |
+| [**`GGUF Q8_0`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) | `-GGUF` repo | `29.47 MiB` | `71.2 MiB` *(HTTP)* | `388.6 ms` | `22.0 ms` | **`95.04%`** (`128d: 94.65%`), **MTEB-14 = `69.01`** (`128d: 67.90`) |
+| [**`GGUF F16`**](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF) | `-GGUF` repo | `54.08 MiB` | `93.7 MiB` *(HTTP)* | `352.7 ms` | `27.4 ms` | **`95.02%`** (`128d: 94.59%`), **MTEB-14 = `69.04`** (`128d: 67.91`) |
 
 ## Quickstart
 
@@ -209,16 +212,33 @@ tags:
 
 ![Public MTEB v2 Pareto Frontier](assets/mteb_public_pareto.svg)
 
-## Available GGUF Quantizations
+## Available GGUF Quantizations (All 4 Measured End-to-End on MTEB v2)
 
-| File | Quant | Disk | `llama-server` Mean Cosine *(vs ONNX FP32, 95 probes)* | Min Cosine | Notes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| `lite-embed-edge-v2-q4_k_m.gguf` ⭐ | **`Q4_K_M`** | **`22.22 MiB`** | **`0.994488`** | `0.987238` | **Recommended.** MTEB-14 **`68.97`**, `64.9 MiB` HTTP RSS, `16.7 ms` p50 (`1T`) |
-| `lite-embed-edge-v2-q4_0.gguf` | `Q4_0` | **`19.35 MiB`** | `0.977307` | `0.954297` | Smallest GGUF (pure Block-32 4-bit matching QAT `b32`) |
-| `lite-embed-edge-v2-q8_0.gguf` | `Q8_0` | `29.47 MiB` | **`0.997853`** | `0.990291` | Near-lossless 8-bit quantization |
-| `lite-embed-edge-v2-f16.gguf` | `F16` | `54.08 MiB` | **`0.998161`** | `0.990947` | Half-precision reference |
+| File | Quant | Disk | Mean Cos *(vs ONNX FP32)* | Peak RSS (`1T`) | Warm `p50` (`1T`) | **MTEB-14 (`384d`)** | **MTEB-14 (`128d` MRL)** | Internal 720 (`384d`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `lite-embed-edge-v2-f16.gguf` | `F16` | `54.08 MiB` | `0.998161` | `93.7 MiB` | `27.4 ms` | **`69.04`** | `67.91` | `95.02%` |
+| `lite-embed-edge-v2-q8_0.gguf` | `Q8_0` | `29.47 MiB` | `0.997853` | `71.2 MiB` | `22.0 ms` | **`69.01`** | `67.90` | `95.04%` |
+| `lite-embed-edge-v2-q4_k_m.gguf` ⭐ | **`Q4_K_M`** | **`22.22 MiB`** | **`0.994488`** | **`65.2 MiB`** | `24.5 ms` | **`68.97`** | **`68.05`** | `95.08%` |
+| `lite-embed-edge-v2-q4_0.gguf` | **`Q4_0`** | **`19.35 MiB`** | `0.977307` | `70.7 MiB` | **`18.7 ms`** | **`68.74`** | `67.64` | **`95.22%`** |
 
-Full SHA-256 checksums and audit reports are in `gguf_manifest.json`.
+- **Why `Q4_0` (`19.35 MiB`) holds `68.74` (`-0.30` vs `F16`) despite `0.9773` raw cosine:** Our checkpoint was trained with **Block-32 INT4 QAT (`FakeQuantBlock4BitSTE`, `block_size=32`)**, matching `Q4_0`'s exact Block-32 quantization grid (`196/197` tensors). As a result, `Q4_0` is simultaneously the **smallest (`19.35 MiB`)**, **fastest on 1 CPU thread (`18.7 ms`)**, achieves the **highest `NanoMSMARCO_pt` (`55.48`)** and **highest internal 720-sample retention (`95.22%`)**, and retains `99.94%` of `470 MiB` `intfloat/multilingual-e5-small` (`68.78`).
+- **Why `Q4_K_M` (`22.22 MiB`) jumps to `0.9945` cosine and `68.97` MTEB-14:** Because `hidden_size=384` is divisible by `32` but not by `256` (required by `Q4_K` super-blocks), `llama-quantize` automatically keeps `60/197` attention/projection tensors in `Q5_0`/`Q6_K`/`Q8_0`, giving near-`F16` accuracy (`-0.07`) at `2.4×` smaller size and lowest HTTP RSS (`65.2 MiB`).
+
+Full SHA-256 checksums and 95-probe audit reports are in `gguf_manifest.json`.
+
+## Full GGUF Matryoshka (`384d → 256d → 128d → 64d`) Curve on MTEB v2 (14 Subsets)
+
+Client-side truncation (`v[:d] / max(||v[:d]||_2, 1e-12)`) evaluated on exact `llama-server --embedding` outputs (`mteb==2.28.16`, zero contamination):
+
+| Quant | `384d` (Native) | `256d` MRL | `128d` MRL | `64d` MRL | Δ (`384d → 128d`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`F16` (`54.08 MiB`)** | **`69.04`** | — | `67.91` | — | `-1.13` |
+| **`Q8_0` (`29.47 MiB`)** | **`69.01`** | `68.86` | `67.90` | `64.18` | `-1.11` |
+| **`Q4_K_M` (`22.22 MiB`)** ⭐ | **`68.97`** | **`68.85`** *(> e5-small!)* | **`68.05`** *(> Granite!)* | **`64.13`** *(> mMiniLM!)* | **`-0.92`** |
+| **`Q4_0` (`19.35 MiB`)** | **`68.74`** | `68.59` | `67.64` *(> Granite!)* | `63.76` *(> mMiniLM!)* | `-1.10` |
+| *Ref: ONNX INT4 b32 (`18.62 MiB`)* | `68.69` | `68.65` | `67.67` | `63.91` | `-1.02` |
+
+> Even sliced to **`256d`**, `Q4_K_M` (`68.85`) still outperforms `470 MiB` `multilingual-e5-small` (`68.78`). Sliced to **`128d`**, **all 4 GGUFs (`67.64–68.05`)** beat `217.6 MiB` `ibm-granite/granite-embedding-107m-multilingual` (`67.26`), and at **`64d`**, all beat `476.4 MiB` `paraphrase-multilingual-MiniLM-L12-v2` (`62.27`).
 
 ## Usage
 
@@ -262,9 +282,13 @@ v128 = v[:128] / max(np.linalg.norm(v[:128]), 1e-12)
 
 | Model | License | Disk | PT Avg (6) | XL PT↔EN (2) | EN BEIR (3) | Short-7 | **Overall (14)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`lite-embed-edge-v2-f16.gguf` (384d)** | **`Apache-2.0`** | `54.1 MiB` | **`71.73`** | **`87.29`** | **`46.32`** | **`72.87`** | **`69.04`** |
+| **`lite-embed-edge-v2-q8_0.gguf` (384d)** | **`Apache-2.0`** | `29.5 MiB` | `71.67` | `87.21` | **`46.34`** | `72.85` | **`69.01`** |
 | **`lite-embed-edge-v2-q4_k_m.gguf` (384d)** ⭐ | **`Apache-2.0`** | **`22.2 MiB`** | **`71.70`** | **`87.27`** | **`46.09`** | **`72.80`** | **`68.97`** |
 | `intfloat/multilingual-e5-small` (FP32) | `MIT` | `470.0 MiB` | `72.06` | `87.17` | `45.96` | `72.31` | `68.78` |
+| **`lite-embed-edge-v2-q4_0.gguf` (384d)** | **`Apache-2.0`** | **`19.4 MiB`** | `71.58` | `86.49` | `45.97` | `72.44` | **`68.74`** |
 | [`{ns}/lite-embed-edge-v2` ONNX INT4 (384d)](https://huggingface.co/{ns}/lite-embed-edge-v2) | `Apache-2.0` | `18.6 MiB` | `71.54` | `86.70` | `45.79` | `72.41` | `68.69` |
+| **`lite-embed-edge-v2-q4_k_m.gguf` (128d MRL)** | **`Apache-2.0`** | **`22.2 MiB`** | `71.50` | `85.44` | `44.20` | `72.41` | **`68.05`** |
 | `ibm-granite/granite-embedding-107m` | `Apache-2.0` | `217.6 MiB` | `67.96` | `88.68` | `47.01` | `69.02` | `67.26` |
 | `paraphrase-multilingual-MiniLM-L12-v2` | `Apache-2.0` | `476.4 MiB` | `66.77` | `80.84` | `29.01` | `72.90` | `62.27` |
 
@@ -302,7 +326,7 @@ tags:
 
 # lite-embed-edge-v1 (Tier 2 — `T2-RS-I4-128-V3`)
 
-> **Newer Generation Available:** For most users, we recommend **[`{ns}/lite-embed-edge-v2`](https://huggingface.co/{ns}/lite-embed-edge-v2)** (**100% MIT license**, `19.0 MiB`, `38.4 MiB` RAM, `256d` MRL, **`+3.67` higher MTEB v2 Overall-14 (`68.22`)** and **`+8.21` higher EN BEIR**). `edge-v1` remains maintained here for backward reproducibility (`edge-v1-int4`).
+> **Newer Generation Available:** For most users, we recommend **[`{ns}/lite-embed-edge-v2`](https://huggingface.co/{ns}/lite-embed-edge-v2)** (**100% Apache-2.0 license**, `18.6 MiB` ONNX INT4 / `22.2 MiB` [GGUF](https://huggingface.co/{ns}/lite-embed-edge-v2-GGUF), `40.0 MiB` RAM, `384d/256d/128d/64d` MRL, **`+4.14` to `+4.42` higher MTEB v2 Overall-14 (`68.69–68.97`)** and **`+9.07` higher EN BEIR**). `edge-v1` remains maintained here for backward reproducibility (`edge-v1-int4`).
 
 **17.2 MiB offline bilingual (PT-BR & EN) semantic embedding model running in 34.7 MiB RAM (`64 MB` hard-cap container, zero swap) with `93.82%` composite retention and `98.07%` Mean Recall@5 vs. `google/embeddinggemma-300m`.**
 

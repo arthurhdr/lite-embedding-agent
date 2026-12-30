@@ -3,12 +3,14 @@
 
 Supports:
   - `onnx`: Production `OnnxEmbeddingBackend` (Tiers 1 & 2, exact INT4 / INT8 artifacts)
+  - `gguf_llama_cpp`: Production `GgufEmbeddingBackend` via `llama-server --embedding`
   - `mcu`: Exact integer-only `IntegerMcuSimulator` (Tier 3 ESP32 C11 bit-exact model)
   - `sentence_transformers`: Standard HF SentenceTransformers baselines with official prompts
   - `model2vec`: Static Model2Vec baselines (`minishlab/potion-multilingual-128M`)
 
-Can run locally on CPU (`--location local_cpu`) or on Colab GPU (`--location colab_gpu`)
-and writes standardized per-model JSON result files in `artifacts/mteb_v02/<slug>.json`.
+When multiple requested models share the same `(backend, model_path)` across Matryoshka
+dimensions (`onnx` or `gguf_llama_cpp`), `run_benchmark` automatically evaluates them in a
+single encoding pass per task (exact `target_dim` slicing + L2 re-normalization).
 """
 
 from __future__ import annotations
@@ -145,6 +147,53 @@ def _build_mteb_encoder(
                 return restored
 
         return _OnnxMtebEncoder()
+
+    if backend_type == "gguf_llama_cpp":
+        from lite_lab.eval.gguf_backend import GgufEmbeddingBackend
+
+        gguf_path = (repo_root / str(model_cfg["model_path"])).resolve()
+        tok_rel = model_cfg.get("tokenizer_path")
+        tok_path = (repo_root / str(tok_rel)).resolve() if tok_rel else None
+        target_dim = int(model_cfg.get("target_dim", 0)) or None
+        gguf_be = GgufEmbeddingBackend(
+            gguf_path,
+            tokenizer_path=tok_path,
+            max_seq_length=int(model_cfg.get("max_seq_length", 256)),
+        )
+        eff_dim = target_dim if target_dim is not None else gguf_be.embedding_dim
+
+        class _GgufMtebEncoder(AbsEncoder):
+            def __init__(self) -> None:
+                self.mteb_model_meta = _make_model_meta(f"arthurhdr/{slug}", eff_dim, 256)
+
+            def encode(
+                self,
+                inputs: Any,
+                *,
+                task_metadata: Any,
+                hf_split: str,
+                hf_subset: str,
+                prompt_type: Any = None,
+                **kwargs: Any,
+            ) -> NDArray[np.float32]:
+                texts = _extract_texts_from_dataloader(inputs)
+                if not texts:
+                    return np.empty((0, eff_dim), dtype=np.float32)
+                pk = _prompt_key_from_type(prompt_type)
+                prompt_name = (
+                    "query" if pk == "query" else ("document" if pk == "document" else "STS")
+                )
+                return gguf_be.encode(
+                    texts,
+                    prompt_name=prompt_name,
+                    batch_size=batch_size,
+                    target_dim=target_dim,
+                )
+
+            def close(self) -> None:
+                gguf_be.close()
+
+        return _GgufMtebEncoder()
 
     if backend_type == "mcu":
         from lite_lab.mcu.model import IntegerMcuSimulator, unpack_weights_from_binary
@@ -349,6 +398,7 @@ def run_benchmark(
     if hf_token:
         os.environ["HF_TOKEN"] = hf_token
 
+    selected: list[dict[str, Any]] = []
     written: list[Path] = []
     for m_cfg in cfg["models"]:
         slug = str(m_cfg["slug"])
@@ -357,12 +407,46 @@ def run_benchmark(
             continue
         if only_models is not None and slug not in only_models:
             continue
-
         result_file = out_dir / f"{slug}.json"
         if skip_existing and result_file.is_file():
             print(f"[mteb_runner] Skipping existing {result_file}", file=sys.stderr, flush=True)
             written.append(result_file)
             continue
+        selected.append(m_cfg)
+
+    # Group multi-dim MRL runs sharing the same `(backend, model_path)` for single-pass encoding
+    groups: list[list[dict[str, Any]]] = []
+    group_map: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for m_cfg in selected:
+        btype = str(m_cfg["backend"])
+        mpath = str(m_cfg.get("model_path", ""))
+        tf_key = json.dumps(m_cfg.get("task_filter"))
+        if btype in ("onnx", "gguf_llama_cpp") and mpath:
+            gkey = (btype, mpath, tf_key)
+            if gkey not in group_map:
+                group_map[gkey] = []
+                groups.append(group_map[gkey])
+            group_map[gkey].append(m_cfg)
+        else:
+            groups.append([m_cfg])
+
+    for group in groups:
+        if len(group) > 1 and str(group[0]["backend"]) in ("onnx", "gguf_llama_cpp"):
+            written.extend(
+                _run_single_pass_mrl_group(
+                    group,
+                    cfg=cfg,
+                    repo_root=repo_root,
+                    out_dir=out_dir,
+                    device=device,
+                    only_tasks=only_tasks,
+                )
+            )
+            continue
+
+        m_cfg = group[0]
+        slug = str(m_cfg["slug"])
+        result_file = out_dir / f"{slug}.json"
 
         t0 = time.perf_counter()
         print(
@@ -371,82 +455,270 @@ def run_benchmark(
             flush=True,
         )
         encoder = _build_mteb_encoder(m_cfg, repo_root, device=device, hf_token=hf_token)
-        task_filter = m_cfg.get("task_filter")
-        resolved_tasks = _resolve_tasks(cfg, task_filter=task_filter, only_tasks=only_tasks)
+        try:
+            task_filter = m_cfg.get("task_filter")
+            resolved_tasks = _resolve_tasks(cfg, task_filter=task_filter, only_tasks=only_tasks)
 
-        model_results: dict[str, Any] = {
-            "slug": slug,
-            "display_name": str(m_cfg["display_name"]),
-            "backend": str(m_cfg["backend"]),
-            "license": str(m_cfg.get("license", "")),
+            model_results: dict[str, Any] = {
+                "slug": slug,
+                "display_name": str(m_cfg["display_name"]),
+                "backend": str(m_cfg["backend"]),
+                "license": str(m_cfg.get("license", "")),
+                "device": device,
+                "timestamp_utc": datetime.now(tz=UTC).isoformat(),
+                "tasks": {},
+            }
+
+            for t_spec, task_obj in resolved_tasks:
+                langs = t_spec.get("languages")
+                t_key = f"{t_spec['name']}_{'_'.join(langs)}" if langs else str(t_spec["name"])
+                ts0 = time.perf_counter()
+                print(f"[mteb_runner]   Running {t_key}...", file=sys.stderr, flush=True)
+                res: Any = None
+                for attempt in range(1, 4):
+                    try:
+                        res = mteb.evaluate(
+                            encoder,
+                            task_obj,
+                            cache=None,
+                            show_progress_bar=False,
+                            raise_error=True,
+                        )
+                        break
+                    except Exception as exc:
+                        if attempt == 3:
+                            raise
+                        wait_s = attempt * 3
+                        print(
+                            f"[mteb_runner]   Transient error on {t_key} (attempt {attempt}/3): "
+                            f"{type(exc).__name__}: {exc}. Retrying in {wait_s}s...",
+                            file=sys.stderr,
+                            flush=True,
+                        )
+                        time.sleep(wait_s)
+                parsed = _extract_scores_from_result(res.task_results[0])
+                parsed["group"] = str(t_spec["group"])
+                parsed["eval_sec"] = round(time.perf_counter() - ts0, 2)
+                model_results["tasks"][t_key] = parsed
+                print(
+                    f"[mteb_runner]   -> {t_key}: {parsed['mean_score_x100']:.2f} "
+                    f"({parsed['subsets']}) [{parsed['eval_sec']:.1f}s]",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
+            model_results["total_eval_sec"] = round(time.perf_counter() - t0, 1)
+            result_file.write_text(
+                json.dumps(model_results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+            print(
+                f"[mteb_runner] Saved {result_file} (total {model_results['total_eval_sec']}s)",
+                file=sys.stderr,
+                flush=True,
+            )
+            written.append(result_file)
+        finally:
+            close_fn = getattr(encoder, "close", None)
+            if callable(close_fn):
+                close_fn()
+            del encoder
+            try:
+                import gc
+
+                import torch
+
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            except Exception:
+                pass
+
+    return written
+
+
+def _run_single_pass_mrl_group(
+    group: list[dict[str, Any]],
+    *,
+    cfg: dict[str, Any],
+    repo_root: Path,
+    out_dir: Path,
+    device: str,
+    only_tasks: list[str] | None,
+) -> list[Path]:
+    """Encode each task once at native dim and evaluate all requested MRL slices bit-exactly."""
+    import mteb
+    from mteb.models.abs_encoder import AbsEncoder
+
+    first = group[0]
+    btype = str(first["backend"])
+    batch_size = int(first.get("batch_size", 64 if btype == "onnx" else 12))
+    task_filter = first.get("task_filter")
+    resolved_tasks = _resolve_tasks(cfg, task_filter=task_filter, only_tasks=only_tasks)
+
+    backend: Any
+    if btype == "onnx":
+        from lite_lab.eval.onnx_backend import OnnxEmbeddingBackend
+
+        backend = OnnxEmbeddingBackend(
+            (repo_root / str(first["model_path"])).resolve(), num_threads=0
+        )
+    else:
+        from lite_lab.eval.gguf_backend import GgufEmbeddingBackend
+
+        tok_rel = first.get("tokenizer_path")
+        tok_path = (repo_root / str(tok_rel)).resolve() if tok_rel else None
+        backend = GgufEmbeddingBackend(
+            (repo_root / str(first["model_path"])).resolve(),
+            tokenizer_path=tok_path,
+            max_seq_length=int(first.get("max_seq_length", 256)),
+        )
+
+    native_dim = int(backend.embedding_dim)
+    slugs = [str(m["slug"]) for m in group]
+    print(
+        f"[mteb_runner] === Single-pass MRL group ({btype}): {slugs} ===",
+        file=sys.stderr,
+        flush=True,
+    )
+
+    payloads: dict[str, dict[str, Any]] = {
+        str(m["slug"]): {
+            "slug": str(m["slug"]),
+            "display_name": str(m["display_name"]),
+            "backend": btype,
+            "license": str(m.get("license", "")),
             "device": device,
             "timestamp_utc": datetime.now(tz=UTC).isoformat(),
             "tasks": {},
         }
+        for m in group
+    }
+    t_all = time.perf_counter()
 
+    try:
         for t_spec, task_obj in resolved_tasks:
             langs = t_spec.get("languages")
             t_key = f"{t_spec['name']}_{'_'.join(langs)}" if langs else str(t_spec["name"])
-            ts0 = time.perf_counter()
-            print(f"[mteb_runner]   Running {t_key}...", file=sys.stderr, flush=True)
-            res: Any = None
-            for attempt in range(1, 4):
-                try:
-                    res = mteb.evaluate(
-                        encoder,
-                        task_obj,
-                        cache=None,
-                        show_progress_bar=False,
-                        raise_error=True,
-                    )
-                    break
-                except Exception as exc:
-                    if attempt == 3:
-                        raise
-                    wait_s = attempt * 3
-                    print(
-                        f"[mteb_runner]   Transient error on {t_key} (attempt {attempt}/3): "
-                        f"{type(exc).__name__}: {exc}. Retrying in {wait_s}s...",
-                        file=sys.stderr,
-                        flush=True,
-                    )
-                    time.sleep(wait_s)
-            parsed = _extract_scores_from_result(res.task_results[0])
-            parsed["group"] = str(t_spec["group"])
-            parsed["eval_sec"] = round(time.perf_counter() - ts0, 2)
-            model_results["tasks"][t_key] = parsed
-            print(
-                f"[mteb_runner]   -> {t_key}: {parsed['mean_score_x100']:.2f} "
-                f"({parsed['subsets']}) [{parsed['eval_sec']:.1f}s]",
-                file=sys.stderr,
-                flush=True,
-            )
+            cache: dict[tuple[str, str], NDArray[np.float32]] = {}
 
-        model_results["total_eval_sec"] = round(time.perf_counter() - t0, 1)
-        result_file.write_text(
-            json.dumps(model_results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            for m_cfg in group:
+                slug = str(m_cfg["slug"])
+                target_dim = int(m_cfg.get("target_dim", native_dim))
+
+                class _CachedSliceEncoder(AbsEncoder):
+                    def __init__(
+                        self,
+                        _slug: str = slug,
+                        _dim: int = target_dim,
+                        _cache: dict[tuple[str, str], NDArray[np.float32]] = cache,
+                    ) -> None:
+                        self._dim = _dim
+                        self._cache = _cache
+                        self.mteb_model_meta = _make_model_meta(f"arthurhdr/{_slug}", _dim, 256)
+
+                    def encode(
+                        self,
+                        inputs: Any,
+                        *,
+                        task_metadata: Any,
+                        hf_split: str,
+                        hf_subset: str,
+                        prompt_type: Any = None,
+                        **kwargs: Any,
+                    ) -> NDArray[np.float32]:
+                        texts = _extract_texts_from_dataloader(inputs)
+                        if not texts:
+                            return np.empty((0, self._dim), dtype=np.float32)
+                        pk = _prompt_key_from_type(prompt_type)
+                        prompt_name = (
+                            "query"
+                            if pk == "query"
+                            else ("document" if pk == "document" else "STS")
+                        )
+                        missing: list[str] = []
+                        seen_missing: set[str] = set()
+                        for txt in texts:
+                            if (prompt_name, txt) not in self._cache and txt not in seen_missing:
+                                seen_missing.add(txt)
+                                missing.append(txt)
+                        if missing:
+                            if btype == "onnx":
+                                order = sorted(range(len(missing)), key=lambda i: len(missing[i]))
+                                sorted_txts = [missing[i] for i in order]
+                                raw = backend.encode(
+                                    sorted_txts,
+                                    prompt_name=prompt_name,
+                                    batch_size=batch_size,
+                                    target_dim=native_dim,
+                                )
+                                for pos, orig_idx in enumerate(order):
+                                    self._cache[(prompt_name, missing[orig_idx])] = raw[pos]
+                            else:
+                                raw = backend.encode(
+                                    missing,
+                                    prompt_name=prompt_name,
+                                    batch_size=batch_size,
+                                    target_dim=native_dim,
+                                )
+                                for orig_idx, txt in enumerate(missing):
+                                    self._cache[(prompt_name, txt)] = raw[orig_idx]
+                        full = np.vstack([self._cache[(prompt_name, txt)] for txt in texts])
+                        sliced = full[:, : self._dim]
+                        norms = np.linalg.norm(sliced, axis=1, keepdims=True)
+                        normed: NDArray[np.float32] = (sliced / np.maximum(norms, 1e-12)).astype(
+                            np.float32
+                        )
+                        return normed
+
+                ts0 = time.perf_counter()
+                slice_enc: Any = _CachedSliceEncoder()
+                res: Any = None
+                for attempt in range(1, 4):
+                    try:
+                        res = mteb.evaluate(
+                            slice_enc,
+                            task_obj,
+                            cache=None,
+                            show_progress_bar=False,
+                            raise_error=True,
+                        )
+                        break
+                    except Exception:
+                        if attempt == 3:
+                            raise
+                        time.sleep(attempt * 3)
+                parsed = _extract_scores_from_result(res.task_results[0])
+                parsed["group"] = str(t_spec["group"])
+                parsed["eval_sec"] = round(time.perf_counter() - ts0, 2)
+                payloads[slug]["tasks"][t_key] = parsed
+                print(
+                    f"[mteb_runner/{slug}] {t_key}: {parsed['mean_score_x100']:.2f} "
+                    f"({parsed['subsets']}) [{parsed['eval_sec']:.1f}s]",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            cache.clear()
+    finally:
+        close_fn = getattr(backend, "close", None)
+        if callable(close_fn):
+            close_fn()
+
+    total_sec = round(time.perf_counter() - t_all, 1)
+    written_paths: list[Path] = []
+    for m_cfg in group:
+        slug = str(m_cfg["slug"])
+        payloads[slug]["total_eval_sec"] = total_sec
+        out_file = out_dir / f"{slug}.json"
+        out_file.write_text(
+            json.dumps(payloads[slug], indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         print(
-            f"[mteb_runner] Saved {result_file} (total {model_results['total_eval_sec']}s)",
+            f"[mteb_runner] Saved {out_file} (group total {total_sec}s)",
             file=sys.stderr,
             flush=True,
         )
-        written.append(result_file)
-
-        # Free GPU VRAM cleanly between models
-        del encoder
-        try:
-            import gc
-
-            import torch
-
-            gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
-        except Exception:
-            pass
-
-    return written
+        written_paths.append(out_file)
+    return written_paths
 
 
 def main() -> int:

@@ -148,6 +148,26 @@ def _probe_single_model_worker(
         def _enc(txt: str) -> Any:
             return be.encode([txt], prompt_name="query", batch_size=1, target_dim=target_dim)
 
+    elif backend == "gguf_llama_cpp":
+        from lite_lab.eval.gguf_backend import GgufEmbeddingBackend
+
+        gpath = (repo_root / str(model_cfg["model_path"])).resolve()
+        tok_rel = model_cfg.get("tokenizer_path")
+        tok_path = (repo_root / str(tok_rel)).resolve() if tok_rel else None
+        target_dim = int(model_cfg.get("target_dim", 0)) or None
+        gguf_be = GgufEmbeddingBackend(
+            gpath,
+            tokenizer_path=tok_path,
+            num_threads=1,
+            max_seq_length=int(model_cfg.get("max_seq_length", 256)),
+            context_size=512,
+        )
+        disk_mb = round(gpath.stat().st_size / (1024.0 * 1024.0), 2)
+        eff_dim = target_dim if target_dim is not None else gguf_be.embedding_dim
+
+        def _enc(txt: str) -> Any:
+            return gguf_be.encode([txt], prompt_name="query", batch_size=1, target_dim=target_dim)
+
     elif backend == "mcu":
         from lite_lab.mcu.model import IntegerMcuSimulator, unpack_weights_from_binary
 
@@ -200,37 +220,51 @@ def _probe_single_model_worker(
     else:
         raise ValueError(f"Unsupported backend: {backend}")
 
-    _ = _enc(probe_texts[0])
-    cold_ms = (time.perf_counter() - t_load0) * 1000.0
-    rss_mb = _read_vmhwm_mb()
+    gguf_server: Any = locals().get("gguf_be")
+    try:
+        _ = _enc(probe_texts[0])
+        cold_ms = (time.perf_counter() - t_load0) * 1000.0
+        rss_mb = (
+            float(gguf_server.read_server_vmhwm_mb())
+            if gguf_server is not None
+            else _read_vmhwm_mb()
+        )
 
-    if cold_only:
+        if cold_only:
+            return {
+                "disk_mb": disk_mb,
+                "dim": eff_dim,
+                "cold_ms": round(cold_ms, 2),
+                "peak_rss_mb": rss_mb,
+            }
+
+        for i in range(warmup_runs):
+            _ = _enc(probe_texts[i % len(probe_texts)])
+
+        lat_ms: list[float] = []
+        for i in range(latency_runs):
+            t0 = time.perf_counter()
+            _ = _enc(probe_texts[i % len(probe_texts)])
+            lat_ms.append((time.perf_counter() - t0) * 1000.0)
+
+        arr = np.asarray(lat_ms, dtype=np.float64)
+        final_rss = (
+            float(gguf_server.read_server_vmhwm_mb())
+            if gguf_server is not None
+            else _read_vmhwm_mb()
+        )
         return {
             "disk_mb": disk_mb,
             "dim": eff_dim,
             "cold_ms": round(cold_ms, 2),
-            "peak_rss_mb": rss_mb,
+            "peak_rss_mb": final_rss,
+            "warm_p50_ms": round(float(np.percentile(arr, 50)), 3),
+            "warm_p95_ms": round(float(np.percentile(arr, 95)), 3),
+            "warm_mean_ms": round(float(np.mean(arr)), 3),
         }
-
-    for i in range(warmup_runs):
-        _ = _enc(probe_texts[i % len(probe_texts)])
-
-    lat_ms: list[float] = []
-    for i in range(latency_runs):
-        t0 = time.perf_counter()
-        _ = _enc(probe_texts[i % len(probe_texts)])
-        lat_ms.append((time.perf_counter() - t0) * 1000.0)
-
-    arr = np.asarray(lat_ms, dtype=np.float64)
-    return {
-        "disk_mb": disk_mb,
-        "dim": eff_dim,
-        "cold_ms": round(cold_ms, 2),
-        "peak_rss_mb": _read_vmhwm_mb(),
-        "warm_p50_ms": round(float(np.percentile(arr, 50)), 3),
-        "warm_p95_ms": round(float(np.percentile(arr, 95)), 3),
-        "warm_mean_ms": round(float(np.mean(arr)), 3),
-    }
+    finally:
+        if gguf_server is not None:
+            gguf_server.close()
 
 
 def profile_all_models(

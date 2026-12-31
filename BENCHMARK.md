@@ -202,14 +202,14 @@ Para validar nossos modelos publicados fora da suíte curada interna de 720 amos
 | `BAAI/bge-m3` *(Teacher)* | `MIT` | `1024` | `~2,270` | — | — | — | `76.43` | `92.41` | `49.50` | `79.29` | `73.56` |
 | **`lite-embed-edge-v2 (GGUF F16 384d)`** | **`Apache-2.0`** | `384` | `54.1` | `93.7` *(llama)* | `352.7` | `27.4` | **`71.73`** | **`87.29`** | **`46.32`** | **`74.29`** | **`69.04`** |
 | **`lite-embed-edge-v2 (GGUF Q8_0 384d)`** | **`Apache-2.0`** | `384` | `29.5` | `71.2` *(llama)* | `388.6` | `22.0` | `71.67` | `87.21` | **`46.34`** | `74.27` | **`69.01`** |
-| **`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`** ⭐ | **`Apache-2.0`** | **`384`** | **`22.2`** | **`65.2`** *(llama)* | **`146.5`** | `24.5` | **`71.70`** | **`87.27`** | **`46.09`** | **`74.21`** | **`68.97`** |
-| **`lite-embed-edge-v2 (GGUF Q4_K_M 256d MRL)`** | **`Apache-2.0`** | `256` | **`22.2`** | **`65.2`** *(llama)* | **`146.5`** | `24.5` | `71.69` | `86.97` | `45.87` | `74.16` | **`68.85`** |
+| **`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`** ⭐ | **`Apache-2.0`** | **`384`** | **`22.2`** | **`65.2`** *(llama)* | `403.6` *(srv: `146.5`)* | `24.5` | **`71.70`** | **`87.27`** | **`46.09`** | **`74.21`** | **`68.97`** |
+| **`lite-embed-edge-v2 (GGUF Q4_K_M 256d MRL)`** | **`Apache-2.0`** | `256` | **`22.2`** | **`65.2`** *(llama)* | `403.6` | `24.5` | `71.69` | `86.97` | `45.87` | `74.16` | **`68.85`** |
 | `intfloat/multilingual-e5-small` | `MIT` | `384` | `470.0` | `981.4` | `8,260.3` | `33.7` | `72.06` | `87.17` | `45.96` | `72.80` | `68.78` |
 | **`lite-embed-edge-v2 (GGUF Q4_0 384d)`** | **`Apache-2.0`** | `384` | **`19.4`** | `70.7` *(llama)* | `387.8` | **`18.7`** | `71.58` | `86.49` | `45.97` | `73.76` | **`68.74`** |
 | **`lite-embed-edge-v2 (ONNX INT4 384d)`** ⭐ | **`Apache-2.0`** | **`384`** | **`18.6`** | **`40.0`** *(Py: `104.0`)* | **`94.1`** *(Py: `299.8`)* | **`15.5`** *(Py: `16.9`)* | **`71.54`** | **`86.70`** | **`45.79`** | **`73.88`** | **`68.69`** |
 | **`lite-embed-edge-v2 (ONNX INT4 256d MRL)`** | **`Apache-2.0`** | `256` | **`18.6`** | **`40.0`** *(Py: `104.0`)* | **`94.1`** *(Py: `308.9`)* | **`15.5`** *(Py: `17.2`)* | `71.55` | `86.55` | `45.79` | `73.80` | **`68.65`** |
 | **`lite-embed-edge-v2 (ONNX INT8 384d)`** | **`Apache-2.0`** | `384` | `28.6` | **`49.3`** *(Py: `113.6`)* | **`93.6`** *(Py: `316.4`)* | **`8.1`** *(Py: `9.9`)* | `71.44` | `86.53` | `45.42` | `73.65` | **`68.49`** |
-| **`lite-embed-edge-v2 (GGUF Q4_K_M 128d MRL)`** | **`Apache-2.0`** | `128` | **`22.2`** | **`65.2`** *(llama)* | **`146.5`** | `24.5` | `71.50` | `85.44` | `44.20` | `73.66` | **`68.05`** |
+| **`lite-embed-edge-v2 (GGUF Q4_K_M 128d MRL)`** | **`Apache-2.0`** | `128` | **`22.2`** | **`65.2`** *(llama)* | `403.6` | `24.5` | `71.50` | `85.44` | `44.20` | `73.66` | **`68.05`** |
 | **`lite-embed-edge-v2 (ONNX INT4 128d MRL)`** | **`Apache-2.0`** | `128` | **`18.6`** | **`40.0`** *(Py: `104.0`)* | **`94.1`** *(Py: `295.1`)* | **`15.5`** *(Py: `17.4`)* | `71.06` | `84.47` | `44.29` | `73.05` | **`67.67`** |
 | **`lite-embed-edge-v2 (GGUF Q4_0 128d MRL)`** | **`Apache-2.0`** | `128` | **`19.4`** | `70.7` *(llama)* | `387.8` | **`18.7`** | `71.15` | `84.39` | `43.93` | `73.11` | **`67.64`** |
 | `ibm-granite/granite-embedding-107m-multilingual` | `Apache-2.0` | `384` | `217.6` | `946.5` | `7,684.6` | `54.4` | `67.96` | `88.68` | `47.01` | `71.82` | `67.26` |
@@ -259,7 +259,7 @@ Para validar nossos modelos publicados fora da suíte curada interna de 720 amos
 | `BAAI/bge-m3` *(Teacher)* | `~2,270` | — | — | `77.36` | `85.30` | `77.34` | `67.63` | `84.85` | `71.09` | `81.94` | `77.93` |
 | `Qwen/Qwen3-Embedding-0.6B` *(Teacher)* | `~1,200` | — | — | `74.39` | `79.70` | `76.77` | `63.53` | `84.60` | `71.95` | `80.63` | `75.94` |
 | `paraphrase-multilingual-MiniLM-L12-v2` | `476.4` | `917.4` | `30.3` | `71.46` | `81.82` | `76.20` | `58.31` | `84.41` | `64.07` | `74.06` | `72.90` |
-| **`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`** ⭐ | **`22.2`** | `64.9` | `16.7` | `71.81` | `78.72` | `73.69` | **`62.73`** | `82.41` | **`65.29`** | **`74.93`** | **`72.80`** |
+| **`lite-embed-edge-v2 (GGUF Q4_K_M 384d)`** ⭐ | **`22.2`** | `65.2` | `24.5` | `71.81` | `78.72` | `73.69` | **`62.73`** | `82.41` | **`65.29`** | **`74.93`** | **`72.80`** |
 | **`lite-embed-edge-v1 (INT4 128d)`** | `17.2` | `34.7` | `15.7` | `73.69` | `81.69` | `76.06` | `61.05` | `78.82` | `65.25` | `73.02` | `72.80` |
 | **`lite-embed-edge-v2 (ONNX INT8 384d)`** | `28.6` | `49.3` | **`8.1`** | `72.00` | `78.97` | `74.06` | `62.40` | `81.60` | `64.85` | `74.49` | **`72.62`** |
 | **`lite-embed-edge-v1 (INT8 128d)`** | `26.2` | `45.6` | **`8.1`** | `73.10` | `81.01` | `75.95` | `60.92` | `78.31` | `65.39` | `72.82` | `72.50` |
@@ -302,6 +302,20 @@ Para validar nossos modelos publicados fora da suíte curada interna de 720 amos
 | **`Q8_0`** | `29.47 MiB` | `0.9979` | `71.2 MiB / 22.0 ms` | **`69.01`** | `68.86` | `67.90` | `64.18` | `-1.11` | `95.04% / 94.65%` |
 | **`Q4_K_M`** ⭐ | **`22.22 MiB`** | **`0.9945`** | **`65.2 MiB`** `/ 24.5 ms` | **`68.97`** | **`68.85`** | **`68.05`** | **`64.13`** | **`-0.92`** | `95.08% / 94.69%` |
 | **`Q4_0`** *(bloco-32 QAT)* | **`19.35 MiB`** | `0.9773` | `70.7 MiB / `**`18.7 ms`** | **`68.74`** | `68.59` | `67.64` | `63.76` | `-1.10` | **`95.22%`** `/ 94.17%` |
+
+#### Auditoria de Dispersão de Latência GGUF & Diagnóstico de Dequantização (`1T`, `BS=1`)
+
+* **Hardware & Harness:** `AMD Ryzen 5 PRO 4650U` (Zen 2, `AVX2 + FMA + F16C`, sem `AVX-VNNI`/`AVX-512`, `L2 = 3 MiB`, `L3 = 8 MiB`), `llama-server b13733`, `-t 1`, `BS=1`, `5` warmups + `30` execuções cronometradas ciclando `6` prompts (`15–28` tokens) via [`lab/src/lite_lab/eval/public_resource_profiler.py`](lab/src/lite_lab/eval/public_resource_profiler.py) e [`configs/public_mteb_benchmark.yaml`](configs/public_mteb_benchmark.yaml), auditado adicionalmente em **4 rodadas balanceadas em quadrado latino** (`artifacts/mteb_v02/gguf_latency_variance_audit.json`).
+* **Por que `Q4_K_M` (`22.22 MiB`, `24.5 ms`) é mais lento que `Q8_0` (`29.47 MiB`, `22.0 ms`) fora do ruído:**
+
+| Quantização | Matrizes Lineares (`72` camadas = `100%` FLOPs) | Harness 30 runs *(6 prompts `15–28` tok)* `mean ± std` (`min–max`) | Prompt Fixo `15` tok (`n=80`) `p50` / `mean ± std` (`min–max`) | Prompt Fixo `88` tok (`n=40`) `p50` / `mean ± std` (`min–max`) |
+| :--- | :--- | :---: | :---: | :---: |
+| **`Q4_0`** (`19.35 MiB`) | `72/72` `Q4_0` *(100% bloco-32)* | `20.36 ± 3.96 ms` (`15.72–30.43`) | **`17.73 ms`** *(min `15.98`)* | **`69.35 ms`** *(min `67.02`)* |
+| **`Q8_0`** (`29.47 MiB`) | `72/72` `Q8_0` *(100% bloco-32)* | `22.80 ± 3.92 ms` (`17.33–29.31`) | **`18.24 ms`** / `18.27 ± 0.75` (`17.02–21.81`) | **`77.57 ms`** / `77.99 ± 1.91` (**`75.76–84.24`**) |
+| **`Q4_K_M`** (`22.22 MiB`) | **`54` `Q5_0` (`62.5%`) + `6` `Q6_K` (`16.7%`) + `6` `Q8_0` (`4.2%`) + `6` `Q4_K` (`16.7%`)** | `25.41 ± 4.42 ms` (`19.37–32.49`) | `20.05 ms` / `20.18 ± 0.98` (`18.95–26.48`) | `88.33 ms` / `88.25 ± 1.84` (**`85.72–92.42`**) |
+| **`F16`** (`54.08 MiB`) | `72/72` `F16` | `27.46 ± 4.86 ms` (`21.02–36.04`) | `22.06 ms` / `22.33 ± 1.33` (`20.50–26.51`) | `94.88 ms` / `96.03 ± 3.49` (`92.72–105.61`) |
+
+* **Diagnóstico microarquitetural:** O desvio padrão bruto das 30 execuções (`~3.9–4.9 ms`) é dominado pela variação de tamanho entre os 6 prompts do harness (`15` vs `28` tokens). Pareando cada prompt individualmente (`n=20`), **`Q4_K_M > Q8_0` ocorre em 6/6 prompts (`t = 6.61` a `13.84`)** e escala linearmente com o nº de tokens (`+1.89 ms` em `15` tok → `+4.28 ms` em `28` tok → `+10.75 ms` em `88` tok, sem sobreposição entre `max(Q8_0) = 84.24 ms` e `min(Q4_K_M) = 85.72 ms`). Como cada camada pesa `101–405 KiB` e cabe em cache L2/L3, o gargalo é desempacotamento de bits no `vec_dot` AVX2 (`Q5_0` extrai o 5º bit separado `qh` e `Q6_K` os planos `4+2`), enquanto `Q8_0` e `Q4_0` executam kernels bloco-32 diretos.
 
 1. **Vitória sobre o `intfloat/multilingual-e5-small` (`470.0 MiB`, `68.78`):**
    * O artefato de produção **`lite-embed-edge-v2-q4_k_m.gguf` (`22.2 MiB`, Apache-2.0)** atingiu **`68.97`** Overall-14 (**`+0.19` acima do `e5-small` completo de `470 MiB`** em **`21.2×` menos disco!**), vencendo-o em `XL PT↔EN` (`87.27` vs `87.17`), `EN BEIR` (`46.09` vs `45.96`), e `Short-7` (`72.80` vs `72.31`).

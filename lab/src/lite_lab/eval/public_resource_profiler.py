@@ -25,6 +25,72 @@ import numpy as np
 import yaml
 
 
+def _read_cpu_metadata() -> dict[str, str]:
+    """Read Linux CPU model name and cpufreq scaling governor (best-effort)."""
+    cpu_model = "unknown"
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        for line in cpuinfo.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.lower().startswith("model name"):
+                _, _, val = line.partition(":")
+                if val.strip():
+                    cpu_model = val.strip()
+                    break
+
+    governor = "unknown"
+    gov_path = Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
+    if gov_path.is_file():
+        governor = gov_path.read_text(encoding="utf-8", errors="replace").strip() or "unknown"
+
+    return {"cpu_model": cpu_model, "scaling_governor": governor}
+
+
+def _summarize_latencies(values: list[float]) -> dict[str, float]:
+    """Compute central tendency and dispersion metrics (ms) for timed runs."""
+    arr = np.asarray(values, dtype=np.float64)
+    if arr.size == 0:
+        return {
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "mean_ms": 0.0,
+            "std_ms": 0.0,
+            "iqr_ms": 0.0,
+            "min_ms": 0.0,
+            "max_ms": 0.0,
+        }
+    p25, p50, p75, p95 = np.percentile(arr, [25, 50, 75, 95])
+    std = float(np.std(arr, ddof=1)) if arr.size > 1 else 0.0
+    return {
+        "p50_ms": round(float(p50), 3),
+        "p95_ms": round(float(p95), 3),
+        "mean_ms": round(float(np.mean(arr)), 3),
+        "std_ms": round(std, 3),
+        "iqr_ms": round(float(p75 - p25), 3),
+        "min_ms": round(float(np.min(arr)), 3),
+        "max_ms": round(float(np.max(arr)), 3),
+    }
+
+
+def _read_cpu_freq_mhz() -> float:
+    """Read current CPU0 frequency in MHz on Linux (best-effort)."""
+    freq_path = Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq")
+    if freq_path.is_file():
+        raw = freq_path.read_text(encoding="utf-8", errors="replace").strip()
+        if raw.isdigit():
+            return round(int(raw) / 1000.0, 1)
+    return 0.0
+
+
+def _stabilize_cpu_clock(duration_sec: float = 0.5) -> None:
+    """Brief single-thread spin so dynamic frequency governors wake before Run 0."""
+    t_end = time.perf_counter() + duration_sec
+    vec = np.ones(4096, dtype=np.float64)
+    acc = 0.0
+    while time.perf_counter() < t_end:
+        acc += float(np.dot(vec, vec))
+    _ = acc
+
+
 def _read_vmhwm_mb() -> float:
     status = Path("/proc/self/status")
     if status.is_file():
@@ -238,16 +304,46 @@ def _probe_single_model_worker(
                 "peak_rss_mb": rss_mb,
             }
 
+        _stabilize_cpu_clock(0.8)
         for i in range(warmup_runs):
             _ = _enc(probe_texts[i % len(probe_texts)])
 
         lat_ms: list[float] = []
+        by_probe: dict[int, list[float]] = {idx: [] for idx in range(len(probe_texts))}
         for i in range(latency_runs):
+            p_idx = i % len(probe_texts)
             t0 = time.perf_counter()
-            _ = _enc(probe_texts[i % len(probe_texts)])
-            lat_ms.append((time.perf_counter() - t0) * 1000.0)
+            _ = _enc(probe_texts[p_idx])
+            dt_ms = (time.perf_counter() - t0) * 1000.0
+            lat_ms.append(dt_ms)
+            by_probe[p_idx].append(dt_ms)
 
-        arr = np.asarray(lat_ms, dtype=np.float64)
+        # Fixed-prompt micro-probe (probe_texts[0]) to isolate kernel noise from prompt length
+        fixed_runs = max(min(latency_runs, 20), 5)
+        for _ in range(2):
+            _ = _enc(probe_texts[0])
+        fixed_ms: list[float] = []
+        for _ in range(fixed_runs):
+            t0 = time.perf_counter()
+            _ = _enc(probe_texts[0])
+            fixed_ms.append((time.perf_counter() - t0) * 1000.0)
+
+        mixed_stats = _summarize_latencies(lat_ms)
+        fixed_stats = _summarize_latencies(fixed_ms)
+        probe_breakdown: list[dict[str, Any]] = []
+        for p_idx, p_vals in by_probe.items():
+            if not p_vals:
+                continue
+            p_stats = _summarize_latencies(p_vals)
+            probe_breakdown.append(
+                {
+                    "probe_index": p_idx,
+                    "text_chars": len(probe_texts[p_idx]),
+                    "runs": len(p_vals),
+                    **p_stats,
+                }
+            )
+
         final_rss = (
             float(gguf_server.read_server_vmhwm_mb())
             if gguf_server is not None
@@ -258,9 +354,17 @@ def _probe_single_model_worker(
             "dim": eff_dim,
             "cold_ms": round(cold_ms, 2),
             "peak_rss_mb": final_rss,
-            "warm_p50_ms": round(float(np.percentile(arr, 50)), 3),
-            "warm_p95_ms": round(float(np.percentile(arr, 95)), 3),
-            "warm_mean_ms": round(float(np.mean(arr)), 3),
+            "warm_runs": latency_runs,
+            "warm_p50_ms": mixed_stats["p50_ms"],
+            "warm_p95_ms": mixed_stats["p95_ms"],
+            "warm_mean_ms": mixed_stats["mean_ms"],
+            "warm_std_ms": mixed_stats["std_ms"],
+            "warm_iqr_ms": mixed_stats["iqr_ms"],
+            "warm_min_ms": mixed_stats["min_ms"],
+            "warm_max_ms": mixed_stats["max_ms"],
+            "warm_by_probe": probe_breakdown,
+            "warm_fixed_probe0": {"runs": fixed_runs, **fixed_stats},
+            "cpu_freq_mhz": _read_cpu_freq_mhz(),
         }
     finally:
         if gguf_server is not None:
@@ -294,6 +398,9 @@ def profile_all_models(
             if line.strip().startswith("HF_TOKEN="):
                 env["HF_TOKEN"] = line.split("=", 1)[1].strip().strip('"').strip("'")
                 break
+
+    cpu_meta = _read_cpu_metadata()
+    _stabilize_cpu_clock(0.5)
 
     for m_cfg in cfg["models"]:
         slug = str(m_cfg["slug"])
@@ -337,14 +444,27 @@ def profile_all_models(
             "peak_rss_mb": round(max(rss_runs), 2),
             "cold_start_median_ms": round(float(np.median(cold_runs)), 2),
             "cold_start_runs_ms": cold_runs,
+            "warm_runs": warm_res["warm_runs"],
             "warm_p50_ms": warm_res["warm_p50_ms"],
             "warm_p95_ms": warm_res["warm_p95_ms"],
+            "warm_mean_ms": warm_res["warm_mean_ms"],
+            "warm_std_ms": warm_res["warm_std_ms"],
+            "warm_iqr_ms": warm_res["warm_iqr_ms"],
+            "warm_min_ms": warm_res["warm_min_ms"],
+            "warm_max_ms": warm_res["warm_max_ms"],
+            "warm_fixed_probe0": warm_res["warm_fixed_probe0"],
+            "warm_by_probe": warm_res["warm_by_probe"],
+            "cpu_freq_mhz": warm_res.get("cpu_freq_mhz", 0.0),
         }
         print(
             f"[resource_profiler] -> {slug}: disk={existing[slug]['disk_mb']} MiB | "
             f"RSS={existing[slug]['peak_rss_mb']} MiB | "
             f"cold={existing[slug]['cold_start_median_ms']} ms | "
-            f"p50={existing[slug]['warm_p50_ms']} ms",
+            f"p50={existing[slug]['warm_p50_ms']} ms "
+            f"(mean={existing[slug]['warm_mean_ms']}±{existing[slug]['warm_std_ms']} ms, "
+            f"min-max={existing[slug]['warm_min_ms']}-{existing[slug]['warm_max_ms']} ms, "
+            f"fixed0={existing[slug]['warm_fixed_probe0']['p50_ms']}"
+            f"±{existing[slug]['warm_fixed_probe0']['std_ms']} ms)",
             file=sys.stderr,
             flush=True,
         )
@@ -352,6 +472,11 @@ def profile_all_models(
             "timestamp_utc": datetime.now(tz=UTC).isoformat(),
             "threads": 1,
             "batch_size": 1,
+            "warmup_runs": int(rcfg["warmup_runs"]),
+            "latency_runs": int(rcfg["latency_runs"]),
+            "num_probe_texts": len(rcfg["probe_texts"]),
+            "cpu_model": cpu_meta["cpu_model"],
+            "scaling_governor": cpu_meta["scaling_governor"],
             "models": existing,
         }
         out_file.write_text(
